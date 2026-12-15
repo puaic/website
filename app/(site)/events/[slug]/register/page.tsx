@@ -1,0 +1,35 @@
+import { getEvent } from "@/lib/public-event";
+import { availability, date } from "@/lib/events";
+import { Go } from "@/components/Sections";
+import { Registration } from "@/components/Registration";
+export const metadata = {
+  title: "Event registration",
+  robots: { index: false },
+};
+export default async function Register({
+  params,
+}: {
+  params: Promise<{ slug: string }>;
+}) {
+  const e = await getEvent(params);
+  return (
+    <div className="wrap inner formPage">
+      <Go href={"/events/" + e.slug}>Event details</Go>
+      <h1>{e.title}</h1>
+      <p>
+        {date(e.start, e.year)} · {e.venue || e.category}
+      </p>
+      {process.env.NODE_ENV === "development" &&
+      e.form &&
+      availability(e) === "Registration open" ? (
+        <Registration fields={e.form.fields} />
+      ) : (
+        <div className="notice">
+          {availability(e) === "Registration open"
+            ? "Registration unavailable"
+            : availability(e)}
+        </div>
+      )}
+    </div>
+  );
+}

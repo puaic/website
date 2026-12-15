@@ -1,0 +1,23 @@
+# PUAIC
+
+Stage 1 of the Presidency University AI Club website. Next.js App Router with TypeScript and an adaptive, perspective-projected Canvas scene. No database, authentication or upload credentials are needed.
+
+## Local preview
+
+Use Node 24 or 26 and npm. Run `npm ci`, then `npm run dev`. Open http://127.0.0.1:3000.
+
+- Public pages include /people, /events, /events/titanic, /projects and /membership.
+- The local fictional event lives at /events/demo-workshop. Its /register preview validates in memory only. Use invented values. The /confirmation route never confirms a submission.
+- /admin/dashboard, /admin/events/demo-workshop/form and /admin/events/demo-workshop/registrations are development screens. Navigation resets local edits. Uploads, exports, account access and database writes are unavailable. Production blocks /admin and the demo event.
+- Keep the club roster, terms, image focal points and gallery entries in lib/content.ts. Set image paths to local public files or HTTPS res.cloudinary.com URLs. Keep each field ID stable across versioned forms. Do not publish old portraits without committee approval.
+- Original logo in assets/brand. Optimized wordmark in public/brand. The 1912 RMS Titanic photograph comes from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg). It illustrates the historical dataset, not a club event.
+
+## Verification
+
+Run `npm run lint`, `npm run typecheck`, `npm test` and `npm run build`. With the development server running, run `npm run test:browser`. Chrome is the default. To use Playwright Chromium, install it with `npx playwright install chromium` and set BROWSER_CHANNEL=chromium.
+
+For production checks use `npm start -- -p 3011` and run the browser suite with TEST_URL=http://localhost:3011 and PRODUCTION_CHECK=1. Tests cover legacy redirects, events, accessibility interactions, responsive layouts and production boundaries.
+
+## Hosting
+
+Use the existing GitHub integration, project root ./, Next.js framework, Node 24.x or 26.x, npm ci and npm run build. Leave Output Directory automatic. vercel.json selects Next.js and clears static output overrides. Keep main as production. Development branch pushes should create previews only. SITE_URL can be set to the canonical HTTPS origin. Otherwise the Vercel deployment host is used. No other variables are needed in Stage 1.
