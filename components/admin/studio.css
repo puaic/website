@@ -1,0 +1,117 @@
+.studio {
+  display: grid;
+  grid-template-columns: 250px minmax(0, 1fr);
+  min-height: 100svh;
+}
+.studio aside {
+  background: var(--surface);
+  padding: 28px 20px;
+  border-right: 1px solid var(--line);
+}
+.studio small {
+  display: block;
+  margin: 24px 0 12px;
+}
+.studio nav a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  padding: 13px;
+}
+.studio nav [aria-current] {
+  background: #253f9c57;
+  box-shadow: inset 3px 0 var(--accent);
+}
+.studio .workspace {
+  padding: 24px 5% 60px;
+  max-width: 1450px;
+  width: 100%;
+  margin: auto;
+  align-self: start;
+  margin-top: 0;
+  min-width: 0;
+}
+.studio h1 {
+  font-size: clamp(33px, 4vw, 58px);
+  text-transform: capitalize;
+}
+.studio h2 {
+  font-size: 25px;
+  margin: 20px 0;
+}
+.studio .actions {
+  margin: 16px 0;
+}
+.studio .panel {
+  margin: 15px 0;
+  padding: 22px;
+}
+.studio button:not(.btn) {
+  min-height: 42px;
+  color: #aecfff;
+}
+.studio .metrics,
+.fields {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 185px), 1fr));
+  gap: 12px;
+}
+.studio .metrics article {
+  padding: 20px;
+  background: var(--surface);
+  border: 1px solid var(--line);
+  font-size: 14px;
+}
+.metrics strong {
+  display: block;
+  font: 600 40px var(--display);
+}
+.record {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  flex-wrap: wrap;
+  border-bottom: 1px solid var(--line);
+  padding: 15px 0;
+}
+.record strong {
+  margin-right: auto;
+}
+.studio .fields label:first-letter {
+  text-transform: uppercase;
+}
+.studio summary {
+  font-weight: 600;
+}
+@media (max-width: 900px) {
+  .studio {
+    display: block;
+  }
+  .studio aside {
+    padding: 16px 5%;
+    border-bottom: 1px solid var(--line);
+  }
+  .studio aside small {
+    display: none;
+  }
+  .studio nav {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-top: 12px;
+  }
+  .studio nav a {
+    padding: 9px;
+    font-size: 14px;
+    gap: 6px;
+  }
+  .studio .workspace {
+    padding-top: 0;
+  }
+  .studio .panel {
+    padding: 14px;
+  }
+  .studio .actions {
+    gap: 14px;
+  }
+}

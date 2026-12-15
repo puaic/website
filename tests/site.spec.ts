@@ -1,0 +1,177 @@
+import { test, expect } from "@playwright/test";
+const dev = !process.env.PRODUCTION_CHECK;
+const admin = "/admin/events/demo-workshop";
+const registration = "/events/demo-workshop/register";
+const pages = [
+  "/",
+  "/people",
+  "/events",
+  "/events/titanic",
+  "/membership",
+  "/projects",
+  ...(dev ? [registration, "/admin/dashboard", admin + "/registrations"] : []),
+];
+const errors: string[] = [];
+test.beforeEach(async ({ page }) => {
+  errors.length = 0;
+  page.on("pageerror", (e) => errors.push(e.message));
+  page.on("console", (m) => {
+    if (m.type() === "error" && !m.text().includes("404 (Not Found)"))
+      errors.push(m.text().slice(0, 160));
+  });
+});
+test.afterEach(() => expect(errors).toEqual([]));
+test("responsive layouts and console", async ({ page }) => {
+  for (const path of pages) {
+    expect((await page.goto(path))?.status(), path).toBe(200);
+    await page.locator("h1").waitFor();
+    await page.evaluate(() => document.fonts.ready);
+    for (const width of [
+      320, 375, 390, 430, 768, 900, 1024, 1280, 1440, 1920,
+    ]) {
+      await page.setViewportSize({ width, height: 900 });
+      expect(
+        await page.evaluate(
+          () => document.documentElement.scrollWidth <= innerWidth,
+        ),
+        path + width,
+      ).toBe(true);
+      if (!path.includes("admin")) {
+        expect(
+          await page.getByRole("button", { name: "Open menu" }).isVisible(),
+        ).toBe(width <= 980);
+        if (width > 980)
+          expect(
+            await page.evaluate(
+              () =>
+                document.querySelector("header nav")!.getBoundingClientRect()
+                  .left >
+                document.querySelector(".logo")!.getBoundingClientRect().right,
+            ),
+          ).toBeTruthy();
+      }
+    }
+  }
+});
+test("site crawl, event metadata and legacy links", async ({
+  page,
+  request,
+}) => {
+  const paths = new Set([
+    "/",
+    "/events",
+    "/events/titanic/confirmation",
+    "/events/titanic/register",
+  ]);
+  for (const path of paths) {
+    const response = await request.get(path);
+    expect(response.status(), path).toBe(200);
+    if (!response.headers()["content-type"].includes("text/html")) continue;
+    const html = await response.text();
+    for (const [, href] of html.matchAll(/<a [^>]*?href="(\/[^"]*)"/g))
+      paths.add(href);
+  }
+  expect(paths.size).toBeGreaterThan(15);
+  for (const file of [
+    "index",
+    "vision",
+    "history",
+    "joinUs",
+    "panelMem",
+    "dev",
+    "thanks",
+    "upcoming",
+    "past",
+    "contact",
+    "news",
+  ]) {
+    const res = await request.get("/" + file + ".html");
+    expect(res.status(), file).toBe(200);
+    expect(res.url()).not.toContain(".html");
+  }
+  await page.goto("/events/titanic");
+  await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
+    "content",
+    /Titanic/,
+  );
+  await expect(page.getByText("Registration closed")).toBeVisible();
+});
+test("navigation, interests and filtering", async ({ page }) => {
+  await page.goto("/");
+  await page.keyboard.press("Tab");
+  await expect(page.locator(".skip")).toBeFocused();
+  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.keyboard.press("Escape");
+  await expect(page.locator("#more")).toBeHidden();
+  await page.getByRole("button", { name: /Computer vision/ }).click();
+  await expect(
+    page.getByText("How does a computer read an image?"),
+  ).toBeVisible();
+  await page.setViewportSize({ width: 375, height: 800 });
+  await page.getByLabel("Open menu").click();
+  await page.keyboard.press("Escape");
+  await expect(page.getByLabel("Open menu")).toBeFocused();
+  await page.getByLabel("Open menu").click();
+  await page.locator("header nav").getByText("Events", { exact: true }).click();
+  await page.getByLabel("Search events").fill("titanic");
+  await expect(page.locator(".eventRow")).toHaveCount(1);
+  await page.getByRole("combobox", { name: "Status" }).selectOption("Upcoming");
+  await expect(page.getByText(/No matching events/)).toBeVisible();
+  await page.getByText("Clear filters").click();
+  await expect(page.locator(".eventRow")).toHaveCount(3);
+});
+test("production boundaries or local-only form", async ({ page, request }) => {
+  if (!dev) {
+    for (const path of [
+      "/admin",
+      "/admin/login",
+      "/admin/dashboard",
+      admin + "/form",
+      registration,
+      "/events/demo-workshop",
+    ])
+      expect((await request.get(path)).status(), path).toBe(404);
+    return;
+  }
+  await page.goto(registration);
+  const writes: string[] = [];
+  page.on("request", (req) => {
+    if (req.method() !== "GET" && !req.url().includes("__next"))
+      writes.push(req.method());
+  });
+  await page.getByText("Check answers").click();
+  await expect(page.locator("#name")).toBeFocused();
+  await page.locator("#name").fill("Test Example");
+  await page.locator("#email").fill("demo@test.example");
+  await page.getByLabel("Beginner").check();
+  await page.getByLabel("I agree").check();
+  await page.getByText("Check answers").click();
+  await expect(page.getByText(/Preview validated/)).toBeVisible();
+  expect(writes).toEqual([]);
+  await page.getByLabel("Preview state").selectOption("Fully booked");
+  await expect(page.getByText(/All places have been filled/)).toBeVisible();
+  await page.goto(admin + "/form");
+  await page.getByText("Add field").click();
+  await page.getByText("Preview form").click();
+  await expect(page.getByLabel("New question")).toBeVisible();
+});
+test("hero animates, pauses and respects reduced motion", async ({ page }) => {
+  await page.goto("/");
+  await page.waitForSelector("canvas.live");
+  const frame = () =>
+    page
+      .locator("canvas")
+      .evaluate((el) => (el as HTMLCanvasElement).toDataURL().slice(-25000));
+  await page.waitForTimeout(200);
+  const first = await frame();
+  await page.waitForTimeout(140);
+  expect(await frame()).toBe(first);
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.mouse.move(920, 340);
+  await page.waitForTimeout(320);
+  expect(await frame()).not.toBe(first);
+  await page.getByLabel("Pause animation").click();
+  const paused = await frame();
+  await page.waitForTimeout(180);
+  expect(await frame()).toBe(paused);
+});
