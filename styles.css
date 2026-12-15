@@ -875,6 +875,29 @@ header {
   text-shadow: 0 0 10px var(--primary-color);
 }
 
+.availability-notice {
+  color: var(--text-color);
+  text-align: center;
+  line-height: 1.5;
+  margin-bottom: 1.5rem;
+}
+
+.availability-notice a {
+  color: var(--primary-color);
+}
+
+fieldset:disabled {
+  border: 0;
+  margin: 0;
+  padding: 0;
+  min-width: 0;
+  opacity: 0.6;
+}
+
+fieldset:disabled button {
+  cursor: not-allowed;
+}
+
 /* News Container */
 #news-container {
   display: grid;
