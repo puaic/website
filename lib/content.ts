@@ -1,41 +1,42 @@
-export const origin =
-  process.env.SITE_URL ||
-  (process.env.VERCEL_URL
-    ? "https://" + process.env.VERCEL_URL
-    : "http://localhost:3000");
+export const origin = "https://puaic-website.vercel.app";
+export const address = "House-11/A, Road 92, Gulshan–2, Dhaka–1212, Bangladesh";
+export const email = "puaic@pu.edu.bd";
 export const pages = {
   about: [
-    "About us",
-    "A student-led community at Presidency University in Dhaka, exploring how artificial intelligence works and where it can help.",
-  ],
-  history: [
-    "Club history",
-    "From the first ten members to a university-wide hackathon.",
+    "About PUAIC",
+    "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University.",
   ],
   people: [
     "People",
-    "Faculty guidance, student leadership and the committee behind PUAIC. The incoming roster is awaiting confirmation.",
+    "Meet the faculty advisers and student leaders guiding Presidency University AI Club in 2026–2027.",
   ],
   projects: [
     "Projects",
-    "Explore the questions behind our student challenges and experiments.",
+    "A closer look at the practical challenges students explore through code, data and experiments.",
   ],
   research: [
-    "Research",
-    "Explore questions at the intersection of data, learning and real-world decisions.",
+    "Research interests",
+    "Questions about how AI systems learn, how we evaluate them and who is affected by their decisions.",
+  ],
+  history: [
+    "Club history",
+    "The Constitution records 2026 as the establishment year of Presidency University AI Club. Earlier activities are listed separately in the archive.",
   ],
   gallery: [
     "Activity gallery",
-    "Workshops, hackathons and club activities at Presidency University.",
+    "Explore our workshops and competitions through the club archive.",
   ],
-  news: ["Club news", "Announcements from Presidency University AI Club."],
+  news: [
+    "Club news",
+    "Announcements and notices from Presidency University AI Club.",
+  ],
   contact: [
-    "Contact",
-    "Reach the club directly for questions about events, projects and membership.",
+    "Contact us",
+    "Get in touch with the club about events, research, academic partnerships or sponsorship.",
   ],
   membership: [
-    "Get involved",
-    "Explore workshops and technical challenges, or ask us about the next membership intake.",
+    "Membership",
+    "Learn alongside other students, practice presenting your ideas and contribute to workshops and collaborative projects.",
   ],
   credits: [
     "Website credits",
@@ -84,39 +85,14 @@ export const topics = [
     "Connect perception, planning and feedback to explore intelligent systems.",
   ],
 ];
-export type Member = {
-  group: string;
-  role: string;
-  name?: string;
-  department?: string;
-  term?: string;
-  bio?: string;
-  image?: string;
-  focus?: string;
-  links?: [string, string][];
-  order: number;
-  previous?: boolean;
-};
-export const groups = [
-  "Faculty Guidance",
-  "Executive Leadership",
-  "Panel Members",
-  "Executives",
-];
-export const members: Member[] = [
-  ["Advisor", "Moderator", "Co-Moderator"],
-  ["President", "Vice President"],
-  ["Panel Member"],
-  ["Executive"],
-].flatMap((roles, i) =>
-  roles.map((role, order) => ({ role, group: groups[i], order })),
-);
 export type Project = {
   title: string;
   copy: string;
   image?: string;
   tech: string[];
-  team?: string[];
+  team?: { personId: string; role?: string }[];
+  status?: string;
+  domain?: string;
   github?: string;
   paper?: string;
   demo?: string;
@@ -131,17 +107,27 @@ export const projects: Project[] = [
     event: "titanic",
   },
 ];
-export const announcements = [
+export const announcements: {
+  category: string;
+  title: string;
+  copy: string;
+  href: string;
+  action: string;
+}[] = [
   {
-    title: "Membership applications are closed",
-    copy: "For updates on the next intake, contact the club. Event registration is separate from membership.",
-    href: "/membership",
+    category: "Club announcement · 2026–2027",
+    title: "Meet the Advisory and Executive Panels",
+    copy: "Explore the faculty and student appointments for this committee term.",
+    href: "/people",
+    action: "Meet the committee",
   },
 ];
 export type Photo = {
   src: string;
   alt: string;
-  caption: string;
+  caption?: string;
+  album: string;
+  category: string;
   publicId?: string;
 };
 export const gallery: Photo[] = [];

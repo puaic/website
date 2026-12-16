@@ -14,13 +14,9 @@ import {
 } from "lucide-react";
 import { demo, samples } from "@/lib/demo";
 import { events, date, type ClubEvent } from "@/lib/events";
-import {
-  members,
-  projects,
-  announcements,
-  gallery,
-  groups,
-} from "@/lib/content";
+import { projects, announcements, gallery } from "@/lib/content";
+import { profiles } from "@/lib/people";
+import { PeopleStudio } from "./PeopleStudio";
 import { Logo } from "../Interactive";
 import { Share } from "../EventTools";
 import { Builder } from "./Builder";
@@ -121,6 +117,8 @@ export function Studio({ path }: { path: string }) {
               <EventEditor create={action === "new"} />
             )}
           </>
+        ) : tab === "members" ? (
+          <PeopleStudio />
         ) : (
           <Manager tab={tab} />
         )}
@@ -137,7 +135,7 @@ function Dashboard() {
       samples.filter((r) => r.status !== "Rejected").length,
     ],
     ["Sample participants", samples.length],
-    ["Confirmed members", members.filter((m) => m.name).length],
+    ["Confirmed members", profiles.length],
   ];
   return (
     <>
@@ -401,10 +399,9 @@ function EventEditor({ create }: { create: boolean }) {
 }
 function Manager({ tab }: { tab: string }) {
   const data: Record<string, string[]> = {
-    members: members.map((m) => m.role),
     projects: projects.map((p) => p.title),
     news: announcements.map((n) => n.title),
-    gallery: gallery.map((g) => g.caption),
+    gallery: gallery.map((g) => g.caption || g.alt),
     settings: ["Homepage introduction", "Membership status", "Club contact"],
   };
   const [edit, set] = useState<number | null>(null),
@@ -432,33 +429,10 @@ function Manager({ tab }: { tab: string }) {
       {edit !== null && (
         <div className="panel">
           <label>
-            {tab === "members" ? "Display name" : "Title"}
+            Title
             <input value={title} onChange={(e) => change(e.target.value)} />
           </label>
-          {tab === "members" && (
-            <>
-              <label>
-                Group
-                <select>
-                  {groups.map((g) => (
-                    <option key={g}>{g}</option>
-                  ))}
-                </select>
-              </label>
-              {[
-                "Designation",
-                "Department",
-                "Committee term",
-                "Display order",
-                "Portrait focal point",
-              ].map((t) => (
-                <label key={t}>
-                  {t}
-                  <input />
-                </label>
-              ))}
-            </>
-          )}
+
           <label>
             Details
             <textarea />

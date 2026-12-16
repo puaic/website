@@ -15,6 +15,28 @@ export const baseFields: Field[] = [
     options: ["Beginner", "Intermediate", "Advanced"],
     required: true,
   },
+  ...[
+    "Phone number",
+    "Student ID",
+    "University",
+    "Department",
+    "Batch",
+    "Semester",
+    "Team information",
+  ].map((label, i): Field => ({
+    id: [
+      "phone",
+      "student",
+      "university",
+      "department",
+      "batch",
+      "semester",
+      "team",
+    ][i],
+    kind: i === 0 ? "tel" : "text",
+    label,
+    description: "Optional demo field · fictional values only",
+  })),
   {
     id: "area",
     kind: "select",

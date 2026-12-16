@@ -1,3 +1,4 @@
+import { Pattern } from "@/components/Pattern";
 import Link from "next/link";
 import { Share } from "@/components/EventTools";
 import { Media } from "@/components/Interactive";
@@ -9,12 +10,14 @@ export async function generateMetadata({ params }: Props) {
   const e = await getEvent(params);
   return {
     title: e.title,
+    alternates: { canonical: "/events/" + e.slug },
+    robots: { index: e.slug !== "demo-workshop" },
     description: e.description,
     openGraph: {
       title: e.title,
       description: e.description,
       url: "/events/" + e.slug,
-      images: [e.image || "/neural.webp"],
+      images: [e.image || "/brand/wordmark.png"],
     },
   };
 }
@@ -42,11 +45,15 @@ export default async function Detail({ params }: Props) {
           <Go href="/events">All events</Go>
           <h1>{e.title}</h1>
           <small>
-            {e.category} · {phase(e)}
+            {e.category} · {phase(e) === "Past" ? "Archived" : phase(e)}
           </small>
         </div>
         <div className="visual banner">
-          {e.image && <Media src={e.image} alt={e.title} priority />}
+          {e.image ? (
+            <Media src={e.image} alt={e.title} priority />
+          ) : (
+            <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
+          )}
         </div>
       </div>
       <div className="eventBody">

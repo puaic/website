@@ -19,7 +19,7 @@
     max-width: 39ch;
   }
   .hero h1 {
-    font-size: 7.45vw;
+    font-size: 6.6vw;
   }
   .stage {
     min-height: clamp(660px, 86svh, 820px);
@@ -78,7 +78,7 @@
     gap: 10px;
   }
   .hero h1 {
-    font-size: 8vw;
+    font-size: 7.45vw;
   }
   .hero p {
     max-width: 35ch;
@@ -86,19 +86,15 @@
   }
   .stage {
     min-height: 650px;
-    padding: 118px 0 104px;
   }
   .sculpture {
     width: 64%;
     right: -10%;
     top: 47%;
   }
-  .eventRow {
-    gap: 16px;
-  }
+
   .foot {
     display: grid;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
   }
   .topics {
     grid-template-columns: 1fr 1fr;
@@ -140,11 +136,10 @@
   .sculpture {
     position: relative;
     inset: auto;
-    transform: none;
+    transform: translateX(-50%);
     width: min(122%, 580px);
     margin: -18px auto -10px;
     left: 50%;
-    translate: -50% 0;
   }
   .scroll {
     display: none;
@@ -181,10 +176,7 @@
   .inner {
     padding-top: 110px;
   }
-  .intro:after {
-    opacity: 0.22;
-    left: 38%;
-  }
+
   .intro p {
     max-width: 100%;
   }
@@ -192,19 +184,7 @@
     padding-bottom: 12px;
     margin-bottom: 28px;
   }
-  .eventRow {
-    grid-template-columns: 1fr auto;
-    gap: 8px;
-  }
-  .eventRow > div {
-    grid-area: 2/1;
-  }
-  .eventRow > svg {
-    grid-area: 2/2;
-  }
-  .eventRow > span:nth-child(3) {
-    grid-area: 3/1;
-  }
+
   .notice {
     gap: 12px;
     padding: 17px;

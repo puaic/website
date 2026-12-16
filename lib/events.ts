@@ -55,8 +55,8 @@ export const events: ClubEvent[] = [
     title: "AI Horizons: Join the Future of Innovation",
     category: "Announcement",
     description:
-      "The club announced AI Horizons for 2 February at Presidency University. The original notice is available below.",
-    notice: "/joining_notice.pdf",
+      "The club announced AI Horizons for 2 February at Presidency University. This is an archived announcement, not an upcoming event.",
+
     published: true,
     archived: true,
   },
@@ -74,10 +74,10 @@ export const events: ClubEvent[] = [
   {
     slug: "first-ai-workshop",
     year: 2023,
-    title: "Our first AI workshop",
+    title: "AI workshop",
     category: "Workshop",
     description:
-      "More than 50 participants came together for PUAIC’s first workshop on artificial intelligence, a year after the club was founded.",
+      "More than 50 participants came together for a workshop on artificial intelligence, recorded as the first in the club archive.",
     published: true,
     archived: true,
   },
@@ -122,9 +122,22 @@ export function validate(field: Field, values: string[]) {
     return "Choose a listed option.";
   if (field.kind === "email" && !/^[^@\s]+@[^@\s]+\.[^@\s]+$/.test(value))
     return "Enter a valid email address.";
-  if (field.kind === "tel" && !/^\+?[\d ()-]{7,20}$/.test(value))
+  if (
+    field.kind === "tel" &&
+    (!/^\+?[\d ()-]{7,20}$/.test(value) || value.replace(/\D/g, "").length < 7)
+  )
     return "Enter a valid phone number.";
-  if (field.kind === "url" && !/^https?:\/\/\S+/.test(value))
+  if (
+    field.kind === "date" &&
+    (!/^\d{4}-\d{2}-\d{2}$/.test(value) ||
+      !Number.isFinite(Date.parse(value)) ||
+      new Date(value).toISOString().slice(0, 10) !== value)
+  )
+    return "Enter a valid date.";
+  if (
+    field.kind === "url" &&
+    (!URL.canParse(value) || !/^https?:\/\/\S+/.test(value))
+  )
     return "Use an http or https URL.";
   const n = field.kind === "number" ? Number(value) : value.length;
   if (!Number.isFinite(n)) return "Enter a number.";

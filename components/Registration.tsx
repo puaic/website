@@ -52,7 +52,8 @@ export function Registration({ fields }: { fields: Field[] }) {
               .length,
           );
           setMessage("");
-          setErrors({});
+          const id = e.target.getAttribute("name") || "";
+          setErrors((prev) => ({ ...prev, [id]: "" }));
         }}
         onSubmit={(e) => {
           e.preventDefault();
@@ -88,6 +89,7 @@ export function Registration({ fields }: { fields: Field[] }) {
             name: f.id,
             required: f.required,
             "aria-invalid": !!errors[f.id],
+            "aria-required": !!f.required,
             "aria-describedby": f.id + "-hint",
           };
           const label = f.label + (f.required ? " *" : "");

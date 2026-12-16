@@ -115,3 +115,37 @@
     gap: 14px;
   }
 }
+
+.studio .panel > .person {
+  display: flex;
+  align-items: center;
+  flex-direction: row;
+  gap: 24px;
+  width: 100%;
+  padding: 22px;
+}
+.studio .panel > .person:hover {
+  transform: none;
+}
+.studio .panel > .person .monogram {
+  width: min(30%, 150px);
+}
+.studio .panel > .person > div:last-child {
+  min-width: 0;
+}
+.studio textarea {
+  min-height: 92px;
+}
+.studio .record button {
+  color: var(--ice);
+  min-width: 52px;
+}
+@media (max-width: 540px) {
+  .studio .panel > .person {
+    flex-direction: column;
+    align-items: stretch;
+  }
+  .studio .panel > .person .monogram {
+    width: 110px;
+  }
+}

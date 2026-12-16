@@ -8,15 +8,18 @@ import {
   Projects,
   Research,
   Gallery,
-  People,
   News,
   Involve,
   Title,
   Go,
 } from "@/components/Sections";
+import { PeoplePreview } from "@/components/Directory";
+import { gallery } from "@/lib/content";
+export const metadata = { alternates: { canonical: "/" } };
 export default function Home() {
   return (
     <>
+      <link rel="preload" href="/neural.webp" as="image" fetchPriority="high" />
       <section className="hero">
         <div className="wrap stage">
           <Sculpture />
@@ -33,8 +36,9 @@ export default function Home() {
               <span>AI Club</span>
             </h1>
             <p>
-              Exploring artificial intelligence through student-led research,
-              hands-on projects and collaboration at Presidency University.
+              We bring students together to explore AI through research,
+              practical experiments, technical workshops and collaborative
+              projects.
             </p>
             <div className="actions">
               <Link className="btn" href="/events">
@@ -67,15 +71,17 @@ export default function Home() {
         <section>
           <Research />
         </section>
+        {gallery.length > 0 && (
+          <section>
+            <div className="between">
+              <Title label="Club activities" title="Gallery" />
+              <Go href="/gallery">Activity gallery</Go>
+            </div>
+            <Gallery />
+          </section>
+        )}
         <section>
-          <div className="between">
-            <Title label="Club activities" title="Gallery" />
-            <Go href="/gallery">Activity gallery</Go>
-          </div>
-          <Gallery />
-        </section>
-        <section>
-          <People preview />
+          <PeoplePreview />
         </section>
         <section className="split">
           <Title label="Announcements" title="Club news" />
