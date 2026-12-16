@@ -7,7 +7,7 @@
 .identity,
 .crumb,
 .siblings,
-.siblings span,
+.siblingText span,
 .skill,
 .view {
   display: flex;
@@ -54,7 +54,7 @@
     0 0 22px #195fff14;
   color: white;
 }
-.person:hover .monogram > * {
+.person:hover .monogram > span {
   scale: 1.04;
 }
 .person:hover .view svg {
@@ -196,6 +196,17 @@
     radial-gradient(ellipse at 80% 110%, #3574d8a8, transparent 69%),
     linear-gradient(148deg, #223f82, #101d49 58%, #121e43);
   --shift: 0deg;
+}
+.monogram.portrait {
+  background: #162b54;
+  border-color: #9ec5ff59;
+  box-shadow:
+    0 8px 22px #02081559,
+    0 0 0 3px #7ab6ff0c;
+}
+.portrait.monogram::before,
+.portrait.monogram::after {
+  content: none;
 }
 .monogram img {
   object-fit: cover;
@@ -361,11 +372,18 @@
 }
 .siblings a {
   max-width: 48%;
+  display: flex;
+  align-items: center;
+  gap: 14px;
 }
 .siblings a + a {
+  flex-direction: row-reverse;
   text-align: right;
 }
-.siblings span {
+.siblings .monogram {
+  width: 44px;
+}
+.siblingText span {
   gap: 9px;
   font-size: 17px;
 }
@@ -465,7 +483,7 @@
     font-size: 14px;
     gap: 6px;
   }
-  .siblings span {
+  .siblingText span {
     font-size: 14px;
     align-items: flex-start;
   }
@@ -532,6 +550,19 @@
   }
 }
 @media (max-width: 520px) {
+  .siblings a,
+  .siblings a + a {
+    flex-direction: column;
+    gap: 10px;
+    align-items: flex-start;
+  }
+  .siblings a + a {
+    align-items: flex-end;
+  }
+  .siblings .monogram {
+    align-self: auto;
+    width: 36px;
+  }
   .group0 .person:nth-child(n),
   .previewPeople .person {
     display: grid;

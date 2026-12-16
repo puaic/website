@@ -16,6 +16,7 @@ import {
   type Profile,
 } from "@/lib/people";
 import { origin, projects } from "@/lib/content";
+import { socialPortrait } from "@/lib/cloudinary";
 import { Academic, ProfileCard } from "@/components/Directory";
 import { ProfileActions } from "@/components/ProfileActions";
 import { Monogram } from "@/components/Monogram";
@@ -54,7 +55,12 @@ export async function generateMetadata(props: Props) {
       title,
       description,
       url,
-      images: [p.portrait || "/brand/wordmark.png"],
+      images: [
+        {
+          url: socialPortrait(p.portrait),
+          alt: p.portrait ? p.fullName : "PUAIC",
+        },
+      ],
     },
   };
 }
@@ -221,12 +227,15 @@ export default async function ProfilePage(props: Props) {
       <nav className="siblings" aria-label="Profile navigation">
         {[prev, next].map((r, j) => (
           <Link key={j} href={profilePath(r)}>
-            <small>{j ? "Next member" : "Previous member"}</small>
-            <span>
-              {!j && <ArrowLeft size={17} />}
-              {r.fullName}
-              {!!j && <ArrowRight size={17} />}
-            </span>
+            <Monogram person={r} thumbnail />
+            <div className="siblingText">
+              <small>{j ? "Next member" : "Previous member"}</small>
+              <span>
+                {!j && <ArrowLeft size={17} />}
+                {r.fullName}
+                {!!j && <ArrowRight size={17} />}
+              </span>
+            </div>
           </Link>
         ))}
       </nav>

@@ -2,30 +2,44 @@
 import Image from "next/image";
 import { useState } from "react";
 import { initials, type Person } from "@/lib/people";
+import {
+  portraitLoader,
+  portraitPath,
+  isLocalPortrait,
+} from "@/lib/cloudinary";
 export function Monogram({
   person: p,
   large = false,
+  thumbnail = false,
 }: {
   person: Person;
   large?: boolean;
+  thumbnail?: boolean;
 }) {
   const [failed, set] = useState("");
+  const src = p.portrait;
+  const cloud = src && src === portraitPath(p.id);
+  const visible = src && failed !== src && (cloud || isLocalPortrait(src));
   const hue = Array.from(p.id).reduce((v, c) => v + c.charCodeAt(0), 0) % 5;
   return (
-    <div className={"monogram tone" + hue}>
-      {p.portrait && failed !== p.portrait ? (
+    <div className={"monogram tone" + hue + (visible ? " portrait" : "")}>
+      {visible ? (
         <Image
-          src={p.portrait}
-          alt={p.fullName}
+          src={src}
+          loader={cloud ? portraitLoader : undefined}
+          alt={large ? p.fullName : ""}
           fill
           style={{ objectPosition: p.imagePosition || "50% 35%" }}
           sizes={
-            large
-              ? "(max-width:760px) 50vw, 320px"
-              : "(max-width:600px) 35vw, 210px"
+            thumbnail
+              ? "44px"
+              : large
+                ? "(max-width: 760px) min(55vw, 180px), min(24vw, 290px)"
+                : "auto, (max-width: 520px) calc(27vw - 12px), 185px"
           }
-          priority={large}
-          onError={() => set(p.portrait || "")}
+          loading={large ? "eager" : "lazy"}
+          fetchPriority={large ? "high" : undefined}
+          onError={() => set(src)}
         />
       ) : (
         <span
