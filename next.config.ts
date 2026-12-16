@@ -22,9 +22,10 @@ const config: NextConfig = {
   },
   poweredByHeader: false,
   images: {
-    remotePatterns: [
-      { protocol: "https", hostname: "res.cloudinary.com", pathname: "/**" },
-    ],
+    // Cloudinary is served directly by the allowlisted portrait loader.
+    // The Next.js optimizer only handles local images.
+    remotePatterns: [],
+    imageSizes: [32, 48, 64, 96, 128, 160, 192, 256, 320, 384, 480],
     formats: ["image/avif", "image/webp"],
   },
   async redirects() {

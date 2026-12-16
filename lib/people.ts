@@ -1,3 +1,4 @@
+import { portraitPath } from "./cloudinary";
 export const groups = [
   "Advisory Panel",
   "Executive Leadership",
@@ -24,7 +25,6 @@ export type Person = {
   profileType: "faculty" | "student";
   isPublished: boolean;
   portrait?: string;
-  cloudinaryPublicId?: string;
   imagePosition?: string;
   academicDesignation?: string;
   department?: string;
@@ -63,6 +63,7 @@ function person(
     id,
     slug,
     fullName,
+    portrait: portraitPath(id),
     profileType: faculty ? "faculty" : "student",
     isPublished: true,
     ...(faculty

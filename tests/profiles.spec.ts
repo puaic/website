@@ -2,6 +2,7 @@ import { test, expect } from "@playwright/test";
 import jsQR from "jsqr";
 import { readFile } from "node:fs/promises";
 import { profiles, people, initials, profilePath } from "../lib/people";
+import { socialPortrait } from "../lib/cloudinary";
 const origin = "https://puaic-website.vercel.app";
 const roster = [
   "Professor Dr. Mir Mohammad Azad",
@@ -38,6 +39,11 @@ test("the published roster matches the approved appointments", async ({
     ...Array(7).fill("Panel Member"),
   ]);
   expect(new Set(profiles.map((p) => p.slug)).size).toBe(17);
+  expect(profiles.filter((p) => !p.portrait).map((p) => p.fullName)).toEqual([
+    "Maliha Mafroza Sara",
+    "Nishat Jahan Nadia",
+    "Sintheya Rahaman",
+  ]);
   expect(initials(roster[5])).toBe("GM");
   expect(initials(roster[6])).toBe("AH");
   await page.goto("/people");
@@ -47,6 +53,26 @@ test("the published roster matches the approved appointments", async ({
     await expect(card).toHaveAttribute("href", profilePath(row));
     expect(await card.locator("a,button").count()).toBe(0);
     await card.click({ trial: true });
+    if (row.portrait) {
+      expect(row.portrait.split("/").pop()?.split(".")[0]).toBe(row.slug);
+      const photo = card.locator("img");
+      await expect(photo).toHaveAttribute("loading", "lazy");
+      await expect(photo).toHaveAttribute("alt", "");
+      await expect
+        .poll(() => photo.evaluate((e: HTMLImageElement) => e.naturalWidth))
+        .toBeGreaterThan(0);
+      const selected = await photo.evaluate(
+        (e: HTMLImageElement) => e.currentSrc,
+      );
+      expect(selected).toContain("/f_auto,q_auto/" + row.portrait);
+      expect(
+        Number(selected.match(/c_limit,w_(\d+)/)?.[1]),
+      ).toBeLessThanOrEqual(256);
+    } else {
+      await expect(card.locator(".monogram")).toHaveText(
+        initials(row.fullName),
+      );
+    }
   }
   expect((await page.request.get("/people/not-a-member")).status()).toBe(404);
 });
@@ -66,6 +92,24 @@ test("direct loads, refresh, profile navigation, canonical sharing and offline Q
     expect((await page.goto(path))?.status()).toBe(200);
     expect((await page.reload())?.status()).toBe(200);
     await expect(page.locator("h1")).toHaveText(p.fullName);
+    await expect(page.locator('meta[property="og:image"]')).toHaveAttribute(
+      "content",
+      new URL(socialPortrait(p.portrait), origin).href,
+    );
+    if (p.portrait) {
+      const hero = page.locator(".identity img");
+      await expect(hero).toHaveAttribute("alt", p.fullName);
+      await expect(hero).toHaveAttribute("loading", "eager");
+      const url = await hero.evaluate(async (e: HTMLImageElement) => {
+        await e.decode();
+        return e.currentSrc;
+      });
+      expect(url).toContain("/f_auto,q_auto/" + p.portrait);
+    } else {
+      await expect(page.locator(".identity .monogram")).toHaveText(
+        initials(p.fullName),
+      );
+    }
     await expect(page.locator(".appointment")).toHaveText(p.clubRole);
     await expect(page.locator(".identity .eyebrow")).toContainText("2026–2027");
     if (i < 5)
@@ -120,8 +164,8 @@ test("direct loads, refresh, profile navigation, canonical sharing and offline Q
   await expect(page.locator("#advisory-panel")).toBeInViewport();
 });
 test("profile layouts from mobile through wide desktop", async ({ page }) => {
-  for (const i of [0, 1, 3, 5, 6, 8, 9, 10, 15]) {
-    await page.goto(profilePath(profiles[i]));
+  for (const person of profiles) {
+    await page.goto(profilePath(person));
     await page.locator("h1").waitFor();
     await page.evaluate(() => document.fonts.ready);
     for (const width of [
@@ -146,7 +190,7 @@ test("profile layouts from mobile through wide desktop", async ({ page }) => {
             (h.top >= m.bottom || h.left >= m.right || m.left >= h.right)
           );
         }),
-        profiles[i].slug + " " + width,
+        person.slug + " " + width,
       ).toBe(true);
     }
   }
@@ -171,6 +215,20 @@ test("no canvas fallback remains usable and photos fail safely", async ({
   await expect(page.getByRole("heading", { level: 1 })).toHaveText("Projects");
   await page.locator(".project").scrollIntoViewIfNeeded();
   await expect(page.locator(".project .fallback")).toBeVisible();
+});
+
+test("a failed portrait falls back to initials without breaking navigation", async ({
+  page,
+}) => {
+  await page.route("https://res.cloudinary.com/**", (r) => r.abort());
+  await page.goto("/people/golam-monayem");
+  await expect(page.locator(".identity .monogram")).toHaveText("GM");
+  await expect(
+    page.locator(".siblings a").last().locator(".monogram"),
+  ).toHaveText("AH");
+  await page.locator(".siblings a").last().click();
+  await expect(page.locator("h1")).toHaveText("Md. Anwar Hossen");
+  await expect(page.locator(".identity .monogram")).toHaveText("AH");
 });
 
 test("committee editing stays local and invalid links are rejected", async ({

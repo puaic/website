@@ -9,7 +9,8 @@ Use Node 24 or 26 and npm. Run `npm ci`, then `npm run dev`. Open http://127.0.0
 - Public pages include /people, /events, /events/titanic, /projects and /membership.
 - The local fictional event lives at /events/demo-workshop. Its /register preview validates in memory only. Use invented values. The /confirmation route never confirms a submission.
 - /admin/dashboard, /admin/events/demo-workshop/form and /admin/events/demo-workshop/registrations are development screens. Navigation resets local edits. Uploads, exports, account access and database writes are unavailable. Production blocks /admin and the demo event.
-- Maintain published profiles and appointments in lib/people.ts. Use stable IDs and unique slugs, adding a suffix for namesakes. Add only approved portraits and professional details. Link projects by personId in lib/content.ts, which also holds gallery albums. Set image paths to local public files or HTTPS res.cloudinary.com URLs. Keep each field ID stable across versioned forms. Do not publish old portraits without committee approval.
+- Maintain published profiles and appointments in lib/people.ts. Use stable IDs and unique slugs, adding a suffix for namesakes. Link projects by personId in lib/content.ts, which also holds gallery albums. Keep each field ID stable across versioned forms.
+- Add approved Cloudinary portraits in lib/cloudinary.ts under the matching member ID. Use the exact versioned path and check the 4:5 crop against the original. Omit the entry for initials. The portrait loader serves responsive images directly from the club account without credentials. The built-in optimizer only accepts local files. Do not publish old portraits without committee approval.
 - Original logo in assets/brand. Optimized wordmark in public/brand. The 1912 RMS Titanic photograph comes from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg). It illustrates the historical dataset, not a club event.
 
 ## Verification
