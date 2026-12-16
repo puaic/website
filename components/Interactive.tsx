@@ -10,7 +10,6 @@ import {
   X,
   ArrowRight,
   ArrowLeft,
-  UserRound,
   ImageOff,
 } from "lucide-react";
 import { topics, type Photo } from "@/lib/content";
@@ -77,6 +76,8 @@ export function Header() {
     function scroll() {
       background(window.scrollY > 25);
     }
+    const breakpoint = matchMedia("(max-width:980px)");
+    breakpoint.addEventListener("change", close);
     scroll();
     window.addEventListener("scroll", scroll);
     document.addEventListener("pointerdown", out);
@@ -84,6 +85,7 @@ export function Header() {
     return () => {
       document.removeEventListener("pointerdown", out);
       document.removeEventListener("focusin", out);
+      breakpoint.removeEventListener("change", close);
       window.removeEventListener("scroll", scroll);
     };
   }, []);
@@ -165,7 +167,18 @@ export function Topics() {
     <div className="topics">
       <div>
         {topics.map(([name], i) => (
-          <button key={name} aria-pressed={index === i} onClick={() => set(i)}>
+          <button
+            key={name}
+            aria-pressed={index === i}
+            onClick={(e) => {
+              set(i);
+              if (innerWidth <= 600)
+                e.currentTarget.scrollIntoView({
+                  block: "nearest",
+                  inline: "center",
+                });
+            }}
+          >
             <span>0{i + 1}</span>
             {name}
             <ArrowUpRight size={18} />
@@ -200,26 +213,35 @@ export function Topics() {
     </div>
   );
 }
-export function Portrait({
-  src,
-  name,
-  focus,
-}: {
-  src?: string;
-  name?: string;
-  focus?: string;
-}) {
+export function Albums({ images }: { images: Photo[] }) {
+  const [category, filter] = useState("All");
+  const shown = images.filter(
+    (p) => category === "All" || p.category === category,
+  );
   return (
-    <div className="portrait">
-      {src && name ? (
-        <Media src={src} alt={name} focus={focus} />
-      ) : (
-        <UserRound aria-hidden />
-      )}
-    </div>
+    <>
+      <div className="actions">
+        {["All", ...new Set(images.map((p) => p.category))].map((c) => (
+          <button
+            className="btn secondary"
+            key={c}
+            aria-pressed={category === c}
+            onClick={() => filter(c)}
+          >
+            {c}
+          </button>
+        ))}
+      </div>
+      {[...new Set(shown.map((p) => p.album))].map((album) => (
+        <section className="album" key={album + category}>
+          <h2>{album}</h2>
+          <Lightbox images={shown.filter((p) => p.album === album)} />
+        </section>
+      ))}
+    </>
   );
 }
-export function Lightbox({ images }: { images: Photo[] }) {
+function Lightbox({ images }: { images: Photo[] }) {
   const [i, set] = useState(0),
     ref = useRef<HTMLDialogElement>(null);
   const cycle = (d: number) => set((i + d + images.length) % images.length);
@@ -264,7 +286,7 @@ export function Lightbox({ images }: { images: Photo[] }) {
           >
             <ArrowLeft />
           </button>
-          <span aria-live="polite">{images[i].caption}</span>
+          <span aria-live="polite">{images[i].caption || images[i].alt}</span>
           <button className="icon" aria-label="Next" onClick={() => cycle(1)}>
             <ArrowRight />
           </button>

@@ -3,6 +3,14 @@ import { Intro, Go } from "@/components/Sections";
 import { events, phase } from "@/lib/events";
 export const metadata = {
   title: "Events",
+  alternates: { canonical: "/events" },
+  openGraph: {
+    title: "Events | PUAIC",
+    url: "/events",
+    description:
+      "Explore workshops, hackathons and the event archive at Presidency University.",
+    images: ["/brand/wordmark.png"],
+  },
   description: "PUAIC events and workshop archive in Dhaka.",
 };
 export default async function Events({
@@ -10,6 +18,7 @@ export default async function Events({
 }: {
   searchParams: Promise<{ view?: string }>;
 }) {
+  const { view } = await searchParams;
   const items = events.filter((e) => e.published);
   return (
     <div className="wrap inner">
@@ -28,11 +37,7 @@ export default async function Events({
           <Go href="/events/demo-workshop">Try registration preview</Go>
         </div>
       )}
-      <EventBrowser
-        key={(await searchParams).view || "all"}
-        items={items}
-        past={(await searchParams).view === "past"}
-      />
+      <EventBrowser key={view || "all"} items={items} past={view === "past"} />
     </div>
   );
 }

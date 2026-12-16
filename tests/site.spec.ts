@@ -8,8 +8,24 @@ const pages = [
   "/events",
   "/events/titanic",
   "/membership",
+  "/about",
+  "/contact",
+  "/research",
+  "/news",
+  "/history",
+  "/credits",
+  "/gallery",
+  "/events/ai-horizons",
+  "/events/first-ai-workshop",
   "/projects",
-  ...(dev ? [registration, "/admin/dashboard", admin + "/registrations"] : []),
+  ...(dev
+    ? [
+        registration,
+        "/admin/dashboard",
+        "/admin/members",
+        admin + "/registrations",
+      ]
+    : []),
 ];
 const errors: string[] = [];
 test.beforeEach(async ({ page }) => {
@@ -27,9 +43,12 @@ test("responsive layouts and console", async ({ page }) => {
     await page.locator("h1").waitFor();
     await page.evaluate(() => document.fonts.ready);
     for (const width of [
-      320, 375, 390, 430, 768, 900, 1024, 1280, 1440, 1920,
+      320, 360, 375, 390, 412, 430, 768, 900, 1024, 1280, 1440, 1920,
     ]) {
-      await page.setViewportSize({ width, height: 900 });
+      await page.setViewportSize({
+        width,
+        height: width === 768 ? 390 : width === 900 ? 430 : 900,
+      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= innerWidth,
@@ -69,7 +88,7 @@ test("site crawl, event metadata and legacy links", async ({
     if (!response.headers()["content-type"].includes("text/html")) continue;
     const html = await response.text();
     for (const [, href] of html.matchAll(/<a [^>]*?href="(\/[^"]*)"/g))
-      paths.add(href);
+      paths.add(href.split("#")[0]);
   }
   expect(paths.size).toBeGreaterThan(15);
   for (const file of [
@@ -125,6 +144,7 @@ test("production boundaries or local-only form", async ({ page, request }) => {
     for (const path of [
       "/admin",
       "/admin/login",
+      "/admin/members",
       "/admin/dashboard",
       admin + "/form",
       registration,

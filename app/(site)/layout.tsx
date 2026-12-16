@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Header, Logo } from "@/components/Interactive";
-import { socials } from "@/lib/content";
+import { socials, address, email } from "@/lib/content";
 export default function Site({ children }: { children: React.ReactNode }) {
   return (
     <>
@@ -8,18 +8,30 @@ export default function Site({ children }: { children: React.ReactNode }) {
         Skip to content
       </a>
       <Header />
-      <main id="main">{children}</main>
+      <main id="main" tabIndex={-1}>
+        {children}
+      </main>
       <footer>
+        <div className="wrap between footerTitle">
+          <strong>Presidency University AI Club</strong>
+          <a className="textLink" href="#main">
+            Back to top ↑
+          </a>
+        </div>
         <div className="wrap">
           <div className="foot">
             <div>
               <Logo />
               <p>
-                Presidency University AI Club
+                A student community for AI learning, research and practical
+                projects.
                 <br />
-                Gulshan 2, Dhaka, Bangladesh
+                Department of Computer Science &amp; Engineering,
+                <br />
+                Presidency University
               </p>
-              <a href="mailto:puaic@pu.edu.bd">puaic@pu.edu.bd</a>
+              <address>{address}</address>
+              <a href={"mailto:" + email}>{email}</a>
             </div>
             <div>
               <strong>Club</strong>

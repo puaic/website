@@ -2,21 +2,11 @@ import Link from "next/link";
 import {
   ArrowUpRight,
   ArrowRight,
-  CalendarDays,
-  Mail,
   Layers,
   Orbit,
   ScanLine,
 } from "lucide-react";
-import {
-  announcements,
-  gallery,
-  groups,
-  members,
-  projects,
-  socials,
-  type Member,
-} from "@/lib/content";
+import { announcements, gallery, projects, type Project } from "@/lib/content";
 import {
   date,
   events,
@@ -24,7 +14,9 @@ import {
   type ClubEvent,
   availability,
 } from "@/lib/events";
-import { Lightbox, Media, Portrait, Topics } from "./Interactive";
+import { Albums, Media, Topics } from "./Interactive";
+import { Pattern } from "./Pattern";
+import { profiles, profilePath } from "@/lib/people";
 export function Go({
   href,
   children,
@@ -60,13 +52,16 @@ export function Intro({
   title,
   copy,
   label = "PUAIC",
+  kind = "events",
 }: {
   title: string;
   copy: string;
   label?: string;
+  kind?: string;
 }) {
   return (
     <div className="intro">
+      <Pattern kind={kind} />
       <div className="eyebrow">{label}</div>
       <h1>{title}</h1>
       <p>{copy}</p>
@@ -79,10 +74,10 @@ export function About() {
       <div>
         <Title
           label="About PUAIC"
-          title="A campus lab for curious minds."
-          copy="Founded in 2022 at Presidency University in Dhaka, PUAIC brings students together to study AI, build models and test ideas through workshops and hackathons."
+          title="Learning AI together"
+          copy="PUAIC is the official AI student organization of the Department of Computer Science & Engineering at Presidency University. We bring research questions into workshops, competitions and collaborative projects."
         />
-        <Go href="/history">Our history</Go>
+        <Go href="/about">About the club</Go>
       </div>
       <div className="principles">
         <div>
@@ -120,14 +115,25 @@ export function Areas() {
 export function EventRow({ event: e }: { event: ClubEvent }) {
   return (
     <Link className="eventRow" href={"/events/" + e.slug}>
+      <div className="eventCover">
+        {e.image ? (
+          <Media src={e.image} alt={e.title} />
+        ) : (
+          <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
+        )}
+      </div>
       <span className="mono">{date(e.start, e.year)}</span>
       <div>
         <small>{e.category}</small>
         <h3>{e.title}</h3>
         {e.venue && <p>{e.venue}</p>}
       </div>
-      <span>
-        {phase(e)} · {availability(e)}
+      <span className="eventStatus">
+        {e.category === "Announcement" && e.archived
+          ? "Archived notice"
+          : e.cancelled
+            ? "Cancelled"
+            : phase(e) + " · " + availability(e)}
       </span>
       <ArrowUpRight />
     </Link>
@@ -141,7 +147,10 @@ export function Showcase() {
   return (
     <>
       <div className="between">
-        <Title label="On campus" title="Featured events" />
+        <Title
+          label="On campus"
+          title={featured ? "Featured events" : "From the event archive"}
+        />
         <Go href="/events">All events</Go>
       </div>
       {featured ? (
@@ -164,15 +173,15 @@ export function Showcase() {
             <Go href={"/events/" + featured.slug}>Event details</Go>
           </div>
         </div>
-      ) : (
-        <div className="notice">
-          <CalendarDays /> No upcoming events announced. Browse highlights from
-          the archive.
-        </div>
-      )}
+      ) : null}
       {(featured
         ? live.slice(1)
-        : events.filter((e) => e.published && phase(e) === "Past")
+        : events.filter(
+            (e) =>
+              e.published &&
+              phase(e) === "Past" &&
+              e.category !== "Announcement",
+          )
       )
         .slice(0, 3)
         .map((e) => (
@@ -181,8 +190,8 @@ export function Showcase() {
     </>
   );
 }
-export function Projects() {
-  return projects.map((p) => (
+export function Projects({ items = projects }: { items?: Project[] } = {}) {
+  return items.map((p) => (
     <article className="split project" key={p.title}>
       <div className="visual">
         {p.image && <Media src={p.image} alt={p.title} />}
@@ -194,7 +203,17 @@ export function Projects() {
             <span key={t}>{t}</span>
           ))}
         </div>
-        {p.team && <p>{p.team.join(", ")}</p>}
+        {p.domain && <p>{p.domain}</p>}
+        {p.status && <small>{p.status}</small>}
+        {p.team?.map((t) => {
+          const person = profiles.find((v) => v.id === t.personId);
+          return person ? (
+            <Go key={person.id} href={profilePath(person)}>
+              {person.fullName}
+              {t.role && " · " + t.role}
+            </Go>
+          ) : null;
+        })}
         <div className="actions">
           {p.event && <Go href={"/events/" + p.event}>View challenge</Go>}
           {p.github && <Go href={p.github}>GitHub</Go>}
@@ -212,9 +231,9 @@ export function Research() {
         <Title
           label="Research & innovation"
           title="Beyond accuracy"
-          copy="What would make a prediction trustworthy? Start with the Titanic challenge. Check which passengers are missing data, compare models and ask whose outcomes are harder to predict."
+          copy="A model can score well overall and still fail for a particular community. How do dataset choices, evaluation methods and human oversight change the outcome?"
         />
-        <Go href="/projects">Explore the problem</Go>
+        <Go href="/research">Research interests</Go>
       </div>
       <div className="matrix" aria-hidden>
         {Array.from({ length: 240 }, (_, i) => (
@@ -234,7 +253,7 @@ export function Research() {
 }
 export function Gallery() {
   return gallery.length ? (
-    <Lightbox images={gallery} />
+    <Albums images={gallery} />
   ) : (
     <div className="notice">
       <ScanLine />
@@ -243,90 +262,13 @@ export function Gallery() {
     </div>
   );
 }
-export function People({ preview = false }: { preview?: boolean }) {
-  function profiles(rows: Member[]) {
-    return (
-      <div className="profiles">
-        {rows
-          .sort((a, b) => a.order - b.order)
-          .map((m, i) => (
-            <article key={i}>
-              <Portrait src={m.image} name={m.name} focus={m.focus} />
-              <div>
-                <h3>{m.name || m.role}</h3>
-                <p>{m.name ? m.role : "To be confirmed"}</p>
-                {m.department && <p>{m.department}</p>}
-                {m.term && <small>{m.term}</small>}
-                {(m.bio || m.links) && (
-                  <details>
-                    <summary>Profile</summary>
-                    <p>{m.bio}</p>
-                    {m.links?.map(([text, url]) => (
-                      <Go href={url} key={url}>
-                        {text}
-                      </Go>
-                    ))}
-                  </details>
-                )}
-              </div>
-            </article>
-          ))}
-      </div>
-    );
-  }
-  if (preview) {
-    const selected = members.filter(
-      (m) => m.name && !m.previous && groups.slice(0, 2).includes(m.group),
-    );
-    return (
-      <>
-        <div className="between">
-          <Title label="Community" title="People behind PUAIC" />
-          <Go href="/people">Full directory</Go>
-        </div>
-        {selected.length ? (
-          profiles(selected.slice(0, 3))
-        ) : (
-          <p>
-            Faculty and student leadership profiles will appear once the new
-            roster is confirmed.
-          </p>
-        )}
-      </>
-    );
-  }
-  const previous = members.filter((m) => m.previous && m.term);
-  return (
-    <>
-      {groups.map((g) => (
-        <section key={g} className="group">
-          <h2>{g}</h2>
-          {profiles(members.filter((m) => !m.previous && m.group === g))}
-        </section>
-      ))}
-      <section className="group">
-        <h2>Previous committees</h2>
-        {previous.length ? (
-          [...new Set(previous.map((m) => m.term))].map((term) => (
-            <div key={term}>
-              <h3>{term}</h3>
-              {profiles(previous.filter((m) => m.term === term))}
-            </div>
-          ))
-        ) : (
-          <p>No confirmed committee terms are published yet.</p>
-        )}
-      </section>
-    </>
-  );
-}
 export function News() {
   return announcements.map((n) => (
     <div className="article" key={n.title}>
-      <small>Club announcement</small>
+      <small>{n.category}</small>
       <h3>{n.title}</h3>
       <p>{n.copy}</p>
-      <Go href={n.href}>Membership information</Go>
+      <Go href={n.href}>{n.action}</Go>
     </div>
   ));
 }
@@ -336,36 +278,13 @@ export function Involve() {
       <Title
         label="Get involved"
         title="Bring your next question."
-        copy="Membership applications are closed. You can still explore events and reach out about projects."
+        copy="Join a workshop, suggest a research question or find collaborators for a project at Presidency University."
       />
       <div className="actions">
         <Link className="btn" href="/events">
           Explore events <ArrowRight />
         </Link>
-        <Go href="/contact">Contact the club</Go>
-      </div>
-    </div>
-  );
-}
-export function Contact() {
-  return (
-    <div className="split">
-      <div>
-        <h2>Presidency University</h2>
-        <p>Gulshan 2, Dhaka, Bangladesh</p>
-        <a href="mailto:puaic@pu.edu.bd" className="btn">
-          <Mail /> puaic@pu.edu.bd
-        </a>
-        <p>
-          <a href="tel:+8801580595815">+880 1580 595815</a>
-        </p>
-      </div>
-      <div>
-        {socials.map(([n, u]) => (
-          <div key={u} className="article">
-            <Go href={u}>{n}</Go>
-          </div>
-        ))}
+        <Go href="/membership">Membership information</Go>
       </div>
     </div>
   );

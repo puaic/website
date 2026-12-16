@@ -1,0 +1,572 @@
+.roster {
+  padding: 32px 0 50px;
+  border-bottom: 1px solid var(--line);
+}
+.rosterTitle,
+.person,
+.identity,
+.crumb,
+.siblings,
+.siblings span,
+.skill,
+.view {
+  display: flex;
+  align-items: center;
+}
+.rosterTitle,
+.siblings {
+  justify-content: space-between;
+  gap: 16px;
+}
+.rosterTitle {
+  margin-bottom: 28px;
+}
+.rosterTitle h2,
+.related h2,
+.profileBody h2 {
+  font-size: clamp(27px, 3vw, 44px);
+}
+.personGrid,
+.previewPeople {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+.person {
+  position: relative;
+  gap: 22px;
+  padding: 18px;
+  background: linear-gradient(118deg, #101e40, #080f24 80%);
+  border: 1px solid #7799ff3b;
+  border-radius: 10px;
+  min-width: 0;
+  width: calc((100% - 48px) / 3);
+  flex-direction: column;
+  align-items: stretch;
+}
+.person:hover,
+.person:focus-visible {
+  transform: translateY(-4px);
+  border-color: #749dff9c;
+  box-shadow:
+    0 16px 40px #0003,
+    0 0 22px #195fff14;
+  color: white;
+}
+.person:hover .monogram > * {
+  scale: 1.04;
+}
+.person:hover .view svg {
+  transform: translate(3px, -3px);
+}
+.personInfo {
+  display: flex;
+  flex-direction: column;
+  flex: 1;
+  min-width: 0;
+  justify-content: center;
+}
+.person h3 {
+  font-size: clamp(21px, 1.74vw, 29px);
+  margin: 7px 0 10px;
+}
+.person small {
+  letter-spacing: 0.1em;
+  font-weight: 600;
+}
+.academic,
+.term {
+  font-size: 15px;
+  color: #bbc8e4;
+  line-height: 1.55;
+}
+.academic span {
+  display: block;
+}
+.view {
+  padding-top: 14px;
+  margin-top: auto;
+  color: #96cfff;
+  font-weight: 600;
+  font-size: 14px;
+  gap: 6px;
+}
+.view svg,
+.monogram > * {
+  transition:
+    transform 0.3s,
+    scale 0.4s;
+}
+.group0 .person:nth-child(-n + 2) {
+  width: min(780px, 100%);
+  margin-inline: calc((100% - min(780px, 100%)) / 2);
+  flex-direction: row;
+  gap: clamp(18px, 3vw, 44px);
+}
+.group0 .person:nth-child(-n + 2) .monogram {
+  width: clamp(135px, 14vw, 180px);
+}
+.group0 .person:nth-child(-n + 2) h3 {
+  font-size: clamp(24px, 2.3vw, 36px);
+}
+.group0 .person:nth-child(-n + 2):after {
+  content: "";
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  height: 25px;
+  width: 1px;
+  background: linear-gradient(#537ad1, #263c68);
+}
+.group0 .person:nth-child(n + 3) {
+  align-items: center;
+  text-align: center;
+}
+.group0 .person:nth-child(n + 3) .view {
+  justify-content: center;
+}
+.group0 .person:nth-child(n + 3) .monogram {
+  width: min(65%, 170px);
+}
+.group1 .person {
+  width: calc(50% - 12px);
+  max-width: 540px;
+  align-items: center;
+  flex-direction: row;
+}
+.group1 .monogram {
+  width: 36%;
+}
+.group1 .personInfo {
+  align-self: stretch;
+}
+.group1 .view,
+.group0 .person:nth-child(-n + 2) .view {
+  margin-top: 0;
+}
+.group2 .person,
+.group3 .person,
+.group4 .person {
+  align-items: center;
+  text-align: center;
+}
+.group2 .view,
+.group3 .view,
+.group4 .view {
+  justify-content: center;
+}
+.group2 .monogram,
+.group3 .monogram,
+.group4 .monogram {
+  width: min(75%, 185px);
+}
+.group3 .person,
+.group4 .person {
+  width: calc(25% - 18px);
+}
+.previewPeople {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  justify-content: start;
+}
+.previewPeople .person {
+  width: 100%;
+  flex-direction: row;
+  align-items: center;
+}
+.previewPeople .monogram {
+  width: 28%;
+  max-width: 135px;
+}
+.previewPeople .view {
+  margin-top: 0;
+}
+.monogram {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  flex: none;
+  align-self: center;
+  container-type: inline-size;
+  aspect-ratio: 4/5;
+  border-radius: 6px;
+  border: 1px solid #7494ff40;
+  background:
+    radial-gradient(ellipse at 80% 110%, #3574d8a8, transparent 69%),
+    linear-gradient(148deg, #223f82, #101d49 58%, #121e43);
+  --shift: 0deg;
+}
+.monogram img {
+  object-fit: cover;
+}
+.monogram span {
+  display: grid;
+  place-items: center;
+  position: absolute;
+  inset: 0;
+  font: 600 33cqw var(--display);
+  letter-spacing: -0.07em;
+  text-shadow: 0 5px 24px #06154088;
+}
+.monogram:before,
+.monogram:after {
+  content: "";
+  position: absolute;
+  inset: -30%;
+  z-index: -1;
+  transform: rotate(var(--shift));
+  background: repeating-linear-gradient(
+    58deg,
+    transparent 0 8px,
+    #89aeff26 8px 9px
+  );
+  mask-image: linear-gradient(130deg, #000 18%, transparent 55%, #000);
+}
+.monogram:after {
+  inset: 0;
+  transform: none;
+  background:
+    linear-gradient(60deg, #584aff70, transparent 52%),
+    repeating-linear-gradient(119deg, transparent 0 36px, #84bfff40 36px 37px);
+  clip-path: polygon(0 75%, 100% 22%, 100% 100%, 0 100%);
+  mask-image: none;
+}
+.tone1 {
+  --shift: 54deg;
+  background: linear-gradient(147deg, #202958, #153869 62%, #145876);
+}
+.tone2 {
+  --shift: 84deg;
+  background: linear-gradient(150deg, #362972, #142659 65%, #2b4f97);
+}
+.tone3 {
+  --shift: 130deg;
+  background: linear-gradient(145deg, #225588, #162c69 56%, #272969);
+}
+.tone4 {
+  --shift: 172deg;
+}
+.profilePage {
+  padding: 120px 0 var(--space);
+}
+.crumb {
+  gap: 14px;
+  margin-bottom: 22px;
+  color: var(--muted);
+  font-size: 15px;
+}
+.crumb a {
+  min-height: 44px;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.identity {
+  position: relative;
+  isolation: isolate;
+  gap: clamp(36px, 6vw, 110px);
+  padding: clamp(38px, 5vw, 82px);
+  border: 1px solid var(--line);
+  background:
+    radial-gradient(circle at 15% 35%, #1b3d8b99, transparent 44%),
+    linear-gradient(110deg, #101632, #060d21);
+  overflow: hidden;
+}
+.identity.student {
+  background:
+    radial-gradient(ellipse at 88% 100%, #3530bc66, transparent 57%),
+    linear-gradient(100deg, #0a142e, #0c193c);
+}
+.identity.student .frame {
+  order: 1;
+  margin-left: auto;
+}
+.identity .pattern {
+  opacity: 0.24;
+  right: -12%;
+  width: 70%;
+  height: 100%;
+  mask-image: linear-gradient(90deg, transparent, #000);
+}
+.student .pattern {
+  right: -7%;
+  opacity: 0.46;
+}
+.frame {
+  width: 29%;
+  max-width: 312px;
+  position: relative;
+  flex: none;
+  padding: 10px;
+  border: 1px solid #759aff73;
+  background: #0b132b;
+}
+.frame:before,
+.frame:after {
+  content: "";
+  position: absolute;
+  inset: -9px 63% 75% -9px;
+  border-left: 2px solid var(--ice);
+  border-top: 2px solid var(--ice);
+}
+.frame:after {
+  inset: 75% -9px -9px 63%;
+  border: none;
+  border-bottom: 2px solid #796dff;
+  border-right: 2px solid #796dff;
+}
+.frame .monogram {
+  width: 100%;
+  border-radius: 0;
+}
+.identityText {
+  min-width: 0;
+}
+.identity h1 {
+  font-size: clamp(40px, 4.4vw, 82px);
+  max-width: 18ch;
+  line-height: 1.07;
+  letter-spacing: -0.047em;
+}
+.student h1 {
+  font-size: clamp(42px, 5.1vw, 92px);
+}
+.appointment {
+  font: 600 clamp(23px, 2vw, 34px) var(--display);
+  color: var(--ice);
+  margin: 14px 0;
+}
+.identity .academic {
+  font-size: clamp(16px, 1.28vw, 22px);
+  color: #d4deef;
+}
+.shareTools {
+  margin-top: 25px;
+  border-top: 1px solid var(--line);
+  padding-top: 20px;
+}
+.shareTools .compact {
+  margin: 0;
+}
+.shareTools [role="status"] {
+  display: block;
+  font-size: 14px;
+  min-height: 22px;
+  color: var(--ice);
+}
+.siblings {
+  padding: 23px 0;
+  border-bottom: 1px solid var(--line);
+}
+.siblings a {
+  max-width: 48%;
+}
+.siblings a + a {
+  text-align: right;
+}
+.siblings span {
+  gap: 9px;
+  font-size: 17px;
+}
+.siblings svg {
+  flex: none;
+}
+.related,
+.profileBody section {
+  margin-top: 50px;
+}
+.skill {
+  gap: 20px;
+  flex-wrap: wrap;
+  margin: 18px 0;
+}
+@media (max-width: 1040px) {
+  .personGrid,
+  .previewPeople {
+    gap: 16px;
+  }
+  .person {
+    width: calc(33.333% - 11px);
+    gap: 14px;
+    padding: 14px;
+  }
+  .group3 .person,
+  .group4 .person {
+    width: calc(33.333% - 11px);
+  }
+  .previewPeople .person {
+    align-items: flex-start;
+  }
+  .identity {
+    padding: 32px;
+  }
+  .shareTools .actions {
+    gap: 9px 16px;
+  }
+}
+@media (max-width: 760px) {
+  .profilePage {
+    padding-top: 86px;
+  }
+  .crumb {
+    margin-bottom: 12px;
+    gap: 9px;
+    font-size: 14px;
+  }
+  .identity {
+    flex-direction: column;
+    padding: 32px 16px 7px;
+    gap: 28px;
+    text-align: center;
+  }
+  .identity .pattern {
+    width: 140%;
+    height: 300px;
+    right: -20%;
+    top: 0;
+    transform: none;
+    mask-image: none;
+    opacity: 0.42;
+  }
+  .identity.student .frame,
+  .identity .frame {
+    order: 0;
+    margin: 0;
+    width: min(60%, 200px);
+  }
+  .identity h1 {
+    font-size: clamp(31px, 8vw, 48px);
+    margin: auto;
+  }
+  .identity .eyebrow {
+    justify-content: center;
+    letter-spacing: 0.06em;
+    font-size: 11px;
+    margin-bottom: 12px;
+  }
+  .identity .eyebrow:before {
+    display: none;
+  }
+  .identity .actions {
+    justify-content: center;
+  }
+  .identityText {
+    width: 100%;
+  }
+  .shareTools {
+    margin-top: 16px;
+    padding-top: 14px;
+  }
+  .shareTools .compact {
+    width: 100%;
+  }
+  .shareTools .textLink {
+    font-size: 14px;
+    gap: 6px;
+  }
+  .siblings span {
+    font-size: 14px;
+    align-items: flex-start;
+  }
+  .siblings small {
+    font-size: 10px;
+    letter-spacing: 0.04em;
+  }
+  .siblings {
+    align-items: flex-start;
+  }
+  .previewPeople {
+    grid-template-columns: 1fr;
+  }
+  .personGrid .person,
+  .group1 .person,
+  .group3 .person,
+  .group4 .person {
+    width: calc(50% - 8px);
+    padding: 12px;
+    flex-direction: column;
+  }
+  .group0 .person:nth-child(n),
+  .previewPeople .person {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    text-align: left;
+    gap: 16px;
+  }
+  .group0 .person:nth-child(n) .monogram,
+  .previewPeople .monogram {
+    width: 29%;
+  }
+  .group0 .person:nth-child(n) h3,
+  .person h3 {
+    font-size: 20px;
+  }
+  .group0 .person:nth-child(n) .view {
+    justify-content: flex-start;
+  }
+  .group1 .monogram {
+    width: 78%;
+  }
+  .group1 .personInfo {
+    align-items: center;
+    text-align: center;
+  }
+  .academic,
+  .term {
+    font-size: 14px;
+  }
+  .personInfo small {
+    font-size: 11px;
+    letter-spacing: 0.04em;
+  }
+  .rosterTitle {
+    flex-wrap: wrap;
+  }
+  .rosterTitle .mono {
+    display: none;
+  }
+  .roster {
+    padding: 24px 0;
+  }
+}
+@media (max-width: 520px) {
+  .group0 .person:nth-child(n),
+  .previewPeople .person {
+    display: grid;
+    grid-template-columns: 30% 1fr;
+    align-items: center;
+    gap: 12px;
+  }
+  .group0 .person:nth-child(n) .monogram,
+  .previewPeople .monogram {
+    width: 100%;
+  }
+  .group0 .person:nth-child(n) h3,
+  .person h3 {
+    font-size: 18px;
+  }
+  .group0 .person:nth-child(n) .academic,
+  .previewPeople .academic {
+    font-size: 13px;
+  }
+  .roster:not(.group0) .personGrid .person {
+    width: 100%;
+    display: grid;
+    grid-template-columns: 28% 1fr;
+    text-align: left;
+    align-items: center;
+  }
+  .roster:not(.group0) .personGrid .person .monogram {
+    width: 100%;
+  }
+  .roster:not(.group0) .personGrid .person .personInfo {
+    align-items: stretch;
+    text-align: left;
+    justify-content: center;
+  }
+  .personGrid .person .view {
+    justify-content: flex-start;
+  }
+}

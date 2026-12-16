@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/dm-sans";
 import "./globals.css";
-import { origin } from "@/lib/content";
+import { origin, address, email } from "@/lib/content";
 export const metadata: Metadata = {
   metadataBase: new URL(origin),
   title: {
@@ -20,7 +20,29 @@ export const metadata: Metadata = {
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
     <html lang="en">
-      <body>{children}</body>
+      <body>
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{
+            __html: JSON.stringify({
+              "@context": "https://schema.org",
+              "@type": "Organization",
+              name: "Presidency University AI Club",
+              alternateName: "PUAIC",
+              url: origin,
+              email,
+              address,
+              foundingDate: "2026",
+              logo: origin + "/brand/wordmark.png",
+              parentOrganization: {
+                "@type": "Organization",
+                name: "Department of Computer Science & Engineering, Presidency University",
+              },
+            }),
+          }}
+        />
+        {children}
+      </body>
     </html>
   );
 }

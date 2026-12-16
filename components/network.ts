@@ -11,6 +11,7 @@ export function mount(canvas: HTMLCanvasElement) {
     seed = (seed * 16807) % 2147483647;
     return seed / 2147483647;
   }
+  const compact = innerWidth < 760 || navigator.hardwareConcurrency <= 4;
   const points: Point[] = [],
     edges: Edge[] = [],
     sparks: Point[] = [];
@@ -49,7 +50,7 @@ export function mount(canvas: HTMLCanvasElement) {
         }
         offsets.push(row);
       }
-      const count = inner ? 100 : 490,
+      const count = compact ? (inner ? 75 : 370) : inner ? 100 : 490,
         start = points.length;
       for (let i = 0; i < count; i++) {
         const t = rand(),
@@ -74,7 +75,7 @@ export function mount(canvas: HTMLCanvasElement) {
       }
     }
     // Fan-out signal traces connecting the feet to the outer field.
-    for (let i = 0; i < 75; i++) {
+    for (let i = 0; i < (compact ? 49 : 75); i++) {
       const y = rand() * 135 + 160,
         z = rand() * 320 - 165;
       let a = node([side * (244 + rand() * 90), 210, z * 0.3]);
@@ -90,7 +91,7 @@ export function mount(canvas: HTMLCanvasElement) {
       }
     }
   }
-  for (let i = 0; i < 1200; i++)
+  for (let i = 0; i < (compact ? 870 : 1200); i++)
     sparks.push([rand() * 1140 - 570, rand() * 740 - 370, rand() * 550 - 275]);
   let width = 0,
     height = 0,
@@ -125,13 +126,14 @@ export function mount(canvas: HTMLCanvasElement) {
     const angle = -0.27 + mx * 0.17 + Math.sin(clock * 0.39) * 0.07,
       ca = Math.cos(angle),
       sa = Math.sin(angle);
+    const bob = Math.sin(clock * 0.7) * 6;
     const tilt = 0.12 + my * 0.14 + scroll * 0.14;
     function project([x, y, z]: Point) {
       const depth = x * sa + z * ca - y * tilt,
         scale = 1000 / (1000 + depth);
       return [
         450 + (ca * x - sa * z) * scale,
-        320 + (y + tilt * z) * scale + scroll * 32 + Math.sin(clock * 0.7) * 6,
+        320 + (y + tilt * z) * scale + scroll * 32 + bob,
         scale,
       ];
     }
@@ -209,8 +211,8 @@ export function mount(canvas: HTMLCanvasElement) {
     if (!motion.matches && !paused) raf = requestAnimationFrame(tick);
   }
   function resize() {
-    small = innerWidth < 760;
-    const ratio = Math.min(devicePixelRatio, small ? 1.35 : 1.6);
+    small = innerWidth < 760 || navigator.hardwareConcurrency <= 4;
+    const ratio = Math.min(devicePixelRatio, small ? 1.25 : 1.5);
     width = canvas.width = Math.min(
       1550,
       Math.round(canvas.clientWidth * ratio),
@@ -219,7 +221,7 @@ export function mount(canvas: HTMLCanvasElement) {
     sync();
   }
   function move(e: PointerEvent) {
-    if (e.pointerType === "mouse") {
+    if (visible && !paused && !motion.matches && e.pointerType === "mouse") {
       tx = (e.clientX / innerWidth) * 2 - 1;
       ty = (e.clientY / innerHeight) * 2 - 1;
     }

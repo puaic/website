@@ -110,10 +110,14 @@ export function Share({
         await navigator.share({ url: link, title: document.title });
       else {
         await navigator.clipboard.writeText(link);
-        set("Link copied");
+        set(share ? "Sharing unavailable. Link copied." : "Link copied.");
       }
-    } catch {
-      set(link);
+    } catch (error) {
+      set(
+        error instanceof DOMException && error.name === "AbortError"
+          ? ""
+          : link,
+      );
     }
   }
   return (

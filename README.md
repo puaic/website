@@ -9,7 +9,7 @@ Use Node 24 or 26 and npm. Run `npm ci`, then `npm run dev`. Open http://127.0.0
 - Public pages include /people, /events, /events/titanic, /projects and /membership.
 - The local fictional event lives at /events/demo-workshop. Its /register preview validates in memory only. Use invented values. The /confirmation route never confirms a submission.
 - /admin/dashboard, /admin/events/demo-workshop/form and /admin/events/demo-workshop/registrations are development screens. Navigation resets local edits. Uploads, exports, account access and database writes are unavailable. Production blocks /admin and the demo event.
-- Keep the club roster, terms, image focal points and gallery entries in lib/content.ts. Set image paths to local public files or HTTPS res.cloudinary.com URLs. Keep each field ID stable across versioned forms. Do not publish old portraits without committee approval.
+- Maintain published profiles and appointments in lib/people.ts. Use stable IDs and unique slugs, adding a suffix for namesakes. Add only approved portraits and professional details. Link projects by personId in lib/content.ts, which also holds gallery albums. Set image paths to local public files or HTTPS res.cloudinary.com URLs. Keep each field ID stable across versioned forms. Do not publish old portraits without committee approval.
 - Original logo in assets/brand. Optimized wordmark in public/brand. The 1912 RMS Titanic photograph comes from [Wikimedia Commons](https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg). It illustrates the historical dataset, not a club event.
 
 ## Verification
@@ -20,4 +20,6 @@ For production checks use `npm start -- -p 3011` and run the browser suite with 
 
 ## Hosting
 
-Use the existing GitHub integration, project root ./, Next.js framework, Node 24.x or 26.x, npm ci and npm run build. Leave Output Directory automatic. vercel.json selects Next.js and clears static output overrides. Keep main as production. Development branch pushes should create previews only. SITE_URL can be set to the canonical HTTPS origin. Otherwise the Vercel deployment host is used. No other variables are needed in Stage 1.
+Use the existing GitHub integration, project root ./, Next.js framework, Node 24.x or 26.x, npm ci and npm run build. Leave Output Directory automatic. vercel.json selects Next.js and clears static output overrides. Keep main as production. Development branch pushes should create previews only. Canonical links and downloadable QR codes use https://puaic-website.vercel.app. No environment variables are needed for the UI preview.
+
+The constitution gives 2026 as the establishment year. Treat earlier website records as an activity archive only. Legacy recruitment notices are retained in archive/documents, outside the public site. Do not treat them as current application instructions.
