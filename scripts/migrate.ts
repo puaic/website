@@ -6,10 +6,7 @@ import { z } from "zod";
 
 export async function migrate() {
   const scope = process.env.MIGRATION_SCOPE || "development";
-  if (
-    !["development", "preview"].includes(scope) ||
-    process.env.VERCEL
-  )
+  if (!["development", "preview"].includes(scope) || process.env.VERCEL)
     throw Error();
   const pool = mysql.createPool(
     options(process.env.MIGRATION_URL || "", scope, true),

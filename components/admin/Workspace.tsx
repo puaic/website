@@ -1,3 +1,12 @@
+import { draft, snapshots } from "@/lib/server/event-history";
+import { SiteFrame } from "../SiteFrame";
+import { EventDetail } from "../EventDetail";
+import { published } from "@/lib/server/cms";
+import { DeskForm } from "./DeskForm";
+import { Sidebar } from "./Sidebar";
+import { Publishing, ContentPreview, type Query } from "./Publishing";
+import { Tools } from "./Tools";
+import { cmsEnabled } from "@/lib/server/cms";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -34,7 +43,24 @@ async function logout() {
   sameOrigin(await headers());
   await signOut({ redirectTo: "/admin" });
 }
-export async function Workspace({ path }: { path: string }) {
+async function renew() {
+  "use server";
+  const h = await headers();
+  sameOrigin(h);
+  await limit(h, "reauth", 10);
+  await signIn(
+    "google",
+    { redirectTo: "/admin" },
+    { max_age: "0", prompt: "select_account" },
+  );
+}
+export async function Workspace({
+  path,
+  query,
+}: {
+  path: string;
+  query: Query;
+}) {
   const actor = await currentAdmin();
   if (!actor)
     return (
@@ -61,29 +87,91 @@ export async function Workspace({ path }: { path: string }) {
   const rights = roles[actor.role],
     edit = rights.includes("edit"),
     review = rights.includes("review");
-  const match = /^events\/([a-z0-9-]+)\/(edit|registrations)$/.exec(path);
+  const cms = cmsEnabled();
+  if (cms && edit && /^preview\/[a-z0-9-]+$/.test(path))
+    return <ContentPreview actor={actor} id={path.slice(8)} />;
+  const content = cms && edit && /^content(?:\/|$)/.test(path);
+  const tool =
+    cms &&
+    [
+      "help",
+      "inbox/contact",
+      "inbox/membership",
+      "media",
+      "access",
+      "audit",
+    ].includes(path);
+  const match = /^events\/([a-z0-9-]+)\/(edit|registrations|preview)$/.exec(
+    path,
+  );
   const mode = match?.[2] || (path === "events/new" ? "new" : "overview");
   if (
     !match &&
+    !content &&
+    !tool &&
     !["", "dashboard", "events", "events/new", "login"].includes(path)
   )
     notFound();
   if (
     (mode === "registrations" && !review) ||
-    (["edit", "new"].includes(mode) && !edit)
+    (["edit", "new", "preview"].includes(mode) && !edit) ||
+    (mode === "preview" && !cms)
   )
     notFound();
   const event = match ? await loadEvent(match[1], false) : null;
   if (match && !event) notFound();
-  const taken = mode === "new"
-    ? [
-        "demo-workshop",
-        ...events.map((item) => item.slug),
-        ...(await rows<{ slug: string }>(db(), "SELECT slug FROM events")).map(
-          (item) => item.slug,
-        ),
-      ]
+  const restore = /^\d{1,8}$/.test(String(query.restore))
+    ? Number(query.restore)
     : undefined;
+  const editableEvent =
+    cms && event && edit && ["edit", "preview"].includes(mode)
+      ? await draft(event, restore)
+      : event;
+  if (mode === "preview" && editableEvent) {
+    const site = await published();
+    return (
+      <>
+        <div className="envFlag draftBar">
+          CMS CONTENT PREVIEW · Event · registration disabled{" "}
+          <Link href={"/admin/events/" + editableEvent.slug + "/edit"}>
+            Back to editor
+          </Link>
+        </div>
+        <SiteFrame site={site}>
+          <EventDetail
+            e={editableEvent}
+            feature={
+              site.items.find(
+                (i) => i.kind === "event" && i.data.slug === editableEvent.slug,
+              )?.data
+            }
+            preview
+          />
+        </SiteFrame>
+      </>
+    );
+  }
+  const history =
+    cms && mode === "edit" && event ? await snapshots(event.slug) : [];
+  const posters =
+    cms && ["new", "edit"].includes(mode)
+      ? (
+          await rows<{ id: string; alt: string }>(
+            db(),
+            "SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC LIMIT 200",
+          )
+        ).map((p) => ({ ...p, id: "/api/media/" + p.id }))
+      : undefined;
+  const taken =
+    mode === "new"
+      ? [
+          "demo-workshop",
+          ...events.map((item) => item.slug),
+          ...(
+            await rows<{ slug: string }>(db(), "SELECT slug FROM events")
+          ).map((item) => item.slug),
+        ]
+      : undefined;
   return (
     <main className="operations">
       <div className="opTop">
@@ -94,6 +182,9 @@ export async function Workspace({ path }: { path: string }) {
         <Link href="/events">
           Public calendar <ArrowUpRight size={16} />
         </Link>
+        <form action={renew}>
+          <button>Reauthenticate</button>
+        </form>
         <form action={logout}>
           <button>
             <LogOut size={17} />
@@ -101,44 +192,153 @@ export async function Workspace({ path }: { path: string }) {
           </button>
         </form>
       </div>
-      <div className="opBody">
-        <div className="opTitle">
-          <div>
-            <p className="eyebrow">
+      <div className={cms ? "deskLayout" : undefined}>
+        {cms && <Sidebar role={actor.role} />}
+        <div className="opBody">
+          {content ? (
+            <Publishing path={path} actor={actor} query={query} />
+          ) : tool ? (
+            <Tools actor={actor} path={path} query={query} />
+          ) : (
+            <>
+              <div className="opTitle">
+                <div>
+                  <p className="eyebrow">
+                    {mode === "overview" ? (
+                      "PUAIC  /  Administration"
+                    ) : (
+                      <Link href="/admin">← All events</Link>
+                    )}
+                  </p>
+                  <h1>
+                    {
+                      {
+                        preview: "Content preview",
+                        overview: "Event overview",
+                        edit: "Edit event",
+                        new: "Create an event",
+                        registrations: "Participants",
+                      }[mode]
+                    }
+                  </h1>
+                </div>
+                {mode === "overview" && edit ? (
+                  <Link href="/admin/events/new" className="btn">
+                    <Plus size={18} /> New event
+                  </Link>
+                ) : event && event.stage === "published" ? (
+                  <ShareTools slug={event.slug} />
+                ) : null}
+              </div>
               {mode === "overview" ? (
-                "PUAIC  /  Administration"
+                <Overview actor={actor} />
+              ) : mode === "registrations" && event ? (
+                <>
+                  {cms && (
+                    <Waitlist
+                      slug={event.slug}
+                      page={Math.min(
+                        10000,
+                        Math.max(
+                          0,
+                          Number.parseInt(String(query.wait), 10) || 0,
+                        ),
+                      )}
+                    />
+                  )}
+                  {cms && (
+                    <DeskForm action="attendance">
+                      <input name="slug" type="hidden" value={event.slug} />
+                      <label>
+                        Check in approved participant
+                        <input
+                          name="reference"
+                          required
+                          maxLength={24}
+                          placeholder="Registration reference"
+                        />
+                      </label>
+                    </DeskForm>
+                  )}
+                  <Participants
+                    event={event}
+                    canExport={rights.includes("export")}
+                  />
+                </>
               ) : (
-                <Link href="/admin">← All events</Link>
+                <>
+                  {cms && event && (
+                    <div className="opBox">
+                      <Link
+                        className="textLink"
+                        target="_blank"
+                        href={"/admin/events/" + event.slug + "/preview"}
+                      >
+                        Preview saved event ↗
+                      </Link>
+                      <p>
+                        Saving a private draft keeps the published version
+                        online. Archive to close registration. Choose a
+                        revision, then save as a draft to restore it.
+                      </p>
+                      <details>
+                        <summary>Event and form history</summary>
+                        {history.map((h) => (
+                          <p key={h.snapshot}>
+                            <Link href={"?restore=" + h.snapshot}>
+                              Load revision {h.snapshot} as draft ·{" "}
+                              {new Date(h.created_at).toLocaleString("en-GB", {
+                                timeZone: "Asia/Dhaka",
+                              })}
+                            </Link>
+                          </p>
+                        ))}
+                      </details>
+                      {restore && (
+                        <p>
+                          Reviewing revision {restore}. Changes have not been
+                          saved.
+                        </p>
+                      )}
+                    </div>
+                  )}
+                  <Editor
+                    posters={posters}
+                    key={(event?.slug ?? "new") + "-" + restore}
+                    initial={editableEvent}
+                    taken={taken}
+                  />
+                </>
               )}
-            </p>
-            <h1>
-              {
-                {
-                  overview: "Event overview",
-                  edit: "Edit event",
-                  new: "Create an event",
-                  registrations: "Participants",
-                }[mode]
-              }
-            </h1>
-          </div>
-          {mode === "overview" && edit ? (
-            <Link href="/admin/events/new" className="btn">
-              <Plus size={18} /> New event
-            </Link>
-          ) : event && event.stage === "published" ? (
-            <ShareTools slug={event.slug} />
-          ) : null}
+            </>
+          )}
         </div>
-        {mode === "overview" ? (
-          <Overview actor={actor} />
-        ) : mode === "registrations" && event ? (
-          <Participants event={event} canExport={rights.includes("export")} />
-        ) : (
-          <Editor key={event?.slug ?? "new"} initial={event} taken={taken} />
-        )}
       </div>
     </main>
+  );
+}
+async function Waitlist({ slug, page }: { slug: string; page: number }) {
+  const list = await rows<{ email: string; created_at: Date }>(
+    db(),
+    "SELECT w.email,w.created_at FROM event_waitlist w WHERE w.event_slug=? AND NOT EXISTS (SELECT 1 FROM registrations r WHERE r.event_slug=w.event_slug AND r.email=w.email) ORDER BY w.created_at,w.reference_id LIMIT 26 OFFSET " +
+      page * 25,
+    [slug],
+  );
+  if (!list.length && !page) return null;
+  return (
+    <details className="opBox">
+      <summary>Waitlist · no seats reserved</summary>
+      {list.slice(0, 25).map((v, i) => (
+        <p key={i}>
+          {page * 25 + i + 1}. {v.email} ·{" "}
+          {new Date(v.created_at).toLocaleString("en-GB", {
+            timeZone: "Asia/Dhaka",
+          })}
+        </p>
+      ))}
+      {page > 0 && <Link href={"?wait=" + (page - 1)}>Previous</Link>}{" "}
+      {list.length > 25 && <Link href={"?wait=" + (page + 1)}>Next</Link>}
+    </details>
   );
 }
 async function Overview({
@@ -198,13 +398,16 @@ async function Overview({
             </div>
             <div>
               <strong>
-                {e.booked} / {e.capacity} reserved
+                {e.booked} / {e.options?.unlimited ? "Unlimited" : e.capacity}{" "}
+                reserved
               </strong>
-              <progress
-                aria-label="Reserved places"
-                max={e.capacity}
-                value={e.booked}
-              />
+              {!e.options?.unlimited && (
+                <progress
+                  aria-label="Reserved places"
+                  max={e.capacity}
+                  value={e.booked}
+                />
+              )}
               <p>{availability(e)}</p>
             </div>
             <div className="opLinks">

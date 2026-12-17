@@ -1,0 +1,92 @@
+import { MessageForm } from "./MessageForm";
+import { cmsEnabled } from "@/lib/server/cms";
+import type { SiteData } from "@/lib/server/cms";
+import { roster } from "@/lib/roster";
+import { Blocks, Feed } from "./Editorial";
+import { pages } from "@/lib/content";
+import {
+  AboutPage,
+  Contact,
+  History,
+  Membership,
+  ResearchPage,
+} from "@/components/Club";
+import { Intro, Go } from "@/components/Sections";
+import { Directory } from "@/components/Directory";
+export function PageBody({
+  site,
+  page,
+  preview = false,
+}: {
+  site: SiteData;
+  preview?: boolean;
+  page: keyof typeof pages;
+}) {
+  const d = site.items.find(
+    (i) => i.kind === "intro" && i.data.slug === page,
+  )?.data;
+  const [title, copy] = pages[page],
+    team = roster(site);
+  const content = {
+    people: () => <Directory directory={team.directory} />,
+    about: AboutPage,
+    history: History,
+    projects: () => <Feed site={site} kind="projects" />,
+    research: () => (
+      <>
+        <Feed site={site} kind="research" />
+        <ResearchPage />
+      </>
+    ),
+    contact: () => (
+      <Contact settings={site.items.find((i) => i.kind === "settings")?.data} />
+    ),
+    gallery: () => <Feed site={site} kind="gallery" />,
+    news: () => <Feed site={site} kind="news" />,
+    membership: () => (
+      <Membership open={site.items.some((i) => i.kind === "campaign")} />
+    ),
+    credits: () => (
+      <>
+        <h2>Original website</h2>
+        <p>Design and development by Fardin Hasan Mayen.</p>
+        <Go href="https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg">
+          RMS Titanic photograph · Wikimedia Commons
+        </Go>
+      </>
+    ),
+  };
+  const Content = content[page];
+  return (
+    <div className={"wrap inner page-" + page}>
+      <Intro
+        title={d?.title || title}
+        copy={d?.summary || copy}
+        kind={page}
+        label={
+          page === "people" && team.term ? "Committee · " + team.term : "PUAIC"
+        }
+      />
+      {d && <Blocks data={d} />}
+      <Content />
+      {cmsEnabled() && !site.offline && page === "contact" && (
+        <MessageForm preview={preview} />
+      )}
+      {(preview || !site.offline) &&
+        page === "membership" &&
+        site.items
+          .filter((i) => i.kind === "campaign")
+          .map((i) => (
+            <section key={i.id}>
+              <h2>{i.data.title}</h2>
+              <p>{i.data.summary}</p>
+              <MessageForm
+                campaign={i.id}
+                questions={i.data.questions}
+                preview={preview}
+              />
+            </section>
+          ))}
+    </div>
+  );
+}

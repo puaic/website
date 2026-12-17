@@ -10,6 +10,7 @@ import {
   reserve,
   saveEvent,
 } from "../lib/server/store";
+import { draft } from "../lib/server/event-history";
 import { standard } from "../lib/registration";
 
 test("real SQL locking, uniqueness, form revisions, review and audit", async (t) => {
@@ -60,6 +61,16 @@ test("real SQL locking, uniqueness, form revisions, review and audit", async (t)
   };
   await saveEvent(actor, live);
   await assert.rejects(saveEvent(actor, live));
+  if (process.env.CMS_ENABLED === "1") {
+    const original = await loadEvent(slug, false);
+    assert.ok(original);
+    const staged = { ...original, stage: "draft", title: "Unpublished" };
+    await saveEvent(actor, staged);
+    assert.equal((await loadEvent(slug, true))?.title, original.title);
+    assert.equal((await draft(original)).title, staged.title);
+    await assert.rejects(saveEvent(actor, staged));
+    assert.equal((await draft(original, 1)).title, event.title);
+  }
   await assert.rejects(reserve({ ...request(1), version: 1 }));
   await assert.rejects(
     reserve({ ...request(1), answers: { ...request(1).answers, privacy: [] } }),
@@ -124,6 +135,7 @@ test("real SQL locking, uniqueness, form revisions, review and audit", async (t)
   );
   await saveEvent(actor, {
     ...live,
+    draftVersion: process.env.CMS_ENABLED === "1" ? 3 : 0,
     stage: "archived",
     form: { ...live.form, version: 2 },
   });

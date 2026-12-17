@@ -4,17 +4,20 @@ import { db, rows, Problem, transaction, verifiedTarget } from "./db";
 import { allow } from "./policy";
 import type { Role } from "../registration";
 export type Actor = { id: string; role: Role; fresh?: boolean };
-export function requireFresh(actor:Actor) {
-  if(!actor.fresh) throw new Problem("Sign in again with Google before this action.",403);
+export function requireFresh(actor: Actor) {
+  if (!actor.fresh)
+    throw new Problem("Sign in again with Google before this action.", 403);
 }
 export function siteOrigin() {
   try {
     const u = new URL(process.env.AUTH_URL || "");
     if (
       u.origin !== process.env.AUTH_URL ||
-      (process.env.VERCEL && (process.env.VERCEL_ENV === "production"
-        ? u.hostname !== "puaic-website.vercel.app"
-        : u.hostname !== process.env.VERCEL_BRANCH_URL || u.hostname === "puaic-website.vercel.app")) ||
+      (process.env.VERCEL &&
+        (process.env.VERCEL_ENV === "production"
+          ? u.hostname !== "puaic-website.vercel.app"
+          : u.hostname !== process.env.VERCEL_BRANCH_URL ||
+            u.hostname === "puaic-website.vercel.app")) ||
       (u.protocol !== "https:" &&
         (u.protocol !== "http:" ||
           process.env.VERCEL ||
@@ -38,7 +41,7 @@ export function configured() {
 }
 export async function lookup(email: unknown) {
   if (!allow(email) || typeof email !== "string") return null;
-  if(process.env.CMS_ENABLED==="1") await verifiedTarget();
+  if (process.env.CMS_ENABLED === "1") await verifiedTarget();
   const [actor] = await rows<Actor>(
     db(),
     "SELECT id,role_name AS role FROM admin_users WHERE enabled=1 AND email=?",
@@ -82,7 +85,7 @@ export async function bodyOf(req: Request) {
   }
 }
 export async function limit(h: Headers, kind: string, max: number) {
-  if(process.env.CMS_ENABLED==="1") await verifiedTarget();
+  if (process.env.CMS_ENABLED === "1") await verifiedTarget();
   const ip = process.env.VERCEL
     ? h.get("x-vercel-forwarded-for")?.split(",")[0].trim() || "unknown"
     : "local";

@@ -15,6 +15,8 @@
     "vercel:configure": "npm run db:migrate -- --vercel",
     "test:db": "node --env-file-if-exists=.env.test.local --conditions=react-server --import tsx --test tests/database.integration.ts",
     "test:security": "node --conditions=react-server --import tsx --test tests/security.test.ts",
+    "test:spotlight": "node --env-file-if-exists=.env.test.local --conditions=react-server --import tsx --test tests/spotlight.integration.ts",
+    "test:cms": "node --env-file-if-exists=.env.test.local --import tsx --test tests/cms.integration.ts",
     "test:workspace": "node --env-file-if-exists=.env.test.local --import tsx --test tests/workspace.integration.ts"
   },
   "engines": {
@@ -31,6 +33,7 @@
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "server-only": "^0.0.1",
+    "sharp": "0.35.6",
     "write-excel-file": "^4.1.17",
     "zod": "^4.6.7"
   },

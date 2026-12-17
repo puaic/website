@@ -12,7 +12,12 @@ import {
   Mail,
   MapPin,
 } from "lucide-react";
-import { address, email, socials } from "@/lib/content";
+import {
+  address as defaultAddress,
+  email as defaultEmail,
+  email,
+  socials,
+} from "@/lib/content";
 import { events } from "@/lib/events";
 import { Go, Title, Involve } from "./Sections";
 const objectives = [
@@ -225,7 +230,7 @@ export function ResearchPage() {
     </>
   );
 }
-export function Membership() {
+export function Membership({ open = false }: { open?: boolean } = {}) {
   return (
     <div className="flow">
       <section className="split">
@@ -236,7 +241,7 @@ export function Membership() {
         />
         <div className="panel">
           <small>Application status</small>
-          <h2>Applications closed</h2>
+          <h2>{open ? "Applications open" : "Applications closed"}</h2>
           <p>
             Event registration is separate. Check each event for its own
             eligibility and registration window.
@@ -302,7 +307,7 @@ export function Membership() {
           <summary>How can I ask about the next intake?</summary>
           <p>
             Email <a href={"mailto:" + email}>{email}</a> for membership
-            inquiries. No application deadline has been announced.
+            inquiries. {!open && "No application deadline has been announced."}
           </p>
         </details>
         <details>
@@ -316,7 +321,11 @@ export function Membership() {
     </div>
   );
 }
-export function Contact() {
+export function Contact({
+  settings,
+}: { settings?: { email?: string; address?: string } } = {}) {
+  const email = settings?.email || defaultEmail,
+    address = settings?.address || defaultAddress;
   return (
     <div className="split contact">
       <div>

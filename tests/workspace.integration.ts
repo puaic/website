@@ -81,7 +81,12 @@ test("isolated browser workflow with test-only Auth.js sessions", async () => {
       const value = await encode({
         secret: process.env.AUTH_SECRET!,
         salt,
-        token: { email, sub: randomUUID(), signedAt:Date.now(), freshAt:Date.now() },
+        token: {
+          email,
+          sub: randomUUID(),
+          signedAt: Date.now(),
+          freshAt: Date.now(),
+        },
         maxAge: 600,
       });
       await context.addCookies([
@@ -141,6 +146,7 @@ test("isolated browser workflow with test-only Auth.js sessions", async () => {
       .fill("What would you like to learn?");
     await page.locator("form [name=stage]").selectOption("published");
     const saved = page.waitForResponse((r) => r.url().endsWith("/api/admin"));
+    page.once("dialog", (dialog) => dialog.accept());
     await page.getByRole("button", { name: "Save event" }).click();
     assert.equal((await saved).status(), 200);
     await page.waitForURL(base + "/admin");
