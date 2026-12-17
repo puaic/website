@@ -1,92 +1,639 @@
 "use client";
-import {SpotlightSettings} from "./SpotlightSettings";
-import type {ClubEvent} from "@/lib/events";
-import {useState} from "react";
-import {type Entry,type Kind,type Content,type Block,modules,publicPath,sections} from "@/lib/cms";
-import {eventSlug} from "@/lib/event-slug";
-import {localTime} from "@/lib/registration";
-import {identity} from "@/lib/roster";
-import {groups} from "@/lib/people";
-import {ProfileCard} from "../Directory";
-import {useRouter} from "next/navigation";
-const fields:Partial<Record<Kind,(keyof Content)[]>>={
- home:["subtitle","highlight","category","summary","url","action","destination","secondary"],
- settings:["email","phone","address","footer","menu"],
- intro:["summary","body"],committee:[],campaign:["summary","questions","start","end"],
- people:["bengali","department","institution","designation","subtitle","highlight","body","email","skills","interests","achievements","linkedin","github","url","focus"]
+import { SpotlightSettings } from "./SpotlightSettings";
+import type { ClubEvent } from "@/lib/events";
+import { useState } from "react";
+import {
+  type Entry,
+  type Kind,
+  type Content,
+  type Block,
+  modules,
+  publicPath,
+  sections,
+} from "@/lib/cms";
+import { eventSlug } from "@/lib/event-slug";
+import { localTime } from "@/lib/registration";
+import { identity } from "@/lib/roster";
+import { groups } from "@/lib/people";
+import { ProfileCard } from "../Directory";
+import { useRouter } from "next/navigation";
+const fields: Partial<Record<Kind, (keyof Content)[]>> = {
+  home: [
+    "subtitle",
+    "highlight",
+    "category",
+    "summary",
+    "url",
+    "action",
+    "destination",
+    "secondary",
+  ],
+  settings: ["email", "phone", "address", "footer", "menu"],
+  intro: ["summary", "body"],
+  committee: [],
+  campaign: ["summary", "questions", "start", "end"],
+  people: [
+    "bengali",
+    "department",
+    "institution",
+    "designation",
+    "subtitle",
+    "highlight",
+    "body",
+    "email",
+    "skills",
+    "interests",
+    "achievements",
+    "linkedin",
+    "github",
+    "url",
+    "focus",
+  ],
 };
-const labels:Partial<Record<keyof Content,string>>={body:"Body or biography",url:"Link",action:"Link text",destination:"Second link",secondary:"Second link text",summary:"Summary",focus:"Image focal point (50% 35%)",email:"Public email",start:"Visible from · Dhaka",end:"Visible until · Dhaka",questions:"Application questions · one per line",menu:"More menu · comma separated",bengali:"Name in Bengali",github:"GitHub",linkedin:"LinkedIn"};
-type Option={id:string;label:string};
-export function ContentEditor({kind,item,live,history,people,assets,events}:{events:ClubEvent[];kind:Kind;item?:Entry;live?:Content;history:{revision:number;date:string}[];people:Option[];assets:Option[]}){
- const [d,set]=useState<Content>(item?.data||{title:"",slug:"",...(kind==="people"?{category:"student"}:{})});
- const [manual,touch]=useState(!!item),[busy,wait]=useState(false),[error,report]=useState(""),[review,show]=useState("");
- const router=useRouter();
- const dirty=!item||JSON.stringify(d)!==JSON.stringify(item.data);
- const fixed=["home","settings","intro"].includes(kind);
- const blocks=d.blocks||[],assignments=d.assignments||[];
- const patch=(part:Partial<Content>)=>{set({...d,...part});show("")};
- async function send(action:string,revision?:number){
- wait(true);report("");
- try{
- const r=await fetch("/api/cms",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({action,revision,kind,id:item?.id,version:item?.version||0,data:action==="save"?d:undefined})});
- const data=await r.json();
- if(!r.ok){report(data.error||"Unable to save.");return}
- router.replace("/admin/content/"+kind+"/"+data.id);router.refresh();show("");
- }catch{report("Connection lost. Reload to check the saved version.")}finally{wait(false)}
- }
- const update=(i:number,change:Partial<Block>)=>patch({blocks:blocks.map((b,j)=>i===j?{...b,...change}:b)});
- const picker=(value:string,onChange:(s:string)=>void)=><select value={value} onChange={e=>onChange(e.target.value)}><option value="">No image</option>{assets.map(a=><option key={a.id} value={a.id}>{a.label}</option>)}</select>;
- const list=(fields[kind]||["summary","category","body","tags","url","action","github","start","end"]) as (keyof Content)[];
- const heading=kind==="people"?"Full name":kind==="committee"?"Committee session":"Title";
- const parts=d.sections?.split(",").map(v=>v.trim()).filter(Boolean)||[];
- const before=live||{} as Content;
- return <div className="deskEdit"><div>
- <p className="eyebrow">{modules[kind]} · {item?"Revision "+item.version:"New draft"}</p><h1>{d.title||"Untitled"}</h1>
- <fieldset disabled={busy||item?.deleted} className="deskFields">
- <label>{heading}<input value={d.title} onChange={e=>patch({title:e.target.value,...(!manual?{slug:eventSlug(e.target.value,new Set())}:{})})}/></label>
- <label>URL slug<input disabled={!!item&&(fixed||kind==="committee"||kind==="event")} value={d.slug} onChange={e=>{touch(true);patch({slug:e.target.value})}}/></label>
- {kind==="people"&&<label>Profile type<select value={d.category} onChange={e=>patch({category:e.target.value})}><option value="student">Student</option><option value="faculty">Faculty</option></select></label>}
- {list.map(k=>{
- const date=k==="start"||k==="end",value=String(d[k]||"");
- return <label key={k}>{kind==="people"&&k==="subtitle"?"Academic program":kind==="people"&&k==="highlight"?"Batch":labels[k]||k[0].toUpperCase()+k.slice(1)}
- {["summary","body","questions","achievements"].includes(k)?<textarea rows={5} value={value} onChange={e=>patch({[k]:e.target.value})}/>:<input type={date?"datetime-local":k==="email"?"email":"text"} value={date?localTime(value):value} onChange={e=>patch({[k]:date&&e.target.value?new Date(e.target.value+"+06:00").toISOString():e.target.value||undefined})}/>}</label>
- })}
- {kind==="settings"&&<label><input type="checkbox" checked={!!d.maintenance} onChange={e=>patch({maintenance:e.target.checked})}/> Maintenance mode · hides public pages</label>}
- {kind==="home"&&<><SpotlightSettings value={d.spotlight} events={events} onChange={spotlight=>patch({spotlight})}/><h2>Homepage order</h2>{parts.map((p,i)=><div className="opButtons" key={p}><strong>{p}</strong><button disabled={!i} onClick={()=>patch({sections:move(parts,i,i-1).join(", ")})}>Move up</button><button onClick={()=>patch({sections:parts.filter(v=>v!==p).join(", ")})}>Hide</button></div>)}{sections.filter(p=>!parts.includes(p)).map(p=><button key={p} onClick={()=>patch({sections:[...parts,p].join(", ")})}>Show {p}</button>)}</>}
- {kind==="committee"&&<>
- <p>Activation replaces the current session. Previous appointments stay in the archive.</p>
- {assignments.map((a,i)=>{
- const update=(change:Partial<typeof a>)=>patch({assignments:assignments.map((r,j)=>j===i?{...r,...change}:r)});
- return <div className="opBox" key={i}><label>Person<select value={a.personId} onChange={e=>update({personId:e.target.value})}><option value="">Choose a published person</option>{people.map(p=><option key={p.id} value={p.id}>{p.label}</option>)}</select></label>
- <label>Group<select value={a.group} onChange={e=>update({group:e.target.value})}>{groups.map(g=><option key={g}>{g}</option>)}</select></label>
- <label>Position<input value={a.role} onChange={e=>update({role:e.target.value})}/></label><label>Display order<input type="number" value={a.order} onChange={e=>update({order:Number(e.target.value)})}/></label>
- <button onClick={()=>patch({assignments:assignments.filter((_,j)=>j!==i)})}>Remove assignment</button></div>})}
- <button onClick={()=>patch({assignments:[...assignments,{personId:"",group:groups[3],role:"",order:assignments.length+1}]})}>+ Add appointment</button></>}
- {!["committee","settings","campaign","home"].includes(kind)&&<><label>Image{picker(d.image||"",image=>patch({image}))}</label><label>Image description<input value={d.alt||""} onChange={e=>patch({alt:e.target.value})}/></label></>}
- {!fixed&&kind!=="people"&&kind!=="committee"&&<label><input type="checkbox" checked={!!d.featured} onChange={e=>patch({featured:e.target.checked})}/> {kind==="pages"?"Show in footer":"Feature first"}</label>}
- {!["settings","people","committee","campaign"].includes(kind)&&<>
- <h2>Content blocks</h2>
- {blocks.map((b,i)=><section className="opBox" key={i}><label>Block {i+1}<select value={b.kind} onChange={e=>update(i,{kind:e.target.value as Block["kind"],value:""})}>{["paragraph","heading","faq","list","link","image"].map(v=><option key={v}>{v}</option>)}</select></label>
- <label>{b.kind==="image"?"Image description":b.kind==="faq"?"Question":"Text"}<textarea value={b.text} onChange={e=>update(i,{text:e.target.value})}/></label>
- {b.kind==="image"?<label>Asset{picker(b.value,value=>update(i,{value}))}</label>:["link","faq"].includes(b.kind)&&<label>{b.kind==="link"?"URL":"Answer"}<textarea value={b.value} onChange={e=>update(i,{value:e.target.value})}/></label>}
- <div className="opButtons"><button disabled={!i} onClick={()=>patch({blocks:move(blocks,i,i-1)})}>Up</button><button disabled={i===blocks.length-1} onClick={()=>patch({blocks:move(blocks,i,i+1)})}>Down</button><button onClick={()=>patch({blocks:[...blocks,b]})}>Duplicate</button><button onClick={()=>patch({blocks:blocks.filter((_,j)=>j!==i)})}>Remove</button></div></section>)}
- <button onClick={()=>patch({blocks:[...blocks,{kind:"paragraph",text:"",value:""}]})}>+ Add block</button></>}
- </fieldset></div>
- <aside className="deskRail"><h2>Publication</h2><p>{item?.deleted?"In recycle bin":dirty?"Unsaved changes":item?.live===item?.version?"Published":"Draft"} · {publicPath(kind,d.slug)}</p>
- {kind==="people"&&d.title&&<><ProfileCard person={identity({kind,id:item?.id||"new",data:d})}/><p>Set roles and directory position in Committees after publishing.</p></>}
- {error&&<p role="alert">{error}</p>}
- <div className="opButtons">
- {!item?.deleted&&<button className="btn" disabled={busy||!dirty} onClick={()=>send("save")}>Save draft</button>}
- {item&&!dirty&&!item.deleted&&<>
- <a className="btn secondary" target="_blank" rel="noreferrer" href={"/admin/preview/"+item.id}>Content preview ↗</a>
- {(kind!=="committee"||item.live)&&<button disabled={busy||item.live===item.version} onClick={()=>show("publish")}>Review & publish</button>}
- {kind==="committee"&&<button onClick={()=>show("activate")}>Review activation</button>}
- {!fixed&&<>{item.live&&<button onClick={()=>show("withdraw")}>Unpublish</button>}<button onClick={()=>show("trash")}>Move to bin</button></>}
- </>}</div>
- {review&&<section className="deskReview"><h3>Confirm {review}</h3><p>{review==="activate"?"This will switch the active committee.":review==="trash"||review==="withdraw"?"This item will disappear from public pages and links.":"These changes will be visible on this environment’s public website."}</p>
- {Object.keys({...before,...d}).map(k=>{const key=k as keyof Content;return JSON.stringify(before[key])!==JSON.stringify(d[key])?<details key={key}><summary>{k}</summary><p>Before · {JSON.stringify(before[key])||"—"}</p><p>After · {JSON.stringify(d[key])||"—"}</p></details>:null})}
- <button disabled={busy} onClick={()=>send(review)}>Confirm {review}</button> <button onClick={()=>show("")}>Cancel</button></section>}
- <h3>Version history</h3>{history.map(v=><div key={v.revision}><p>v{v.revision} · {v.date}</p><button disabled={busy||dirty} onClick={()=>{if(confirm("Restore this revision to a new draft?"))send("restore",v.revision)}}>Restore as draft</button></div>)}
- </aside></div>
+const labels: Partial<Record<keyof Content, string>> = {
+  body: "Body or biography",
+  url: "Link",
+  action: "Link text",
+  destination: "Second link",
+  secondary: "Second link text",
+  summary: "Summary",
+  focus: "Image focal point (50% 35%)",
+  email: "Public email",
+  start: "Visible from · Dhaka",
+  end: "Visible until · Dhaka",
+  questions: "Application questions · one per line",
+  menu: "More menu · comma separated",
+  bengali: "Name in Bengali",
+  github: "GitHub",
+  linkedin: "LinkedIn",
+};
+type Option = { id: string; label: string };
+export function ContentEditor({
+  kind,
+  item,
+  live,
+  history,
+  people,
+  assets,
+  events,
+}: {
+  events: ClubEvent[];
+  kind: Kind;
+  item?: Entry;
+  live?: Content;
+  history: { revision: number; date: string }[];
+  people: Option[];
+  assets: Option[];
+}) {
+  const [d, set] = useState<Content>(
+    item?.data || {
+      title: "",
+      slug: "",
+      ...(kind === "people" ? { category: "student" } : {}),
+    },
+  );
+  const [manual, touch] = useState(!!item),
+    [busy, wait] = useState(false),
+    [error, report] = useState(""),
+    [review, show] = useState("");
+  const router = useRouter();
+  const dirty = !item || JSON.stringify(d) !== JSON.stringify(item.data);
+  const fixed = ["home", "settings", "intro"].includes(kind);
+  const blocks = d.blocks || [],
+    assignments = d.assignments || [];
+  const patch = (part: Partial<Content>) => {
+    set({ ...d, ...part });
+    show("");
+  };
+  async function send(action: string, revision?: number) {
+    wait(true);
+    report("");
+    try {
+      const r = await fetch("/api/cms", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action,
+          revision,
+          kind,
+          id: item?.id,
+          version: item?.version || 0,
+          data: action === "save" ? d : undefined,
+        }),
+      });
+      const data = await r.json();
+      if (!r.ok) {
+        report(data.error || "Unable to save.");
+        return;
+      }
+      router.replace("/admin/content/" + kind + "/" + data.id);
+      router.refresh();
+      show("");
+    } catch {
+      report("Connection lost. Reload to check the saved version.");
+    } finally {
+      wait(false);
+    }
+  }
+  const update = (i: number, change: Partial<Block>) =>
+    patch({
+      blocks: blocks.map((b, j) => (i === j ? { ...b, ...change } : b)),
+    });
+  const picker = (value: string, onChange: (s: string) => void) => (
+    <select value={value} onChange={(e) => onChange(e.target.value)}>
+      <option value="">No image</option>
+      {assets.map((a) => (
+        <option key={a.id} value={a.id}>
+          {a.label}
+        </option>
+      ))}
+    </select>
+  );
+  const list = (fields[kind] || [
+    "summary",
+    "category",
+    "body",
+    "tags",
+    "url",
+    "action",
+    "github",
+    "start",
+    "end",
+  ]) as (keyof Content)[];
+  const heading =
+    kind === "people"
+      ? "Full name"
+      : kind === "committee"
+        ? "Committee session"
+        : "Title";
+  const parts =
+    d.sections
+      ?.split(",")
+      .map((v) => v.trim())
+      .filter(Boolean) || [];
+  const before = live || ({} as Content);
+  return (
+    <div className="deskEdit">
+      <div>
+        <p className="eyebrow">
+          {modules[kind]} · {item ? "Revision " + item.version : "New draft"}
+        </p>
+        <h1>{d.title || "Untitled"}</h1>
+        <fieldset disabled={busy || item?.deleted} className="deskFields">
+          <label>
+            {heading}
+            <input
+              value={d.title}
+              onChange={(e) =>
+                patch({
+                  title: e.target.value,
+                  ...(!manual
+                    ? { slug: eventSlug(e.target.value, new Set()) }
+                    : {}),
+                })
+              }
+            />
+          </label>
+          <label>
+            URL slug
+            <input
+              disabled={
+                !!item && (fixed || kind === "committee" || kind === "event")
+              }
+              value={d.slug}
+              onChange={(e) => {
+                touch(true);
+                patch({ slug: e.target.value });
+              }}
+            />
+          </label>
+          {kind === "people" && (
+            <label>
+              Profile type
+              <select
+                value={d.category}
+                onChange={(e) => patch({ category: e.target.value })}
+              >
+                <option value="student">Student</option>
+                <option value="faculty">Faculty</option>
+              </select>
+            </label>
+          )}
+          {list.map((k) => {
+            const date = k === "start" || k === "end",
+              value = String(d[k] || "");
+            return (
+              <label key={k}>
+                {kind === "people" && k === "subtitle"
+                  ? "Academic program"
+                  : kind === "people" && k === "highlight"
+                    ? "Batch"
+                    : labels[k] || k[0].toUpperCase() + k.slice(1)}
+                {["summary", "body", "questions", "achievements"].includes(
+                  k,
+                ) ? (
+                  <textarea
+                    rows={5}
+                    value={value}
+                    onChange={(e) => patch({ [k]: e.target.value })}
+                  />
+                ) : (
+                  <input
+                    type={
+                      date ? "datetime-local" : k === "email" ? "email" : "text"
+                    }
+                    value={date ? localTime(value) : value}
+                    onChange={(e) =>
+                      patch({
+                        [k]:
+                          date && e.target.value
+                            ? new Date(e.target.value + "+06:00").toISOString()
+                            : e.target.value || undefined,
+                      })
+                    }
+                  />
+                )}
+              </label>
+            );
+          })}
+          {kind === "settings" && (
+            <label>
+              <input
+                type="checkbox"
+                checked={!!d.maintenance}
+                onChange={(e) => patch({ maintenance: e.target.checked })}
+              />{" "}
+              Maintenance mode · hides public pages
+            </label>
+          )}
+          {kind === "home" && (
+            <>
+              <SpotlightSettings
+                value={d.spotlight}
+                events={events}
+                onChange={(spotlight) => patch({ spotlight })}
+              />
+              <h2>Homepage order</h2>
+              {parts.map((p, i) => (
+                <div className="opButtons" key={p}>
+                  <strong>{p}</strong>
+                  <button
+                    disabled={!i}
+                    onClick={() =>
+                      patch({ sections: move(parts, i, i - 1).join(", ") })
+                    }
+                  >
+                    Move up
+                  </button>
+                  <button
+                    onClick={() =>
+                      patch({
+                        sections: parts.filter((v) => v !== p).join(", "),
+                      })
+                    }
+                  >
+                    Hide
+                  </button>
+                </div>
+              ))}
+              {sections
+                .filter((p) => !parts.includes(p))
+                .map((p) => (
+                  <button
+                    key={p}
+                    onClick={() =>
+                      patch({ sections: [...parts, p].join(", ") })
+                    }
+                  >
+                    Show {p}
+                  </button>
+                ))}
+            </>
+          )}
+          {kind === "committee" && (
+            <>
+              <p>
+                Activation replaces the current session. Previous appointments
+                stay in the archive.
+              </p>
+              {assignments.map((a, i) => {
+                const update = (change: Partial<typeof a>) =>
+                  patch({
+                    assignments: assignments.map((r, j) =>
+                      j === i ? { ...r, ...change } : r,
+                    ),
+                  });
+                return (
+                  <div className="opBox" key={i}>
+                    <label>
+                      Person
+                      <select
+                        value={a.personId}
+                        onChange={(e) => update({ personId: e.target.value })}
+                      >
+                        <option value="">Choose a published person</option>
+                        {people.map((p) => (
+                          <option key={p.id} value={p.id}>
+                            {p.label}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Group
+                      <select
+                        value={a.group}
+                        onChange={(e) => update({ group: e.target.value })}
+                      >
+                        {groups.map((g) => (
+                          <option key={g}>{g}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      Position
+                      <input
+                        value={a.role}
+                        onChange={(e) => update({ role: e.target.value })}
+                      />
+                    </label>
+                    <label>
+                      Display order
+                      <input
+                        type="number"
+                        value={a.order}
+                        onChange={(e) =>
+                          update({ order: Number(e.target.value) })
+                        }
+                      />
+                    </label>
+                    <button
+                      onClick={() =>
+                        patch({
+                          assignments: assignments.filter((_, j) => j !== i),
+                        })
+                      }
+                    >
+                      Remove assignment
+                    </button>
+                  </div>
+                );
+              })}
+              <button
+                onClick={() =>
+                  patch({
+                    assignments: [
+                      ...assignments,
+                      {
+                        personId: "",
+                        group: groups[3],
+                        role: "",
+                        order: assignments.length + 1,
+                      },
+                    ],
+                  })
+                }
+              >
+                + Add appointment
+              </button>
+            </>
+          )}
+          {!["committee", "settings", "campaign", "home"].includes(kind) && (
+            <>
+              <label>
+                Image{picker(d.image || "", (image) => patch({ image }))}
+              </label>
+              <label>
+                Image description
+                <input
+                  value={d.alt || ""}
+                  onChange={(e) => patch({ alt: e.target.value })}
+                />
+              </label>
+            </>
+          )}
+          {!fixed && kind !== "people" && kind !== "committee" && (
+            <label>
+              <input
+                type="checkbox"
+                checked={!!d.featured}
+                onChange={(e) => patch({ featured: e.target.checked })}
+              />{" "}
+              {kind === "pages" ? "Show in footer" : "Feature first"}
+            </label>
+          )}
+          {!["settings", "people", "committee", "campaign"].includes(kind) && (
+            <>
+              <h2>Content blocks</h2>
+              {blocks.map((b, i) => (
+                <section className="opBox" key={i}>
+                  <label>
+                    Block {i + 1}
+                    <select
+                      value={b.kind}
+                      onChange={(e) =>
+                        update(i, {
+                          kind: e.target.value as Block["kind"],
+                          value: "",
+                        })
+                      }
+                    >
+                      {[
+                        "paragraph",
+                        "heading",
+                        "faq",
+                        "list",
+                        "link",
+                        "image",
+                      ].map((v) => (
+                        <option key={v}>{v}</option>
+                      ))}
+                    </select>
+                  </label>
+                  <label>
+                    {b.kind === "image"
+                      ? "Image description"
+                      : b.kind === "faq"
+                        ? "Question"
+                        : "Text"}
+                    <textarea
+                      value={b.text}
+                      onChange={(e) => update(i, { text: e.target.value })}
+                    />
+                  </label>
+                  {b.kind === "image" ? (
+                    <label>
+                      Asset{picker(b.value, (value) => update(i, { value }))}
+                    </label>
+                  ) : (
+                    ["link", "faq"].includes(b.kind) && (
+                      <label>
+                        {b.kind === "link" ? "URL" : "Answer"}
+                        <textarea
+                          value={b.value}
+                          onChange={(e) => update(i, { value: e.target.value })}
+                        />
+                      </label>
+                    )
+                  )}
+                  <div className="opButtons">
+                    <button
+                      disabled={!i}
+                      onClick={() => patch({ blocks: move(blocks, i, i - 1) })}
+                    >
+                      Up
+                    </button>
+                    <button
+                      disabled={i === blocks.length - 1}
+                      onClick={() => patch({ blocks: move(blocks, i, i + 1) })}
+                    >
+                      Down
+                    </button>
+                    <button onClick={() => patch({ blocks: [...blocks, b] })}>
+                      Duplicate
+                    </button>
+                    <button
+                      onClick={() =>
+                        patch({ blocks: blocks.filter((_, j) => j !== i) })
+                      }
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </section>
+              ))}
+              <button
+                onClick={() =>
+                  patch({
+                    blocks: [
+                      ...blocks,
+                      { kind: "paragraph", text: "", value: "" },
+                    ],
+                  })
+                }
+              >
+                + Add block
+              </button>
+            </>
+          )}
+        </fieldset>
+      </div>
+      <aside className="deskRail">
+        <h2>Publication</h2>
+        <p>
+          {item?.deleted
+            ? "In recycle bin"
+            : dirty
+              ? "Unsaved changes"
+              : item?.live === item?.version
+                ? "Published"
+                : "Draft"}{" "}
+          · {publicPath(kind, d.slug)}
+        </p>
+        {kind === "people" && d.title && (
+          <>
+            <ProfileCard
+              person={identity({ kind, id: item?.id || "new", data: d })}
+            />
+            <p>
+              Set roles and directory position in Committees after publishing.
+            </p>
+          </>
+        )}
+        {error && <p role="alert">{error}</p>}
+        <div className="opButtons">
+          {!item?.deleted && (
+            <button
+              className="btn"
+              disabled={busy || !dirty}
+              onClick={() => send("save")}
+            >
+              Save draft
+            </button>
+          )}
+          {item && !dirty && !item.deleted && (
+            <>
+              <a
+                className="btn secondary"
+                target="_blank"
+                rel="noreferrer"
+                href={"/admin/preview/" + item.id}
+              >
+                Content preview ↗
+              </a>
+              {(kind !== "committee" || item.live) && (
+                <button
+                  disabled={busy || item.live === item.version}
+                  onClick={() => show("publish")}
+                >
+                  Review & publish
+                </button>
+              )}
+              {kind === "committee" && (
+                <button onClick={() => show("activate")}>
+                  Review activation
+                </button>
+              )}
+              {!fixed && (
+                <>
+                  {item.live && (
+                    <button onClick={() => show("withdraw")}>Unpublish</button>
+                  )}
+                  <button onClick={() => show("trash")}>Move to bin</button>
+                </>
+              )}
+            </>
+          )}
+        </div>
+        {review && (
+          <section className="deskReview">
+            <h3>Confirm {review}</h3>
+            <p>
+              {review === "activate"
+                ? "This will switch the active committee."
+                : review === "trash" || review === "withdraw"
+                  ? "This item will disappear from public pages and links."
+                  : "These changes will be visible on this environment’s public website."}
+            </p>
+            {Object.keys({ ...before, ...d }).map((k) => {
+              const key = k as keyof Content;
+              return JSON.stringify(before[key]) !== JSON.stringify(d[key]) ? (
+                <details key={key}>
+                  <summary>{k}</summary>
+                  <p>Before · {JSON.stringify(before[key]) || "—"}</p>
+                  <p>After · {JSON.stringify(d[key]) || "—"}</p>
+                </details>
+              ) : null;
+            })}
+            <button disabled={busy} onClick={() => send(review)}>
+              Confirm {review}
+            </button>{" "}
+            <button onClick={() => show("")}>Cancel</button>
+          </section>
+        )}
+        <h3>Version history</h3>
+        {history.map((v) => (
+          <div key={v.revision}>
+            <p>
+              v{v.revision} · {v.date}
+            </p>
+            <button
+              disabled={busy || dirty}
+              onClick={() => {
+                if (confirm("Restore this revision to a new draft?"))
+                  send("restore", v.revision);
+              }}
+            >
+              Restore as draft
+            </button>
+          </div>
+        ))}
+      </aside>
+    </div>
+  );
 }
-function move<T>(items:T[],from:number,to:number){const copy=[...items];copy.splice(to,0,...copy.splice(from,1));return copy}
+function move<T>(items: T[], from: number, to: number) {
+  const copy = [...items];
+  copy.splice(to, 0, ...copy.splice(from, 1));
+  return copy;
+}

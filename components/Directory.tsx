@@ -42,7 +42,9 @@ export function ProfileCard({ person: p }: { person: Profile }) {
     </Link>
   );
 }
-export function PeoplePreview({directory=defaults}:{directory?:Profile[]}={}) {
+export function PeoplePreview({
+  directory = defaults,
+}: { directory?: Profile[] } = {}) {
   const people = directory.filter(
     (p) =>
       p.isCurrent &&
@@ -66,7 +68,9 @@ export function PeoplePreview({directory=defaults}:{directory?:Profile[]}={}) {
     </>
   );
 }
-export function Directory({directory=defaults}:{directory?:Profile[]}={}) {
+export function Directory({
+  directory = defaults,
+}: { directory?: Profile[] } = {}) {
   const terms = [...new Set(directory.map((p) => p.committeeTerm))];
   return (
     <>

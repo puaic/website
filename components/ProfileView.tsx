@@ -8,13 +8,7 @@ import {
   Brain,
   Boxes,
 } from "lucide-react";
-import {
-
-  profilePath,
-
-  anchor,
-  type Profile,
-} from "@/lib/people";
+import { profilePath, anchor, type Profile } from "@/lib/people";
 import { origin, projects } from "@/lib/content";
 
 import { Academic, ProfileCard } from "@/components/Directory";
@@ -22,7 +16,7 @@ import { ProfileActions } from "@/components/ProfileActions";
 import { Monogram } from "@/components/Monogram";
 import { Pattern, interestArt } from "@/components/Pattern";
 import { Projects } from "@/components/Sections";
-function Background({ p,directory }: { p: Profile;directory:Profile[] }) {
+function Background({ p, directory }: { p: Profile; directory: Profile[] }) {
   const rows: [string, string[] | undefined][] = [
     ["Academic background", p.education],
     ["Research interests", p.researchInterests],
@@ -127,9 +121,18 @@ function Background({ p,directory }: { p: Profile;directory:Profile[] }) {
     </div>
   );
 }
-export function ProfileView({p,directory,profiles,bengali}:{p:Profile;directory:Profile[];profiles:Profile[];bengali?:string}) {
-  const
-    i = profiles.indexOf(p),
+export function ProfileView({
+  p,
+  directory,
+  profiles,
+  bengali,
+}: {
+  p: Profile;
+  directory: Profile[];
+  profiles: Profile[];
+  bengali?: string;
+}) {
+  const i = profiles.indexOf(p),
     prev = profiles.at(i - 1)!,
     next = profiles[(i + 1) % profiles.length];
   const related = profiles.filter(
@@ -150,7 +153,7 @@ export function ProfileView({p,directory,profiles,bengali}:{p:Profile;directory:
           Back to People
         </Link>
         <span>/</span>
-        {p.clubRole&&<Link href={section}>{p.category}</Link>}
+        {p.clubRole && <Link href={section}>{p.category}</Link>}
       </nav>
       <article className={"identity " + p.profileType}>
         <Pattern kind={interestArt(p.researchInterests)} />
@@ -159,9 +162,10 @@ export function ProfileView({p,directory,profiles,bengali}:{p:Profile;directory:
         </div>
         <div className="identityText">
           <div className="eyebrow">
-            {p.clubRole && p.category+" · "+p.committeeTerm}
+            {p.clubRole && p.category + " · " + p.committeeTerm}
           </div>
-          <h1>{p.fullName}</h1>{bengali&&<p lang="bn">{bengali}</p>}
+          <h1>{p.fullName}</h1>
+          {bengali && <p lang="bn">{bengali}</p>}
           <div className="appointment">{p.clubRole}</div>
           <Academic p={p} />
           {p.publicEmail || p.socialLinks?.length ? (

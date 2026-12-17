@@ -52,8 +52,27 @@ const fieldSchema = z.object({
   max: z.number().optional(),
 });
 export const editorSchema = z.object({
-  options:z.object({state:z.enum(["scheduled","paused","postponed","cancelled"]).optional(),feature:z.enum(["pin","hide","auto"]).optional(),online:z.boolean().optional(),team:z.boolean().optional(),waitlist:z.boolean().optional(),unlimited:z.boolean().optional(),fee:label.or(z.literal("")).optional(),eligibility:label.or(z.literal("")).optional(),poster:z.string().regex(/^\/api\/media\/[a-f0-9-]{36}$/).or(z.literal("")).optional(),alt:label.or(z.literal("")).optional()}).optional(),
-  draftVersion:z.number().int().nonnegative().optional(),
+  options: z
+    .object({
+      state: z
+        .enum(["scheduled", "paused", "postponed", "cancelled"])
+        .optional(),
+      feature: z.enum(["pin", "hide", "auto"]).optional(),
+      online: z.boolean().optional(),
+      team: z.boolean().optional(),
+      waitlist: z.boolean().optional(),
+      unlimited: z.boolean().optional(),
+      fee: label.or(z.literal("")).optional(),
+      eligibility: label.or(z.literal("")).optional(),
+      poster: z
+        .string()
+        .regex(/^\/api\/media\/[a-f0-9-]{36}$/)
+        .or(z.literal(""))
+        .optional(),
+      alt: label.or(z.literal("")).optional(),
+    })
+    .optional(),
+  draftVersion: z.number().int().nonnegative().optional(),
   slug: slugSchema,
   title: z.string().trim().min(2).max(160),
   category: z.string().trim().min(1).max(60),
@@ -86,8 +105,15 @@ export function eventInput(data: unknown) {
     throw new Problem(
       "Open registration before the deadline. Close by the end and end after the start.",
     );
-  if(e.options?.poster&&!e.options.alt)throw new Problem("Add a poster description.");
-  if(e.options?.team&&!fields.some(f=>f.required&&f.kind==="text"&&f.id.startsWith("q_")))throw new Problem("Add a required short question for the team name.");
+  if (e.options?.poster && !e.options.alt)
+    throw new Problem("Add a poster description.");
+  if (
+    e.options?.team &&
+    !fields.some(
+      (f) => f.required && f.kind === "text" && f.id.startsWith("q_"),
+    )
+  )
+    throw new Problem("Add a required short question for the team name.");
   if (
     new Set(fields.map((f) => f.id)).size !== fields.length ||
     !["name", "email"].every((id) =>
@@ -110,7 +136,7 @@ export function eventInput(data: unknown) {
   return e;
 }
 export const submission = z.object({
-  waitlist:z.boolean().optional(),
+  waitlist: z.boolean().optional(),
   slug: slugSchema,
   version: z.number().int().positive(),
   answers: z.record(z.string(), z.array(z.string().max(2000)).max(25)),

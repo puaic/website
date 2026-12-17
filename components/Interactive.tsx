@@ -41,7 +41,10 @@ export function Media({
       fill
       sizes={alt === "PUAIC" ? "130px" : "(max-width: 760px) 100vw, 55vw"}
       src={src}
-      unoptimized={src.startsWith('/api/media/')||src.startsWith('https://res.cloudinary.com/')}
+      unoptimized={
+        src.startsWith("/api/media/") ||
+        src.startsWith("https://res.cloudinary.com/")
+      }
       alt={alt}
       style={{ objectPosition: focus }}
       priority={priority}
@@ -57,7 +60,7 @@ export function Logo() {
   );
 }
 const defaultMore = ["Research", "Gallery", "News", "History", "Membership"];
-export function Header({more=defaultMore}:{more?:string[]}={}) {
+export function Header({ more = defaultMore }: { more?: string[] } = {}) {
   const path = usePathname();
   const [open, menu] = useState(false),
     [expanded, drop] = useState(false),

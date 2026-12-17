@@ -1,13 +1,23 @@
-import {published} from "@/lib/server/cms";
-import {PageBody} from "@/components/PageBody";
-import {pages} from "@/lib/content";
-import {notFound} from "next/navigation";
-type Props={params:Promise<{page:string}>};
-async function data({params}:Props){
-const {page}=await params;if(!Object.hasOwn(pages,page))notFound();
-const site=await published(),d=site.items.find(i=>i.kind==="intro"&&i.data.slug===page)?.data;
-const [title,copy]=pages[page as keyof typeof pages];
-return {site,page:page as keyof typeof pages,title:d?.title||title,copy:d?.summary||copy}}
+import { published } from "@/lib/server/cms";
+import { PageBody } from "@/components/PageBody";
+import { pages } from "@/lib/content";
+import { notFound } from "next/navigation";
+type Props = { params: Promise<{ page: string }> };
+async function data({ params }: Props) {
+  const { page } = await params;
+  if (!Object.hasOwn(pages, page)) notFound();
+  const site = await published(),
+    d = site.items.find(
+      (i) => i.kind === "intro" && i.data.slug === page,
+    )?.data;
+  const [title, copy] = pages[page as keyof typeof pages];
+  return {
+    site,
+    page: page as keyof typeof pages,
+    title: d?.title || title,
+    copy: d?.summary || copy,
+  };
+}
 export async function generateMetadata(props: Props) {
   const { page, title, copy } = await data(props);
   return {
@@ -23,4 +33,7 @@ export async function generateMetadata(props: Props) {
   };
 }
 
-export default async function Page(props:Props){const {page,site}=await data(props);return <PageBody site={site} page={page}/>}
+export default async function Page(props: Props) {
+  const { page, site } = await data(props);
+  return <PageBody site={site} page={page} />;
+}

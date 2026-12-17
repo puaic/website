@@ -3,18 +3,26 @@ import Link from "next/link";
 import { Share } from "@/components/EventTools";
 import { Media } from "@/components/Interactive";
 import { Go } from "@/components/Sections";
-import { availability, date, phase,type ClubEvent } from "@/lib/events";
-import {Blocks} from "./Editorial";
-import type {Content} from "@/lib/cms";
-export function EventDetail({e,feature,preview=false}:{e:ClubEvent;feature?:Content;preview?:boolean}){
-const status=availability(e);
+import { availability, date, phase, type ClubEvent } from "@/lib/events";
+import { Blocks } from "./Editorial";
+import type { Content } from "@/lib/cms";
+export function EventDetail({
+  e,
+  feature,
+  preview = false,
+}: {
+  e: ClubEvent;
+  feature?: Content;
+  preview?: boolean;
+}) {
+  const status = availability(e);
   const details = [
     ["Date", date(e.start, e.year)],
     ["Venue", e.venue],
     ["Deadline", e.deadline && date(e.deadline)],
-    ["Capacity", e.options?.unlimited?"Unlimited":e.capacity],
-    ["Eligibility", e.options?.eligibility||e.eligibility],
-    ["Fee", e.options?.fee||e.fee],
+    ["Capacity", e.options?.unlimited ? "Unlimited" : e.capacity],
+    ["Eligibility", e.options?.eligibility || e.eligibility],
+    ["Fee", e.options?.fee || e.fee],
     ["Requirements", e.requirements],
   ];
   return (
@@ -33,7 +41,15 @@ const status=availability(e);
           </small>
         </div>
         <div className="visual banner">
-          {e.options?.poster?<Media src={e.options.poster} alt={e.options.alt||e.title} priority/>:feature?.image ? <Media src={feature.image} alt={feature.alt||e.title} priority/> : e.image ? (
+          {e.options?.poster ? (
+            <Media
+              src={e.options.poster}
+              alt={e.options.alt || e.title}
+              priority
+            />
+          ) : feature?.image ? (
+            <Media src={feature.image} alt={feature.alt || e.title} priority />
+          ) : e.image ? (
             <Media src={e.image} alt={e.title} priority />
           ) : (
             <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
@@ -70,7 +86,14 @@ const status=availability(e);
               ))}
             </>
           )}
-          {feature&&<section><h2>{feature.title}</h2><p>{feature.summary}</p><Blocks data={{...feature,image:undefined}}/></section>}{!preview&&<Share />}
+          {feature && (
+            <section>
+              <h2>{feature.title}</h2>
+              <p>{feature.summary}</p>
+              <Blocks data={{ ...feature, image: undefined }} />
+            </section>
+          )}
+          {!preview && <Share />}
         </article>
         <aside className="panel">
           <small>{status}</small>
@@ -85,8 +108,12 @@ const status=availability(e);
                 ),
             )}
           </dl>
-          {!preview&&status==="Fully booked"&&e.options?.waitlist&&<Link className="btn" href={"/events/"+e.slug+"/register"}>Join waitlist</Link>}
-          {!preview&&status === "Registration open" && (
+          {!preview && status === "Fully booked" && e.options?.waitlist && (
+            <Link className="btn" href={"/events/" + e.slug + "/register"}>
+              Join waitlist
+            </Link>
+          )}
+          {!preview && status === "Registration open" && (
             <Link className="btn" href={"/events/" + e.slug + "/register"}>
               {e.slug === "demo-workshop"
                 ? "Preview registration"

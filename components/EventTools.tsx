@@ -53,7 +53,9 @@ export function EventBrowser({
               "Upcoming",
               "Ongoing",
               "Past",
-              "Cancelled","Postponed","Registration paused",
+              "Cancelled",
+              "Postponed",
+              "Registration paused",
               "Registration open",
               "Opening soon",
               "Fully booked",
@@ -80,17 +82,19 @@ export function EventBrowser({
             </button>
           </div>
         )}
-        {["Ongoing", "Upcoming", "Past", "Cancelled","Postponed"].map((group) => {
-          const rows = matches.filter((e) => phase(e) === group);
-          return rows.length ? (
-            <section key={group}>
-              <h2>{group === "Past" ? "Event archive" : group}</h2>
-              {rows.map((e) => (
-                <EventRow key={e.slug} event={e} />
-              ))}
-            </section>
-          ) : null;
-        })}
+        {["Ongoing", "Upcoming", "Past", "Cancelled", "Postponed"].map(
+          (group) => {
+            const rows = matches.filter((e) => phase(e) === group);
+            return rows.length ? (
+              <section key={group}>
+                <h2>{group === "Past" ? "Event archive" : group}</h2>
+                {rows.map((e) => (
+                  <EventRow key={e.slug} event={e} />
+                ))}
+              </section>
+            ) : null;
+          },
+        )}
       </div>
     </>
   );
@@ -127,7 +131,7 @@ export function Share({
           <Copy size={17} />
           {label}
         </button>
-        {(!url||url.startsWith("/events/")) && (
+        {(!url || url.startsWith("/events/")) && (
           <button className="textLink" onClick={() => copy(true)}>
             <Share2 size={17} />
             Share

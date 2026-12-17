@@ -75,10 +75,12 @@ export function ShareTools({ slug }: { slug: string }) {
 }
 export function Editor({
   initial: e,
-  taken = [],posters,
+  taken = [],
+  posters,
 }: {
   initial: ManagedEvent | null;
-  taken?: string[];posters?:{id:string;alt:string}[];
+  taken?: string[];
+  posters?: { id: string; alt: string }[];
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(e?.title ?? "");
@@ -113,21 +115,54 @@ export function Editor({
           const data = Object.fromEntries(new FormData(ev.currentTarget));
           const event = {
             ...data,
-            draftVersion:e?.draftVersion||0,
- options:posters?{feature:data.feature,state:data.state,team:!!data.team,unlimited:!!data.unlimited,online:!!data.online,waitlist:!!data.waitlist,fee:data.fee,eligibility:data.eligibility,poster:data.poster,alt:posters.find(p=>p.id===data.poster)?.alt}:undefined,
+            draftVersion: e?.draftVersion || 0,
+            options: posters
+              ? {
+                  feature: data.feature,
+                  state: data.state,
+                  team: !!data.team,
+                  unlimited: !!data.unlimited,
+                  online: !!data.online,
+                  waitlist: !!data.waitlist,
+                  fee: data.fee,
+                  eligibility: data.eligibility,
+                  poster: data.poster,
+                  alt: posters.find((p) => p.id === data.poster)?.alt,
+                }
+              : undefined,
             ...Object.fromEntries(
               times.map(([k]) => [
                 k,
                 new Date(data[k] + ":00+06:00").toISOString(),
               ]),
             ),
-            capacity: Number(data.capacity),
+            capacity: data.unlimited ? 2000 : Number(data.capacity),
             form: { version: e?.form.version || 0, fields },
           };
-          if((data.stage==="published"||e?.stage==="published")&&!confirm([String(data.title),"Visibility: "+data.stage,"Venue: "+data.venue,"Starts (Dhaka): "+data.start,"Seats: "+data.capacity,"Questions: "+fields.map(f=>f.label).join(", "),"Apply these changes to this website?"].join("\n"))){wait(false);return;}
+          if (
+            (data.stage === "published" || e?.stage === "published") &&
+            !confirm(
+              [
+                String(data.title),
+                "Visibility: " + data.stage,
+                "Venue: " + data.venue,
+                "Starts (Dhaka): " + data.start,
+                "Seats: " + data.capacity,
+                "Questions: " + fields.map((f) => f.label).join(", "),
+                "Apply these changes to this website?",
+              ].join("\n"),
+            )
+          ) {
+            wait(false);
+            return;
+          }
           await call({ action: "save", event });
-          if(typeof BroadcastChannel!=="undefined"){const channel=new BroadcastChannel("puaic-events");channel.postMessage("refresh");channel.close()}
- router.replace("/admin");
+          if (typeof BroadcastChannel !== "undefined") {
+            const channel = new BroadcastChannel("puaic-events");
+            channel.postMessage("refresh");
+            channel.close();
+          }
+          router.replace("/admin");
           router.refresh();
         } catch (err) {
           notify(problem(err));
@@ -361,8 +396,8 @@ export function Editor({
             type="number"
             name="capacity"
             required
-            defaultValue={e?.capacity}
-            min={Math.max(1, e?.booked || 0)}
+            defaultValue={e?.capacity ?? 50}
+            min={Math.min(2000, Math.max(1, e?.booked || 0))}
             max={2000}
           />
         </label>
@@ -374,14 +409,77 @@ export function Editor({
             <option value="archived">Archived · closed</option>
           </select>
         </label>
-        {posters&&<>
- <label>Feature on Homepage<select name="feature" defaultValue={e?.options?.feature||"auto"}><option value="auto">Automatic</option><option value="pin">Pin featured event</option><option value="hide">Hide from spotlight</option></select></label>
- <label>Event status<select name="state" defaultValue={e?.options?.state||"scheduled"}>{["scheduled","paused","postponed","cancelled"].map(k=><option key={k}>{k}</option>)}</select></label>
- <label>Public poster<select name="poster" defaultValue={e?.options?.poster||""}><option value="">No poster</option>{posters.map(p=><option value={p.id} key={p.id}>{p.alt}</option>)}</select></label>
- <label>Fee information<input name="fee" maxLength={140} defaultValue={e?.options?.fee}/></label><label>Eligibility<input name="eligibility" maxLength={140} defaultValue={e?.options?.eligibility}/></label>
- {([["online","Online · keep meeting credentials private"],["waitlist","Allow a waitlist when full"],["team","Team slots · add a required team name question"],["unlimited","Unlimited capacity · numeric limit ignored"]] as const).map(([k,v])=><label className="opCheck" key={k}><input type="checkbox" name={k} defaultChecked={e?.options?.[k]}/>{v}</label>)}
- </>}
- <button disabled={busy} className="btn" type="submit">
+        {posters && (
+          <>
+            <label>
+              Feature on Homepage
+              <select
+                name="feature"
+                defaultValue={e?.options?.feature || "auto"}
+              >
+                <option value="auto">Automatic</option>
+                <option value="pin">Pin featured event</option>
+                <option value="hide">Hide from spotlight</option>
+              </select>
+            </label>
+            <label>
+              Event status
+              <select
+                name="state"
+                defaultValue={e?.options?.state || "scheduled"}
+              >
+                {["scheduled", "paused", "postponed", "cancelled"].map((k) => (
+                  <option key={k}>{k}</option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Public poster
+              <select name="poster" defaultValue={e?.options?.poster || ""}>
+                <option value="">No poster</option>
+                {posters.map((p) => (
+                  <option value={p.id} key={p.id}>
+                    {p.alt}
+                  </option>
+                ))}
+              </select>
+            </label>
+            <label>
+              Fee information
+              <input
+                name="fee"
+                maxLength={140}
+                defaultValue={e?.options?.fee}
+              />
+            </label>
+            <label>
+              Eligibility
+              <input
+                name="eligibility"
+                maxLength={140}
+                defaultValue={e?.options?.eligibility}
+              />
+            </label>
+            {(
+              [
+                ["online", "Online · keep meeting credentials private"],
+                ["waitlist", "Allow a waitlist when full"],
+                ["team", "Team slots · add a required team name question"],
+                ["unlimited", "Unlimited capacity · numeric limit ignored"],
+              ] as const
+            ).map(([k, v]) => (
+              <label className="opCheck" key={k}>
+                <input
+                  type="checkbox"
+                  name={k}
+                  defaultChecked={e?.options?.[k]}
+                />
+                {v}
+              </label>
+            ))}
+          </>
+        )}
+        <button disabled={busy} className="btn" type="submit">
           {busy ? "Saving…" : "Save event"}
         </button>
         <p role="alert">{error}</p>
@@ -570,8 +668,15 @@ export function Participants({
               ))}
             </details>
           </div>
-          {r.status==="approved"&&event.stage!=="archived"&&<button disabled={busy} onClick={()=>decide(r.reference,"rejected")}>Cancel and release seat</button>}
- {r.status === "pending" && event.stage !== "archived" && (
+          {r.status === "approved" && event.stage !== "archived" && (
+            <button
+              disabled={busy}
+              onClick={() => decide(r.reference, "rejected")}
+            >
+              Cancel and release seat
+            </button>
+          )}
+          {r.status === "pending" && event.stage !== "archived" && (
             <div className="opLinks">
               <button
                 disabled={busy}

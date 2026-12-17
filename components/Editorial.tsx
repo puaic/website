@@ -1,38 +1,133 @@
 import Link from "next/link";
-import {Media} from "./Interactive";
-import {Go,Gallery} from "./Sections";
-import {publicPath,type Content,type Publication,type Kind} from "@/lib/cms";
-import type {SiteData} from "@/lib/server/cms";
-import {socialPortrait} from "@/lib/cloudinary";
-export function Picture({src,alt,focus}:{src:string;alt:string;focus?:string}){
- return <div className="visual banner"><Media src={src.startsWith("v")?socialPortrait(src):src} alt={alt} focus={focus}/></div>
+import { Media } from "./Interactive";
+import { Go, Gallery } from "./Sections";
+import {
+  publicPath,
+  type Content,
+  type Publication,
+  type Kind,
+} from "@/lib/cms";
+import type { SiteData } from "@/lib/server/cms";
+import { socialPortrait } from "@/lib/cloudinary";
+export function Picture({
+  src,
+  alt,
+  focus,
+}: {
+  src: string;
+  alt: string;
+  focus?: string;
+}) {
+  return (
+    <div className="visual banner">
+      <Media
+        src={src.startsWith("v") ? socialPortrait(src) : src}
+        alt={alt}
+        focus={focus}
+      />
+    </div>
+  );
 }
-export function Blocks({data:d}:{data:Content}){
- return <>{d.image&&<Picture src={d.image} alt={d.alt||d.title} focus={d.focus}/>}
- {d.body&&<p style={{whiteSpace:"pre-line"}}>{d.body}</p>}
- {d.blocks?.map(({kind,text,value},i)=>{
- switch(kind){
- case "heading":return <h2 key={i}>{text}</h2>;
- case "list":return <ul key={i}>{text.split("\n").map((s,k)=><li key={k}>{s}</li>)}</ul>;
- case "link":return <Go key={i} href={value}>{text}</Go>;
- case "faq":return <details key={i}><summary>{text}</summary><p>{value}</p></details>;
- case "image":return <Picture key={i} src={value} alt={text}/>;
- default:return <p key={i}>{text}</p>
- }
- })}
- {d.url&&<Go href={d.url}>{d.action||"Learn more"}</Go>}</>
+export function Blocks({ data: d }: { data: Content }) {
+  return (
+    <>
+      {d.image && (
+        <Picture src={d.image} alt={d.alt || d.title} focus={d.focus} />
+      )}
+      {d.body && <p style={{ whiteSpace: "pre-line" }}>{d.body}</p>}
+      {d.blocks?.map(({ kind, text, value }, i) => {
+        switch (kind) {
+          case "heading":
+            return <h2 key={i}>{text}</h2>;
+          case "list":
+            return (
+              <ul key={i}>
+                {text.split("\n").map((s, k) => (
+                  <li key={k}>{s}</li>
+                ))}
+              </ul>
+            );
+          case "link":
+            return (
+              <Go key={i} href={value}>
+                {text}
+              </Go>
+            );
+          case "faq":
+            return (
+              <details key={i}>
+                <summary>{text}</summary>
+                <p>{value}</p>
+              </details>
+            );
+          case "image":
+            return <Picture key={i} src={value} alt={text} />;
+          default:
+            return <p key={i}>{text}</p>;
+        }
+      })}
+      {d.url && <Go href={d.url}>{d.action || "Learn more"}</Go>}
+    </>
+  );
 }
-export function Story({item}:{item:Publication}){
- const d=item.data;
- return <article className="wrap inner"><small>{d.category||item.kind}</small><h1>{d.title}</h1><p>{d.summary}</p><Blocks data={d}/>{d.github&&<Go href={d.github}>GitHub</Go>}</article>
+export function Story({ item }: { item: Publication }) {
+  const d = item.data;
+  return (
+    <article className="wrap inner">
+      <small>{d.category || item.kind}</small>
+      <h1>{d.title}</h1>
+      <p>{d.summary}</p>
+      <Blocks data={d} />
+      {d.github && <Go href={d.github}>GitHub</Go>}
+    </article>
+  );
 }
-export function Feed({site,kind,limit}:{site:SiteData;kind:Kind;limit?:number}){
- const records=site.items.filter(i=>i.kind===kind).sort((a,b)=>Number(!!b.data.featured)-Number(!!a.data.featured)).slice(0,limit);
- if(!records.length)return kind==="gallery"?<Gallery/>:null;
- return <div>{records.map(({id,data:d})=><article key={id} className={kind==="projects"?"split project":"article"}>
- {d.image&&<Picture src={d.image} alt={d.alt||d.title} focus={d.focus}/>}
- <div><small>{d.category||(kind==="projects"?"Project spotlight":kind)}</small>
- <h3><Link href={publicPath(kind,d.slug)}>{d.title}</Link></h3><p>{d.summary}</p>
- {d.tags&&<div className="tags">{d.tags.split(",").map((t,i)=><span key={i}>{t.trim()}</span>)}</div>}
- <div className="actions"><Go href={publicPath(kind,d.slug)}>Read more</Go>{d.url&&<Go href={d.url}>{d.action||"Learn more"}</Go>}</div></div></article>)}</div>
+export function Feed({
+  site,
+  kind,
+  limit,
+}: {
+  site: SiteData;
+  kind: Kind;
+  limit?: number;
+}) {
+  const records = site.items
+    .filter((i) => i.kind === kind)
+    .sort((a, b) => Number(!!b.data.featured) - Number(!!a.data.featured))
+    .slice(0, limit);
+  if (!records.length) return kind === "gallery" ? <Gallery /> : null;
+  return (
+    <div>
+      {records.map(({ id, data: d }) => (
+        <article
+          key={id}
+          className={kind === "projects" ? "split project" : "article"}
+        >
+          {d.image && (
+            <Picture src={d.image} alt={d.alt || d.title} focus={d.focus} />
+          )}
+          <div>
+            <small>
+              {d.category || (kind === "projects" ? "Project spotlight" : kind)}
+            </small>
+            <h3>
+              <Link href={publicPath(kind, d.slug)}>{d.title}</Link>
+            </h3>
+            <p>{d.summary}</p>
+            {d.tags && (
+              <div className="tags">
+                {d.tags.split(",").map((t, i) => (
+                  <span key={i}>{t.trim()}</span>
+                ))}
+              </div>
+            )}
+            <div className="actions">
+              <Go href={publicPath(kind, d.slug)}>Read more</Go>
+              {d.url && <Go href={d.url}>{d.action || "Learn more"}</Go>}
+            </div>
+          </div>
+        </article>
+      ))}
+    </div>
+  );
 }

@@ -70,7 +70,10 @@ async function setup() {
         mysql.escape(app.password),
     );
     // Never grant privileges to an existing account we cannot authenticate.
-    const identity = await mysql.createConnection({ ...app, database: undefined });
+    const identity = await mysql.createConnection({
+      ...app,
+      database: undefined,
+    });
     await identity.end();
     const rights = {
       admin_users: "SELECT",
@@ -90,13 +93,16 @@ async function setup() {
     }
     const runtime = mysql.createPool(app);
     try {
-      const checkReview = "UPDATE registrations SET status='approved' WHERE 1=0";
+      const checkReview =
+        "UPDATE registrations SET status='approved' WHERE 1=0";
       try {
         await runtime.execute(checkReview);
       } catch (error) {
         // Starter 8.5.3 accepts column grants but rejects the actual UPDATE.
         if ((error as { errno?: number }).errno !== 8121) throw error;
-        await pool.query("GRANT UPDATE ON " + name + ".registrations TO " + account);
+        await pool.query(
+          "GRANT UPDATE ON " + name + ".registrations TO " + account,
+        );
         await runtime.execute(checkReview);
       }
       await runtime.query("SELECT slug FROM events LIMIT 1");

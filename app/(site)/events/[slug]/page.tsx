@@ -1,5 +1,5 @@
-import {published} from "@/lib/server/cms";
-import {EventDetail} from "@/components/EventDetail";
+import { published } from "@/lib/server/cms";
+import { EventDetail } from "@/components/EventDetail";
 import { getEvent } from "@/lib/public-event";
 type Props = { params: Promise<{ slug: string }> };
 export async function generateMetadata({ params }: Props) {
@@ -18,6 +18,15 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 export default async function Detail({ params }: Props) {
-const e=await getEvent(params),site=await published();
-return <EventDetail e={e} feature={site.items.find(i=>i.kind==="event"&&i.data.slug===e.slug)?.data}/>;
+  const e = await getEvent(params),
+    site = await published();
+  return (
+    <EventDetail
+      e={e}
+      feature={
+        site.items.find((i) => i.kind === "event" && i.data.slug === e.slug)
+          ?.data
+      }
+    />
+  );
 }
