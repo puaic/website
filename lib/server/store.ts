@@ -1,4 +1,5 @@
 import "server-only";
+import {latest} from "./event-history";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { ResultSetHeader } from "mysql2";
 import { availability, type Field } from "../events";
@@ -124,7 +125,20 @@ export async function saveEvent(actor: Actor, data: unknown) {
           "Capacity cannot be lower than reserved places.",
           409,
         );
+      const cms=process.env.CMS_ENABLED==="1";
+      const head=cms?await latest(c,e.slug,true):undefined;
+      const pending=head?.pending&&head.base_revision===old?.revision?head.snapshot:0;
+      if((e.draftVersion||0)!==pending)throw new Problem("Another draft has been saved. Reload this event.",409);
       const revision = e.form.version + 1;
+      async function snapshot(staged:boolean){
+        if(!cms)return;
+        await c.execute("INSERT INTO cms_event_history VALUES(?,?,?,?,?,?,UTC_TIMESTAMP(3))",[e.slug,(head?.snapshot||0)+1,staged?e.form.version:revision,Number(staged),JSON.stringify(e),actor.id])
+      }
+      if(cms&&old&&old.stage!=="draft"&&e.stage==="draft"){
+        await snapshot(true);
+        await audit(c,actor,"event.draft",e.slug);
+        return e.slug;
+      }
       const args = [
         e.title,
         e.category,
@@ -165,6 +179,7 @@ export async function saveEvent(actor: Actor, data: unknown) {
           JSON.stringify(f),
         ]),
       );
+      await snapshot(false);
       await audit(c, actor, (old ? "edit." : "create.") + e.stage, e.slug);
       return e.slug;
     });

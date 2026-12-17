@@ -1,3 +1,12 @@
+import {draft,snapshots} from "@/lib/server/event-history";
+import {SiteFrame} from "../SiteFrame";
+import {EventDetail} from "../EventDetail";
+import {published} from "@/lib/server/cms";
+import {DeskForm} from "./DeskForm";
+import {Sidebar} from "./Sidebar";
+import {Publishing,ContentPreview,type Query} from "./Publishing";
+import {Tools} from "./Tools";
+import {cmsEnabled} from "@/lib/server/cms";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
@@ -34,7 +43,12 @@ async function logout() {
   sameOrigin(await headers());
   await signOut({ redirectTo: "/admin" });
 }
-export async function Workspace({ path }: { path: string }) {
+async function renew(){
+ "use server";
+ const h=await headers();sameOrigin(h);await limit(h,"reauth",10);
+ await signIn("google",{redirectTo:"/admin"},{max_age:"0",prompt:"select_account"});
+}
+export async function Workspace({ path,query }: { path: string;query:Query }) {
   const actor = await currentAdmin();
   if (!actor)
     return (
@@ -61,20 +75,31 @@ export async function Workspace({ path }: { path: string }) {
   const rights = roles[actor.role],
     edit = rights.includes("edit"),
     review = rights.includes("review");
-  const match = /^events\/([a-z0-9-]+)\/(edit|registrations)$/.exec(path);
+  const cms=cmsEnabled();
+  if(cms&&edit&&/^preview\/[a-z0-9-]+$/.test(path))return <ContentPreview actor={actor} id={path.slice(8)}/>;
+  const content=cms&&edit&&/^content(?:\/|$)/.test(path);
+  const tool=cms&&["help","inbox/contact","inbox/membership","media","access","audit"].includes(path);
+  const match = /^events\/([a-z0-9-]+)\/(edit|registrations|preview)$/.exec(path);
   const mode = match?.[2] || (path === "events/new" ? "new" : "overview");
   if (
-    !match &&
+    !match && !content && !tool &&
     !["", "dashboard", "events", "events/new", "login"].includes(path)
   )
     notFound();
   if (
     (mode === "registrations" && !review) ||
-    (["edit", "new"].includes(mode) && !edit)
+    (["edit", "new","preview"].includes(mode) && !edit)|| (mode==="preview"&&!cms)
   )
     notFound();
   const event = match ? await loadEvent(match[1], false) : null;
   if (match && !event) notFound();
+  const restore=/^\d{1,8}$/.test(String(query.restore))?Number(query.restore):undefined;
+  const editableEvent=cms&&event&&edit&&["edit","preview"].includes(mode)?await draft(event,restore):event;
+  if(mode==="preview"&&editableEvent){
+    const site=await published();
+    return <><div className="envFlag draftBar">CMS CONTENT PREVIEW · Event · registration disabled <Link href={"/admin/events/"+editableEvent.slug+"/edit"}>Back to editor</Link></div><SiteFrame site={site}><EventDetail e={editableEvent} feature={site.items.find(i=>i.kind==="event"&&i.data.slug===editableEvent.slug)?.data} preview/></SiteFrame></>
+  }
+  const history=cms&&mode==="edit"&&event?await snapshots(event.slug):[];
   const taken = mode === "new"
     ? [
         "demo-workshop",
@@ -94,14 +119,16 @@ export async function Workspace({ path }: { path: string }) {
         <Link href="/events">
           Public calendar <ArrowUpRight size={16} />
         </Link>
-        <form action={logout}>
+        <form action={renew}><button>Reauthenticate</button></form><form action={logout}>
           <button>
             <LogOut size={17} />
             Sign out
           </button>
         </form>
       </div>
+      <div className={cms?"deskLayout":undefined}>{cms&&<Sidebar role={actor.role}/>}
       <div className="opBody">
+       {content?<Publishing path={path} actor={actor} query={query}/>:tool?<Tools actor={actor} path={path} query={query}/>:<>
         <div className="opTitle">
           <div>
             <p className="eyebrow">
@@ -114,7 +141,7 @@ export async function Workspace({ path }: { path: string }) {
             <h1>
               {
                 {
-                  overview: "Event overview",
+                  preview: "Content preview",overview: "Event overview",
                   edit: "Edit event",
                   new: "Create an event",
                   registrations: "Participants",
@@ -133,11 +160,13 @@ export async function Workspace({ path }: { path: string }) {
         {mode === "overview" ? (
           <Overview actor={actor} />
         ) : mode === "registrations" && event ? (
-          <Participants event={event} canExport={rights.includes("export")} />
+          <>{cms&&<DeskForm action="attendance"><input name="slug" type="hidden" value={event.slug}/><label>Check in approved participant<input name="reference" required maxLength={24} placeholder="Registration reference"/></label></DeskForm>}<Participants event={event} canExport={rights.includes("export")} /></>
         ) : (
-          <Editor key={event?.slug ?? "new"} initial={event} taken={taken} />
+          <>{cms&&event&&<div className="opBox"><Link className="textLink" target="_blank" href={"/admin/events/"+event.slug+"/preview"}>Preview saved event ↗</Link><p>Saving a private draft keeps the published version online. Archive to close registration. Choose a revision, then save as a draft to restore it.</p>
+  <details><summary>Event and form history</summary>{history.map(h=><p key={h.snapshot}><Link href={"?restore="+h.snapshot}>Load revision {h.snapshot} as draft · {new Date(h.created_at).toLocaleString("en-GB",{timeZone:"Asia/Dhaka"})}</Link></p>)}</details>{restore&&<p>Reviewing revision {restore}. Changes have not been saved.</p>}</div>}
+  <Editor key={(event?.slug ?? "new")+"-"+restore} initial={editableEvent} taken={taken} /></>
         )}
-      </div>
+      </>}</div></div>
     </main>
   );
 }

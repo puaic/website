@@ -39,6 +39,7 @@ const config: NextConfig = {
     // Cloudinary is served directly by the allowlisted portrait loader.
     // The Next.js optimizer only handles local images.
     remotePatterns: [],
+    localPatterns:["/brand/**","/titanic.jpg","/neural.webp"].map(pathname=>({pathname,search:""})),
     imageSizes: [32, 48, 64, 96, 128, 160, 192, 256, 320, 384, 480],
     formats: ["image/avif", "image/webp"],
   },

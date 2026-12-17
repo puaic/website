@@ -3,6 +3,7 @@ export type Role = "owner" | "editor" | "reviewer";
 export type Stage = "draft" | "published" | "archived";
 export type ManagedEvent = ClubEvent & {
   stage: Stage;
+  draftVersion?: number;
   start: string;
   end: string;
   opens: string;

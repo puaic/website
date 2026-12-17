@@ -26,6 +26,7 @@ export function Monogram({
       {visible ? (
         <Image
           src={src}
+          unoptimized={src.startsWith("/api/media/")}
           loader={cloud ? portraitLoader : undefined}
           alt={large ? p.fullName : ""}
           fill

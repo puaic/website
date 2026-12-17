@@ -67,6 +67,7 @@ export async function change(actor:Actor,x:Change){
     if(data.assignments.some(a=>!ids.has(a.personId)))throw new Problem("Publish each assigned profile first.");
   }
   if(x.kind==="event"&&!(await rows(c,"SELECT 1 FROM events WHERE slug=?",[data.slug])).length)throw new Problem("Choose an existing event slug.");
+  if(publishing&&x.kind==="event"&&!(await rows(c,"SELECT 1 FROM events WHERE slug=? AND stage<>'draft' FOR UPDATE",[data.slug])).length)throw new Problem("Publish the event before its feature.");
   for(const src of references(data))if(src.startsWith("/api/media/")&&!(await rows(c,"SELECT 1 FROM cms_media WHERE id=?",[src.slice(11)])).length)throw new Problem("Unknown image.");
   const live=hiding?null:publishing?version:old?.live??null;
   if(old)await c.execute("UPDATE cms_documents SET version_no=?,live_version=?,deleted_at=?,updated_at=UTC_TIMESTAMP(3),updated_by=? WHERE id=?",[version,live,x.action==="trash"?new Date():null,actor.id,id]);

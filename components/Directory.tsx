@@ -2,7 +2,7 @@ import Link from "next/link";
 import { ArrowUpRight } from "lucide-react";
 import {
   anchor,
-  directory,
+  directory as defaults,
   groups,
   profilePath,
   type Profile,
@@ -42,7 +42,7 @@ export function ProfileCard({ person: p }: { person: Profile }) {
     </Link>
   );
 }
-export function PeoplePreview() {
+export function PeoplePreview({directory=defaults}:{directory?:Profile[]}={}) {
   const people = directory.filter(
     (p) =>
       p.isCurrent &&
@@ -66,7 +66,7 @@ export function PeoplePreview() {
     </>
   );
 }
-export function Directory() {
+export function Directory({directory=defaults}:{directory?:Profile[]}={}) {
   const terms = [...new Set(directory.map((p) => p.committeeTerm))];
   return (
     <>

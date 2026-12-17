@@ -52,6 +52,7 @@ const fieldSchema = z.object({
   max: z.number().optional(),
 });
 export const editorSchema = z.object({
+  draftVersion:z.number().int().nonnegative().optional(),
   slug: slugSchema,
   title: z.string().trim().min(2).max(160),
   category: z.string().trim().min(1).max(60),

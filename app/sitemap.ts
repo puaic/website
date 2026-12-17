@@ -1,12 +1,9 @@
-import { profiles, profilePath } from "@/lib/people";
-import { origin, pages } from "@/lib/content";
-import { events } from "@/lib/events";
-export default function sitemap() {
-  return [
-    "",
-    ...Object.keys(pages),
-    "events",
-    ...profiles.map((p) => profilePath(p).slice(1)),
-    ...events.filter((e) => e.published).map((e) => "events/" + e.slug),
-  ].map((path) => ({ url: origin + "/" + path }));
-}
+import {published} from "@/lib/server/cms";
+import {publicPath} from "@/lib/cms";
+import {origin,pages} from "@/lib/content";
+import {publicEvents} from "@/lib/public-event";
+export const dynamic="force-dynamic";
+export default async function sitemap(){
+const site=await published();
+if(site.items.some(i=>i.kind==="settings"&&i.data.maintenance))return [];
+return Array.from(new Set(["/",...Object.keys(pages).map(p=>"/"+p),"/events",...site.items.filter(i=>["people","news","research","projects","pages","gallery"].includes(i.kind)).map(i=>publicPath(i.kind,i.data.slug)),...(await publicEvents()).filter(e=>e.published).map(e=>"/events/"+e.slug)])).map(path=>({url:origin+path}))}

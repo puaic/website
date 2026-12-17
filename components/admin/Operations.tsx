@@ -113,6 +113,7 @@ export function Editor({
           const data = Object.fromEntries(new FormData(ev.currentTarget));
           const event = {
             ...data,
+            draftVersion:e?.draftVersion||0,
             ...Object.fromEntries(
               times.map(([k]) => [
                 k,
@@ -122,6 +123,7 @@ export function Editor({
             capacity: Number(data.capacity),
             form: { version: e?.form.version || 0, fields },
           };
+          if((data.stage==="published"||e?.stage==="published")&&!confirm([String(data.title),"Visibility: "+data.stage,"Venue: "+data.venue,"Starts (Dhaka): "+data.start,"Seats: "+data.capacity,"Questions: "+fields.map(f=>f.label).join(", "),"Apply these changes to this website?"].join("\n"))){wait(false);return;}
           await call({ action: "save", event });
           router.replace("/admin");
           router.refresh();
@@ -365,7 +367,7 @@ export function Editor({
         <label>
           Visibility
           <select name="stage" defaultValue={e?.stage || "draft"}>
-            <option value="draft">Private draft</option>
+            <option value="draft">Save a private draft</option>
             <option value="published">Published</option>
             <option value="archived">Archived · closed</option>
           </select>
