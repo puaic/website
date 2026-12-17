@@ -1,0 +1,306 @@
+.operations {
+  min-height: 100svh;
+  background:
+    radial-gradient(ellipse at 90% 0, #132653, transparent 54%), var(--bg);
+  padding-bottom: 100px;
+}
+.operations :is(h1, h2, h3) {
+  letter-spacing: -0.04em;
+}
+.operations h1 {
+  font-size: clamp(36px, 5vw, 68px);
+}
+.operations h2 {
+  font-size: clamp(23px, 2vw, 30px);
+}
+.operations h3 {
+  font-size: 22px;
+  margin: 6px 0;
+}
+.operations p {
+  font-size: 15px;
+  color: var(--muted);
+  margin: 6px 0 12px;
+}
+.operations a:not(.btn),
+.operations button:not(.btn) {
+  color: var(--ice);
+}
+.operations button:not(.btn),
+.operations .opLinks a,
+.opTop > a:not(.logo) {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 7px;
+  padding: 8px 12px;
+  min-height: 42px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  background: #111f3f;
+  font: 600 14px var(--sans);
+}
+.operations :is(button, a):hover {
+  border-color: var(--ice);
+  color: white;
+}
+.operations button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.operations :is(.btn, form) {
+  margin: 0;
+}
+.opTop,
+.opTitle,
+.opLinks,
+.opShare,
+.opSub,
+.opCheck,
+.opButtons {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.opTop {
+  padding: 18px 6%;
+  border-bottom: 1px solid var(--line);
+  background: #050b20;
+}
+.opTop .logo,
+.sign .logo {
+  display: inline-flex;
+  width: 145px;
+  margin-right: auto;
+  position: relative;
+}
+.opBody {
+  width: min(90%, 1250px);
+  margin: auto;
+}
+.opTitle,
+.opSub {
+  justify-content: space-between;
+  margin: 40px 0 24px;
+}
+.opTitle {
+  padding-top: 18px;
+  margin-bottom: 40px;
+}
+.opSub > span,
+.opRef {
+  color: var(--muted);
+  font: 13px var(--code);
+}
+.opMetrics,
+.opRow,
+.opPair,
+.opEditor,
+.opFilter {
+  display: grid;
+  gap: 20px;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+.opMetrics {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  overflow: hidden;
+  background: linear-gradient(115deg, #152c59, #0b1432 70%);
+}
+.opMetrics > div {
+  padding: 26px;
+  border-right: 1px solid var(--line);
+  position: relative;
+}
+.opMetrics svg {
+  position: absolute;
+  right: 18px;
+  top: 22px;
+  color: var(--ice);
+}
+.opMetrics strong {
+  display: block;
+  font: 600 clamp(32px, 4vw, 56px) var(--display);
+  letter-spacing: -0.05em;
+}
+.opMetrics span {
+  font-size: 15px;
+  color: #c2d4fa;
+}
+.opRow {
+  grid-template-columns: 1.35fr 1fr 1fr;
+  align-items: center;
+  gap: 28px;
+  padding: 24px 10px;
+  border-top: 1px solid var(--line);
+}
+.opRow small,
+.operations .eyebrow {
+  color: var(--ice);
+  letter-spacing: 0.08em;
+}
+.opRow progress {
+  width: 100%;
+  display: block;
+  margin-top: 8px;
+  height: 8px;
+  accent-color: #83baff;
+}
+.opRow details {
+  padding: 8px 0;
+  cursor: pointer;
+}
+.opRow details p {
+  white-space: pre-wrap;
+}
+.opShare {
+  gap: 8px;
+}
+.opShare span {
+  font-size: 14px;
+}
+.opEditor {
+  grid-template-columns: minmax(0, 1.8fr) minmax(320px, 1fr);
+  gap: 28px;
+}
+.opBox,
+.sign section {
+  background: #0b132c;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: clamp(18px, 3vw, 36px);
+  margin: 0 0 22px;
+}
+.opBox h2 {
+  margin-bottom: 18px;
+}
+.operations label {
+  margin-top: 15px;
+  font-size: 15px;
+  min-width: 0;
+}
+.operations :is(input:not([type="checkbox"]), select, textarea) {
+  min-width: 0;
+  width: 100%;
+  display: block;
+  margin: 6px 0 0;
+  background: #060c20;
+  border: 1px solid #34476d;
+  border-radius: 6px;
+  color: white;
+  padding: 12px;
+  font: 16px var(--sans);
+}
+.operations .opCheck {
+  display: flex;
+  gap: 8px;
+  margin: 8px 0;
+}
+.opField {
+  padding: 16px 0;
+  border-top: 1px solid var(--line);
+}
+.opField .opSub {
+  margin: 0 0 4px;
+}
+.opButtons {
+  gap: 5px;
+}
+.opBox .btn {
+  margin-top: 20px;
+  width: 100%;
+}
+.opFilter {
+  grid-template-columns: 2fr 1fr auto;
+  align-items: end;
+  padding-bottom: 22px;
+}
+.operations [role="alert"] {
+  color: #ffbdbc;
+}
+.operations.sign {
+  display: grid;
+  place-items: center;
+  padding: 6%;
+}
+.sign section {
+  max-width: 540px;
+  border-top: 3px solid #74bcff;
+  box-shadow: var(--shadow);
+}
+.sign .eyebrow {
+  margin: 40px 0 16px;
+}
+.sign h1 {
+  font-size: clamp(34px, 6vw, 54px);
+}
+.sign .btn {
+  width: 100%;
+  margin: 22px 0;
+}
+@media (max-width: 960px) {
+  .opEditor,
+  .opRow {
+    grid-template-columns: 1fr;
+  }
+  .opRow {
+    gap: 10px;
+    padding-inline: 0;
+  }
+  .opMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+  .opMetrics > div {
+    border-bottom: 1px solid var(--line);
+    padding: 18px;
+  }
+  .opMetrics svg {
+    width: 16px;
+    top: 14px;
+    right: 12px;
+  }
+  .opTop {
+    gap: 8px;
+  }
+}
+@media (max-width: 640px) {
+  .opTop {
+    padding: 14px 5%;
+  }
+  .opTop .logo {
+    width: 116px;
+  }
+  .opTop > a:not(.logo) {
+    order: 2;
+    flex: 1 0 42%;
+    padding-inline: 4px;
+    font-size: 13px;
+  }
+  .opPair,
+  .opFilter {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 4px;
+  }
+  .opFilter .btn {
+    margin-top: 10px;
+  }
+  .opMetrics span {
+    font-size: 13px;
+  }
+  .opTitle {
+    margin: 22px 0 26px;
+  }
+  .opBox {
+    padding: 16px;
+  }
+  .operations :is(aside, div, section, article) {
+    min-width: 0;
+  }
+  .opRow :is(.opLinks, .opShare) {
+    gap: 7px;
+  }
+}

@@ -1,6 +1,7 @@
 import { EventBrowser } from "@/components/EventTools";
 import { Intro, Go } from "@/components/Sections";
-import { events, phase } from "@/lib/events";
+import { phase } from "@/lib/events";
+import { publicEvents } from "@/lib/public-event";
 export const metadata = {
   title: "Events",
   alternates: { canonical: "/events" },
@@ -19,7 +20,7 @@ export default async function Events({
   searchParams: Promise<{ view?: string }>;
 }) {
   const { view } = await searchParams;
-  const items = events.filter((e) => e.published);
+  const items = (await publicEvents()).filter((e) => e.published);
   return (
     <div className="wrap inner">
       <Intro

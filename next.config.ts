@@ -21,6 +21,20 @@ const config: NextConfig = {
         : {},
   },
   poweredByHeader: false,
+  async headers() {
+    return ["/admin/:path*", "/api/:path*", "/events/:slug/register"].map(
+      (source) => ({
+        source,
+        headers: [
+          { key: "X-Frame-Options", value: "DENY" },
+          { key: "Content-Security-Policy", value: "frame-ancestors 'none'" },
+          { key: "Referrer-Policy", value: "no-referrer" },
+          { key: "X-Robots-Tag", value: "noindex, nofollow" },
+          { key: "Cache-Control", value: "private, no-store" },
+        ],
+      }),
+    );
+  },
   images: {
     // Cloudinary is served directly by the allowlisted portrait loader.
     // The Next.js optimizer only handles local images.

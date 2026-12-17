@@ -139,8 +139,8 @@ export function EventRow({ event: e }: { event: ClubEvent }) {
     </Link>
   );
 }
-export function Showcase() {
-  const live = events.filter(
+export function Showcase({ items = events }: { items?: ClubEvent[] }) {
+  const live = items.filter(
     (e) => e.published && ["Ongoing", "Upcoming"].includes(phase(e)),
   );
   const featured = live[0];
@@ -156,8 +156,10 @@ export function Showcase() {
       {featured ? (
         <div className="split">
           <div className="visual">
-            {featured.image && (
+            {featured.image ? (
               <Media src={featured.image} alt={featured.title} />
+            ) : (
+              <Pattern kind="events" />
             )}
           </div>
           <div>

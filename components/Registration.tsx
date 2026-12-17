@@ -12,7 +12,15 @@ const states: Record<string, string> = {
   "Service unavailable":
     "The server could not save your response. Try again later.",
 };
-export function Registration({ fields }: { fields: Field[] }) {
+export function Registration({
+  fields,
+  target,
+}: {
+  fields: Field[];
+  target?: { slug: string; version: number };
+}) {
+  const [pending, setPending] = useState(false),
+    [reference, confirm] = useState("");
   const [state, choose] = useState("Form");
   const [errors, setErrors] = useState<Record<string, string>>({}),
     [message, setMessage] = useState(""),
@@ -21,24 +29,49 @@ export function Registration({ fields }: { fields: Field[] }) {
     const data = new FormData(form);
     return fields.map((f) => data.getAll(f.id).map(String));
   }
+  if (reference)
+    return (
+      <section className="panel" role="status">
+        <h2>Registration received</h2>
+        <p>
+          Save your reference <strong>{reference}</strong>. Your request is
+          pending review. Attendance is confirmed only after approval.
+        </p>
+      </section>
+    );
   return (
     <div>
-      <div className="notice demo">
-        Development preview only. Use fictional values. Nothing is sent or
-        saved.
-      </div>
-      <label>
-        Preview state
-        <select value={state} onChange={(e) => choose(e.target.value)}>
-          {["Form", ...Object.keys(states)].map((s) => (
-            <option key={s}>{s}</option>
-          ))}
-        </select>
-      </label>
-      {state !== "Form" && (
-        <div className="notice" role="status">
-          {states[state]}
+      {target ? (
+        <div className="notice">
+          <strong>How we use your details</strong>
+          <p>
+            Authorized PUAIC organizers use your answers to review eligibility,
+            manage attendance and contact you about this event. For a correction
+            or deletion request, email{" "}
+            <a href="mailto:puaic@pu.edu.bd">puaic@pu.edu.bd</a>. This form does
+            not apply for club membership.
+          </p>
         </div>
+      ) : (
+        <>
+          <div className="notice demo">
+            Development preview only. Use fictional values. Nothing is sent or
+            saved.
+          </div>
+          <label>
+            Preview state
+            <select value={state} onChange={(e) => choose(e.target.value)}>
+              {["Form", ...Object.keys(states)].map((s) => (
+                <option key={s}>{s}</option>
+              ))}
+            </select>
+          </label>
+          {state !== "Form" && (
+            <div className="notice" role="status">
+              {states[state]}
+            </div>
+          )}
+        </>
       )}
       <form
         hidden={state !== "Form"}
@@ -55,8 +88,9 @@ export function Registration({ fields }: { fields: Field[] }) {
           const id = e.target.getAttribute("name") || "";
           setErrors((prev) => ({ ...prev, [id]: "" }));
         }}
-        onSubmit={(e) => {
+        onSubmit={async (e) => {
           e.preventDefault();
+          if (pending) return;
           const form = e.currentTarget,
             entries = values(form),
             issues: Record<string, string> = {};
@@ -66,6 +100,40 @@ export function Registration({ fields }: { fields: Field[] }) {
           });
           setErrors(issues);
           const first = Object.keys(issues)[0];
+          if (!first && target) {
+            setPending(true);
+            setMessage("Submitting your registration…");
+            try {
+              const response = await fetch("/api/register", {
+                method: "POST",
+                headers: { "Content-Type": "application/json" },
+                body: JSON.stringify({
+                  ...target,
+                  answers: Object.fromEntries(
+                    fields.map((f, i) => [f.id, entries[i]]),
+                  ),
+                }),
+              });
+              const result = await response.json();
+              if (
+                response.status === 201 &&
+                /^[0-9A-F]{24}$/.test(result.reference)
+              )
+                confirm(result.reference);
+              else
+                setMessage(
+                  result.error ||
+                    "Could not confirm registration. Contact the club before retrying.",
+                );
+            } catch {
+              setMessage(
+                "Could not confirm registration. Please check with the club before retrying.",
+              );
+            } finally {
+              setPending(false);
+            }
+            return;
+          }
           setMessage(
             first
               ? "Please check the marked questions."
@@ -75,7 +143,7 @@ export function Registration({ fields }: { fields: Field[] }) {
             form.querySelector<HTMLElement>('[name="' + first + '"]')?.focus();
         }}
       >
-        <h2>Registration preview</h2>
+        <h2>{target ? "Event registration" : "Registration preview"}</h2>
         <p>
           {count} of {fields.length} fields completed · * Required
         </p>
@@ -143,8 +211,12 @@ export function Registration({ fields }: { fields: Field[] }) {
             </div>
           );
         })}
-        <button className="btn" type="submit">
-          Check answers
+        <button className="btn" type="submit" disabled={pending}>
+          {target
+            ? pending
+              ? "Submitting…"
+              : "Submit registration"
+            : "Check answers"}
         </button>
         <p role="status">{message}</p>
       </form>
