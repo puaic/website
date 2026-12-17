@@ -12,9 +12,9 @@ const status=availability(e);
     ["Date", date(e.start, e.year)],
     ["Venue", e.venue],
     ["Deadline", e.deadline && date(e.deadline)],
-    ["Capacity", e.capacity],
-    ["Eligibility", e.eligibility],
-    ["Fee", e.fee],
+    ["Capacity", e.options?.unlimited?"Unlimited":e.capacity],
+    ["Eligibility", e.options?.eligibility||e.eligibility],
+    ["Fee", e.options?.fee||e.fee],
     ["Requirements", e.requirements],
   ];
   return (
@@ -33,7 +33,7 @@ const status=availability(e);
           </small>
         </div>
         <div className="visual banner">
-          {feature?.image ? <Media src={feature.image} alt={feature.alt||e.title} priority/> : e.image ? (
+          {e.options?.poster?<Media src={e.options.poster} alt={e.options.alt||e.title} priority/>:feature?.image ? <Media src={feature.image} alt={feature.alt||e.title} priority/> : e.image ? (
             <Media src={e.image} alt={e.title} priority />
           ) : (
             <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
@@ -85,6 +85,7 @@ const status=availability(e);
                 ),
             )}
           </dl>
+          {!preview&&status==="Fully booked"&&e.options?.waitlist&&<Link className="btn" href={"/events/"+e.slug+"/register"}>Join waitlist</Link>}
           {!preview&&status === "Registration open" && (
             <Link className="btn" href={"/events/" + e.slug + "/register"}>
               {e.slug === "demo-workshop"

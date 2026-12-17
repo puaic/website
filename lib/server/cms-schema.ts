@@ -13,6 +13,7 @@ const link=z.string().trim().max(512).refine(v=>!v||/^\/(?!\/)[a-z0-9/-]*$/.test
 const image=z.string().max(240).refine(s=>!s||(imagePattern.test(s)&&(!s.startsWith("v")||people.some(p=>p.portrait===s))));
 const date=z.union([z.literal(""),z.iso.datetime()]);
 const schema=z.object({
+ spotlight:z.object({enabled:z.boolean(),indicator:z.boolean(),automatic:z.boolean(),order:z.array(slug).max(40),timer:z.boolean(),seats:z.enum(["exact","percent","limited","hidden"]),carousel:z.boolean(),interval:z.number().int().min(8).max(120),threshold:z.number().int().min(1).max(50),closing:z.number().int().min(1).max(168),empty:z.boolean(),headline:line.min(1),description:line.min(1),archive:z.boolean()}).optional(),
  title:line.min(1),slug,summary:text.optional(),category:line.optional(),body:text.optional(),
  image:image.optional(),alt:line.optional(),focus:z.string().regex(/^(?:100|[0-9]{1,2})% (?:100|[0-9]{1,2})%$/).optional(),
  url:link.optional(),action:line.optional(),tags:line.optional(),

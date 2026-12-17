@@ -53,7 +53,7 @@ export function EventBrowser({
               "Upcoming",
               "Ongoing",
               "Past",
-              "Cancelled",
+              "Cancelled","Postponed","Registration paused",
               "Registration open",
               "Opening soon",
               "Fully booked",
@@ -80,7 +80,7 @@ export function EventBrowser({
             </button>
           </div>
         )}
-        {["Ongoing", "Upcoming", "Past", "Cancelled"].map((group) => {
+        {["Ongoing", "Upcoming", "Past", "Cancelled","Postponed"].map((group) => {
           const rows = matches.filter((e) => phase(e) === group);
           return rows.length ? (
             <section key={group}>
@@ -127,7 +127,7 @@ export function Share({
           <Copy size={17} />
           {label}
         </button>
-        {!url && (
+        {(!url||url.startsWith("/events/")) && (
           <button className="textLink" onClick={() => copy(true)}>
             <Share2 size={17} />
             Share

@@ -100,6 +100,7 @@ export async function Workspace({ path,query }: { path: string;query:Query }) {
     return <><div className="envFlag draftBar">CMS CONTENT PREVIEW · Event · registration disabled <Link href={"/admin/events/"+editableEvent.slug+"/edit"}>Back to editor</Link></div><SiteFrame site={site}><EventDetail e={editableEvent} feature={site.items.find(i=>i.kind==="event"&&i.data.slug===editableEvent.slug)?.data} preview/></SiteFrame></>
   }
   const history=cms&&mode==="edit"&&event?await snapshots(event.slug):[];
+  const posters=cms&&["new","edit"].includes(mode)?(await rows<{id:string;alt:string}>(db(),"SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC LIMIT 200")).map(p=>({...p,id:"/api/media/"+p.id})):undefined;
   const taken = mode === "new"
     ? [
         "demo-workshop",
@@ -164,7 +165,7 @@ export async function Workspace({ path,query }: { path: string;query:Query }) {
         ) : (
           <>{cms&&event&&<div className="opBox"><Link className="textLink" target="_blank" href={"/admin/events/"+event.slug+"/preview"}>Preview saved event ↗</Link><p>Saving a private draft keeps the published version online. Archive to close registration. Choose a revision, then save as a draft to restore it.</p>
   <details><summary>Event and form history</summary>{history.map(h=><p key={h.snapshot}><Link href={"?restore="+h.snapshot}>Load revision {h.snapshot} as draft · {new Date(h.created_at).toLocaleString("en-GB",{timeZone:"Asia/Dhaka"})}</Link></p>)}</details>{restore&&<p>Reviewing revision {restore}. Changes have not been saved.</p>}</div>}
-  <Editor key={(event?.slug ?? "new")+"-"+restore} initial={editableEvent} taken={taken} /></>
+  <Editor posters={posters} key={(event?.slug ?? "new")+"-"+restore} initial={editableEvent} taken={taken} /></>
         )}
       </>}</div></div>
     </main>
@@ -227,13 +228,13 @@ async function Overview({
             </div>
             <div>
               <strong>
-                {e.booked} / {e.capacity} reserved
+                {e.booked} / {e.options?.unlimited?"Unlimited":e.capacity} reserved
               </strong>
-              <progress
+              {!e.options?.unlimited&&<progress
                 aria-label="Reserved places"
                 max={e.capacity}
                 value={e.booked}
-              />
+              />}
               <p>{availability(e)}</p>
             </div>
             <div className="opLinks">

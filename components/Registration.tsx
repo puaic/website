@@ -17,7 +17,7 @@ export function Registration({
   target,
 }: {
   fields: Field[];
-  target?: { slug: string; version: number };
+  target?: { slug: string; version: number;waitlist?:boolean };
 }) {
   const [pending, setPending] = useState(false),
     [reference, confirm] = useState("");
@@ -32,7 +32,7 @@ export function Registration({
   if (reference)
     return (
       <section className="panel" role="status">
-        <h2>Registration received</h2>
+        <h2>{target?.waitlist?"Waitlist entry received · no seat reserved":"Registration received"}</h2>
         <p>
           Save your reference <strong>{reference}</strong>. Your request is
           pending review. Attendance is confirmed only after approval.
@@ -119,7 +119,7 @@ export function Registration({
                 response.status === 201 &&
                 /^[0-9A-F]{24}$/.test(result.reference)
               )
-                confirm(result.reference);
+                {confirm(result.reference);if(typeof BroadcastChannel!=="undefined"){const channel=new BroadcastChannel("puaic-events");channel.postMessage("refresh");channel.close()}}
               else
                 setMessage(
                   result.error ||
@@ -215,7 +215,7 @@ export function Registration({
           {target
             ? pending
               ? "Submitting…"
-              : "Submit registration"
+              : target.waitlist?"Join waitlist":"Submit registration"
             : "Check answers"}
         </button>
         <p role="status">{message}</p>

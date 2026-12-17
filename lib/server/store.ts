@@ -14,6 +14,7 @@ import type { Actor } from "./security";
 import { authorize, checkedAnswers, eventInput, submission } from "./policy";
 
 type EventRow = {
+  settings?:ManagedEvent["options"]|string;
   slug: string;
   title: string;
   category: string;
@@ -33,6 +34,7 @@ function parse<T>(raw: T | string): T {
 }
 function mapEvent(e: EventRow, fields: Field[] = []): ManagedEvent {
   return {
+    options:e.settings?parse(e.settings):undefined,
     slug: e.slug,
     title: e.title,
     category: e.category,
@@ -44,7 +46,7 @@ function mapEvent(e: EventRow, fields: Field[] = []): ManagedEvent {
     year: new Date(e.starts_at.getTime() + 21600000).getUTCFullYear(),
     opens: e.opens_at.toISOString(),
     deadline: e.closes_at.toISOString(),
-    capacity: e.capacity,
+    capacity: e.settings&&parse<NonNullable<ManagedEvent["options"]>>(e.settings).unlimited?2000:e.capacity,
     booked: e.booked,
     published: e.stage !== "draft",
     archived: e.stage === "archived",
@@ -52,12 +54,13 @@ function mapEvent(e: EventRow, fields: Field[] = []): ManagedEvent {
     form: { version: e.revision, fields },
   };
 }
-export async function listEvents(publicOnly: boolean) {
+const eventSelect=()=>process.env.CMS_ENABLED==="1"?"SELECT events.*, o.settings FROM events LEFT JOIN event_options o ON o.event_slug=events.slug":"SELECT * FROM events";
+export async function listEvents(publicOnly: boolean,activeOnly=false) {
   const list = await rows<EventRow>(
     db(),
     publicOnly
-      ? "SELECT * FROM events WHERE stage <> 'draft' ORDER BY starts_at"
-      : "SELECT * FROM events ORDER BY updated_at DESC",
+      ? activeOnly?eventSelect()+" WHERE stage='published' AND ends_at>UTC_TIMESTAMP(3) ORDER BY starts_at LIMIT 500":eventSelect()+" WHERE stage <> 'draft' ORDER BY starts_at LIMIT 500"
+      : eventSelect()+" ORDER BY updated_at DESC LIMIT 500",
   );
   return list.map((e) => mapEvent(e));
 }
@@ -69,7 +72,7 @@ export async function loadEvent(
 ) {
   const [row] = await rows<EventRow>(
     c,
-    "SELECT * FROM events WHERE slug=?" + (lock ? " FOR UPDATE" : ""),
+    eventSelect()+" WHERE slug=?" + (lock ? " FOR UPDATE" : ""),
     [slug],
   );
   if (!row || (publicOnly && row.stage === "draft")) return null;
@@ -120,12 +123,18 @@ export async function saveEvent(actor: Actor, data: unknown) {
           "This URL is taken or another editor saved changes. Reload before editing.",
           409,
         );
-      if (e.capacity < (old?.booked ?? 0))
+      if (!e.options?.unlimited&&e.capacity < (old?.booked ?? 0))
         throw new Problem(
           "Capacity cannot be lower than reserved places.",
           409,
         );
       const cms=process.env.CMS_ENABLED==="1";
+      if(!cms&&e.options)throw new Problem("Event options require CMS activation.");
+      if(old?.booked&&cms){
+       const previous=await loadEvent(e.slug,false,c);
+       if(!!previous?.options?.team!==!!e.options?.team)throw new Problem("Cannot switch seat units with existing bookings.");
+      }
+      if(e.options?.poster&&!(await rows(c,"SELECT 1 FROM cms_media WHERE id=?",[e.options.poster.slice(11)])).length)throw new Problem("Unknown poster.");
       const head=cms?await latest(c,e.slug,true):undefined;
       const pending=head?.pending&&head.base_revision===old?.revision?head.snapshot:0;
       if((e.draftVersion||0)!==pending)throw new Problem("Another draft has been saved. Reload this event.",409);
@@ -149,7 +158,7 @@ export async function saveEvent(actor: Actor, data: unknown) {
         new Date(e.end),
         new Date(e.opens),
         new Date(e.deadline),
-        e.capacity,
+        e.options?.unlimited?4294967295:e.capacity,
         revision,
         e.slug,
       ];
@@ -179,6 +188,7 @@ export async function saveEvent(actor: Actor, data: unknown) {
           JSON.stringify(f),
         ]),
       );
+      if(cms)await c.execute("INSERT INTO event_options VALUES(?,?) ON DUPLICATE KEY UPDATE settings=VALUES(settings)",[e.slug,JSON.stringify(e.options||{})]);
       await snapshot(false);
       await audit(c, actor, (old ? "edit." : "create.") + e.stage, e.slug);
       return e.slug;
@@ -200,7 +210,7 @@ export async function reserve(data: unknown) {
       if (
         !e ||
         e.stage !== "published" ||
-        availability(e) !== "Registration open"
+        (result.data.waitlist?(!e.options?.waitlist||availability(e)!=="Fully booked"):availability(e) !== "Registration open")
       )
         throw new Problem("Registration is closed or full.", 409);
       if (version !== e.form.version)
@@ -210,6 +220,11 @@ export async function reserve(data: unknown) {
         );
       const a = checkedAnswers(e.form.fields, answers);
       const ref = randomBytes(12).toString("hex").toUpperCase();
+      if(result.data.waitlist){
+       if((await rows(c,"SELECT 1 FROM registrations WHERE event_slug=? AND (email=? OR student_id=?)",[slug,a.email[0],a.student?.[0]||null])).length)throw new Problem("Already registered.",409);
+       await c.execute("INSERT INTO event_waitlist VALUES(?,?,?,?,?,?,UTC_TIMESTAMP(3))",[ref,slug,version,a.email[0],a.student?.[0]||null,JSON.stringify(a)]);
+       return ref;
+      }
       const [update] = await c.execute<ResultSetHeader>(
         "UPDATE events SET booked=booked+1 WHERE slug=? AND booked<capacity AND opens_at<=UTC_TIMESTAMP(3) AND closes_at>UTC_TIMESTAMP(3) AND stage='published'",
         [slug],
@@ -261,11 +276,12 @@ export async function decide(
       "SELECT status FROM registrations WHERE event_slug=? AND reference_id=? FOR UPDATE",
       [slug, ref],
     );
-    if (!r || r.status !== "pending")
+    if (!r || (r.status !== "pending"&&!(r.status==="approved"&&status==="rejected")))
       throw new Problem(
         "This submission has already been reviewed or is unavailable.",
         409,
       );
+    if(r.status==="approved"&&process.env.CMS_ENABLED==="1"&&(await rows(c,"SELECT 1 FROM cms_attendance WHERE reference_id=? FOR UPDATE",[ref])).length)throw new Problem("A checked-in place cannot be released.",409);
     await c.execute("UPDATE registrations SET status=? WHERE reference_id=?", [
       status,
       ref,

@@ -4,6 +4,7 @@
 
 @import "./people.css";
 @import "./refine.css";
+@import "./spotlight.css";
 .cmsMessage{max-width:740px;margin:2rem auto}
 .cmsMessage label{display:block;margin:1rem 0}
 .cmsMessage input:not([type=checkbox]),.cmsMessage textarea{display:block;width:100%;margin-top:6px;background:#060c20;color:white;border:1px solid #455785;border-radius:6px;padding:12px;font:16px var(--sans)}

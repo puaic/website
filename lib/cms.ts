@@ -8,6 +8,7 @@ export type Kind = keyof typeof modules;
 export type Assignment = {personId:string;role:string;group:string;order:number};
 export type Block = {kind:"heading"|"paragraph"|"list"|"link"|"faq"|"image";text:string;value:string};
 export type Content = {
+  spotlight?:import("./spotlight").Preferences;
   title:string; slug:string; summary?:string; category?:string; body?:string;
   image?:string; alt?:string; focus?:string; url?:string; action?:string; tags?:string;
   email?:string; department?:string; institution?:string; designation?:string; bengali?:string;

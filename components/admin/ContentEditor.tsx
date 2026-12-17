@@ -1,4 +1,6 @@
 "use client";
+import {SpotlightSettings} from "./SpotlightSettings";
+import type {ClubEvent} from "@/lib/events";
 import {useState} from "react";
 import {type Entry,type Kind,type Content,type Block,modules,publicPath,sections} from "@/lib/cms";
 import {eventSlug} from "@/lib/event-slug";
@@ -15,7 +17,7 @@ const fields:Partial<Record<Kind,(keyof Content)[]>>={
 };
 const labels:Partial<Record<keyof Content,string>>={body:"Body or biography",url:"Link",action:"Link text",destination:"Second link",secondary:"Second link text",summary:"Summary",focus:"Image focal point (50% 35%)",email:"Public email",start:"Visible from · Dhaka",end:"Visible until · Dhaka",questions:"Application questions · one per line",menu:"More menu · comma separated",bengali:"Name in Bengali",github:"GitHub",linkedin:"LinkedIn"};
 type Option={id:string;label:string};
-export function ContentEditor({kind,item,live,history,people,assets}:{kind:Kind;item?:Entry;live?:Content;history:{revision:number;date:string}[];people:Option[];assets:Option[]}){
+export function ContentEditor({kind,item,live,history,people,assets,events}:{events:ClubEvent[];kind:Kind;item?:Entry;live?:Content;history:{revision:number;date:string}[];people:Option[];assets:Option[]}){
  const [d,set]=useState<Content>(item?.data||{title:"",slug:"",...(kind==="people"?{category:"student"}:{})});
  const [manual,touch]=useState(!!item),[busy,wait]=useState(false),[error,report]=useState(""),[review,show]=useState("");
  const router=useRouter();
@@ -50,7 +52,7 @@ export function ContentEditor({kind,item,live,history,people,assets}:{kind:Kind;
  {["summary","body","questions","achievements"].includes(k)?<textarea rows={5} value={value} onChange={e=>patch({[k]:e.target.value})}/>:<input type={date?"datetime-local":k==="email"?"email":"text"} value={date?localTime(value):value} onChange={e=>patch({[k]:date&&e.target.value?new Date(e.target.value+"+06:00").toISOString():e.target.value||undefined})}/>}</label>
  })}
  {kind==="settings"&&<label><input type="checkbox" checked={!!d.maintenance} onChange={e=>patch({maintenance:e.target.checked})}/> Maintenance mode · hides public pages</label>}
- {kind==="home"&&<><h2>Homepage order</h2>{parts.map((p,i)=><div className="opButtons" key={p}><strong>{p}</strong><button disabled={!i} onClick={()=>patch({sections:move(parts,i,i-1).join(", ")})}>Move up</button><button onClick={()=>patch({sections:parts.filter(v=>v!==p).join(", ")})}>Hide</button></div>)}{sections.filter(p=>!parts.includes(p)).map(p=><button key={p} onClick={()=>patch({sections:[...parts,p].join(", ")})}>Show {p}</button>)}</>}
+ {kind==="home"&&<><SpotlightSettings value={d.spotlight} events={events} onChange={spotlight=>patch({spotlight})}/><h2>Homepage order</h2>{parts.map((p,i)=><div className="opButtons" key={p}><strong>{p}</strong><button disabled={!i} onClick={()=>patch({sections:move(parts,i,i-1).join(", ")})}>Move up</button><button onClick={()=>patch({sections:parts.filter(v=>v!==p).join(", ")})}>Hide</button></div>)}{sections.filter(p=>!parts.includes(p)).map(p=><button key={p} onClick={()=>patch({sections:[...parts,p].join(", ")})}>Show {p}</button>)}</>}
  {kind==="committee"&&<>
  <p>Activation replaces the current session. Previous appointments stay in the archive.</p>
  {assignments.map((a,i)=>{

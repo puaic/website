@@ -1,0 +1,52 @@
+.heroSignal,.signalHead,.signalHead>div,.signalHead a,.signalStatus,.signalActions,.signalLinks,.signalLinks a,.signalFacts span,.spotEmpty,.spotClock,.signalSeats>div{display:flex;align-items:center;gap:12px}
+.heroSignal{color:#b9f3ff;border-left:2px solid #68e4ff;margin:0 0 22px;padding-left:12px;font-weight:600;font-size:14px;width:fit-content;max-width:100%}
+.heroSignal span{overflow:hidden;white-space:nowrap;text-overflow:ellipsis;max-width:min(72vw,48ch)}
+.heroSignal svg,.signalFacts svg{flex:none}
+.spotlight{padding-top:clamp(40px,5vw,84px);scroll-margin-top:95px;touch-action:pan-y}
+.signalHead,.signalSeats>div{justify-content:space-between}
+.signalHead{margin-bottom:20px;flex-wrap:wrap}
+.signalHead>div{color:#b5c8f2;font:14px monospace;gap:8px}
+.signalHead button{display:grid;place-items:center;width:42px;height:42px;border-radius:50%;background:#0a1530;border:1px solid #30456d;color:white;cursor:pointer}
+.signalHead button:hover{border-color:var(--ice)}
+.signalHead a{margin-left:14px;color:var(--ice);font:600 15px var(--sans);gap:5px}
+.signalPanel{position:relative;isolation:isolate;overflow:hidden;display:grid;grid-template-columns:minmax(0,1.24fr) minmax(0,1fr);align-items:center;gap:5%;padding:clamp(28px,4vw,70px);border-radius:22px;border:1px solid #293f72;background:radial-gradient(ellipse at 82% 55%,#113779 0%,transparent 58%),linear-gradient(110deg,#060b1d,#101f54);animation:signalIn .4s ease-out;overflow-wrap:anywhere}
+.signalPanel:before{content:"";position:absolute;inset:-40% -22% -75% 22%;z-index:-1;opacity:.35;transform:rotate(-26deg);background:repeating-radial-gradient(ellipse at 75% 50%,transparent 0 14px,#4b95ff78 15px,transparent 16px 21px);mask-image:linear-gradient(90deg,transparent,#000 68%);animation:signalWave 18s ease-in-out infinite alternate}
+.signalStatus{color:#99eaff;flex-wrap:wrap;font:600 14px var(--sans);gap:9px}
+.signalStatus span{padding-left:13px;border-left:1px solid #496497;color:#d5e2ff}
+.signalStatus i{width:7px;height:7px;background:#65eaff;border-radius:50%}
+.pulse{animation:signalPulse 2s ease-in-out infinite}
+.signalPanel h2{font-size:clamp(36px,3.6vw,64px);letter-spacing:-.05em;line-height:1.05;margin:22px 0 16px;text-wrap:balance}
+.signalPanel p{font-size:clamp(15px,1.15vw,18px);line-height:1.6;color:#bac8e4}
+.signalFacts{display:grid;gap:11px;font-size:15px;margin:25px 0;color:#d8e5ff}
+.signalFacts svg{width:18px;color:#8cbcff}
+.signalActions,.signalLinks,.signalLinks .actions{flex-wrap:wrap;gap:18px}
+.signalActions .btn{min-height:50px}
+.signalLinks,.signalLinks .actions{margin:18px 0 0;row-gap:8px}
+.signalLinks .actions{margin:0}
+.signalLinks :is(button,a){color:#a6c9ff;font:500 14px var(--sans);gap:6px;min-height:34px}
+.instruments{display:grid;gap:20px;min-width:0;padding:clamp(20px,2vw,36px);border-radius:18px;border:1px solid #8abaff50;background:linear-gradient(125deg,#102357e8,#050c24ef);box-shadow:0 16px 55px #01061666}
+.signalPoster{position:relative;aspect-ratio:16/9;overflow:hidden;border-radius:10px;background:#050b23}
+.signalPoster img{object-fit:contain!important}
+.spotClock{gap:6%;font-variant-numeric:tabular-nums}
+.spotClock svg{width:24%;fill:none;stroke:#6fe4ff}
+.spotClock>div{flex:1;min-width:0}
+.spotClock small,.signalSeats small{color:#aacbff;letter-spacing:.04em;font:500 14px var(--sans)}
+.digits{display:grid;grid-template-columns:1.2fr repeat(3,1fr);gap:4px;margin-top:8px}
+.digits b,.digits span{display:block}
+.digits b{font:600 clamp(25px,2.7vw,48px)/1.1 var(--sans);font-variant-numeric:tabular-nums;letter-spacing:-.045em;animation:signalIn .25s ease-out}
+.digits span{font:12px monospace;color:#9eb3d6;margin-top:5px;text-transform:uppercase}
+.signalSeats{border-top:1px solid #94acdf38;padding-top:20px;font-size:14px;color:#bfd2f7}
+.signalSeats strong{color:white;font-weight:600}
+.signalSeats>strong{display:block;color:#9becff;margin-top:6px}
+.signalMeter{height:7px;border-radius:8px;background:#23375d;overflow:hidden;margin:13px 0 8px}
+.signalMeter i{height:100%;background:linear-gradient(90deg,#365bff,#57e8ff);border-radius:8px;transition:width .7s;animation:signalFill .85s ease-out;transform-origin:left}
+.signalPanel .signalUrgent{margin:0;color:#ffe2a8;font-size:14px}
+.spotEmpty{margin-top:32px;padding:26px;background:#0c1736;flex-wrap:wrap;border-left:2px solid var(--ice)}
+.spotEmpty svg{animation:signalPulse 3s ease-in-out infinite}
+@keyframes signalPulse{50%{opacity:.55;box-shadow:0 0 0 6px #7adfff19}}
+@keyframes signalWave{to{transform:translate3d(1%,3%,0) rotate(-21deg)}}
+@keyframes signalIn{from{opacity:.35;transform:translateY(4px)}}
+@keyframes signalFill{from{transform:scaleX(0)}}
+@media(max-width:980px){.signalPanel{grid-template-columns:minmax(0,1fr);gap:24px}.instruments{grid-row:2}.spotClock{max-width:440px}.digits b{font-size:clamp(25px,6.8vw,42px)}.signalPanel h2{font-size:clamp(30px,6vw,44px)}.signalSeats>div{flex-wrap:wrap;gap:4px}}
+@media(max-width:580px){.signalPanel{padding:21px 16px;gap:16px;border-radius:16px;display:flex;flex-direction:column;align-items:stretch}.signalCopy,.instruments{display:contents}.signalStatus{order:1;font-size:13px}.signalPanel h2{order:2;margin:0;font-size:29px}.signalPoster{order:3}.signalFacts{order:4;margin:0;font-size:14px;gap:6px}.spotClock{order:5;background:#081633;padding:13px;border:1px solid #284879;border-radius:10px}.signalSeats{order:6;padding-top:10px;font-size:13px}.signalPanel .signalUrgent{order:7}.signalActions{order:8;gap:10px}.signalActions .btn{width:100%}.signalCopy>p{order:9;margin:0}.signalLinks{order:10;margin:0}.signalHead>div{gap:6px;flex-wrap:wrap}.signalHead a{margin:0;font-size:13px}.heroSignal{margin-bottom:14px}.signalActions .textLink{margin:auto}.spotClock svg{width:20%}.spotClock{gap:4%}.digits span{font-size:10px}}
+@media(prefers-reduced-motion:reduce){.signalPanel,.signalPanel:before,.digits b,.pulse,.signalMeter i,.spotEmpty svg{animation:none;transition:none}}

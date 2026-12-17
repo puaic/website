@@ -12,6 +12,7 @@ export default async function Register({
   params: Promise<{ slug: string }>;
 }) {
   const e = await getEvent(params);
+  const waiting=e.options?.waitlist&&availability(e)==="Fully booked";
   return (
     <div className="wrap inner formPage">
       <Go href={"/events/" + e.slug}>Event details</Go>
@@ -19,13 +20,13 @@ export default async function Register({
       <p>
         {date(e.start, e.year)} · {e.venue || e.category}
       </p>
-      {e.form && availability(e) === "Registration open" ? (
+      {e.form && (availability(e) === "Registration open"||waiting) ? (
         <Registration
           fields={e.form.fields}
           target={
             e.slug === "demo-workshop"
               ? undefined
-              : { slug: e.slug, version: e.form.version }
+              : { slug: e.slug, version: e.form.version,waitlist:!!waiting }
           }
         />
       ) : (

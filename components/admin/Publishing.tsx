@@ -1,4 +1,4 @@
-import {loadEvent} from "@/lib/server/store";
+import {loadEvent,listEvents} from "@/lib/server/store";
 import {EventDetail} from "../EventDetail";
 import Link from "next/link";
 import {notFound} from "next/navigation";
@@ -29,7 +29,7 @@ export async function ContentPreview({actor,id}:{actor:Actor;id:string}){
  const event=doc.kind==="event"?await loadEvent(doc.data.slug,false):null;
  return <><div className="envFlag draftBar">CMS CONTENT PREVIEW · {doc.data.title} · v{doc.version} · Links open published pages <Link href={"/admin/content/"+doc.kind+"/"+id}>Back to editor</Link></div>
  <SiteFrame site={site}>
- {event?<EventDetail e={event} feature={doc.data} preview/>:p?<ProfileView {...team} p={p} bengali={doc.data.bengali}/>:doc.kind==="committee"?<PageBody site={site} page="people"/>:doc.kind==="intro"?<PageBody site={site} page={doc.data.slug as keyof typeof pages} preview/>:["settings","home"].includes(doc.kind)?<HomeBody site={site}/>:doc.kind==="campaign"?<PageBody site={site} page="membership" preview/>:<Story item={doc}/>}
+ {event?<EventDetail e={event} feature={doc.data} preview/>:p?<ProfileView {...team} p={p} bengali={doc.data.bengali}/>:doc.kind==="committee"?<PageBody site={site} page="people"/>:doc.kind==="intro"?<PageBody site={site} page={doc.data.slug as keyof typeof pages} preview/>:["settings","home"].includes(doc.kind)?<HomeBody site={site} preview/>:doc.kind==="campaign"?<PageBody site={site} page="membership" preview/>:<Story item={doc}/>}
  </SiteFrame></>
 }
 export async function Publishing({path,actor,query}:{path:string;actor:Actor;query:Query}){
@@ -45,7 +45,7 @@ export async function Publishing({path,actor,query}:{path:string;actor:Actor;que
  if(site.offline)return <p role="alert">Content store unavailable</p>;
  const history=doc?await versionList(id):[];
  const images=await rows<{id:string;alt:string}>(db(),"SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC LIMIT 200");
- return <ContentEditor key={id+"-"+doc?.version} kind={kind.data} item={doc} live={doc?.live?(await revision(id,doc.live)).data:undefined} history={history.map(v=>({revision:v.revision,date:dateLabel(v.created_at)}))}
+ return <ContentEditor events={section==="home"?await listEvents(false):[]} key={id+"-"+doc?.version} kind={kind.data} item={doc} live={doc?.live?(await revision(id,doc.live)).data:undefined} history={history.map(v=>({revision:v.revision,date:dateLabel(v.created_at)}))}
  people={site.items.filter(i=>i.kind==="people").map(i=>({id:i.id,label:i.data.title}))}
  assets={[...images.map(i=>({id:"/api/media/"+i.id,label:i.alt})),{id:"/titanic.jpg",label:"RMS Titanic"},...original.filter(p=>p.portrait).map(p=>({id:p.portrait!,label:p.fullName}))]}/>
  }

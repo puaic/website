@@ -19,7 +19,9 @@ export type Field = {
   min?: number;
   max?: number;
 };
+export type EventOptions={feature?:"auto"|"pin"|"hide";state?:"scheduled"|"paused"|"cancelled"|"postponed";team?:boolean;unlimited?:boolean;online?:boolean;waitlist?:boolean;fee?:string;eligibility?:string;poster?:string;alt?:string};
 export type ClubEvent = {
+  options?:EventOptions;
   slug: string;
   title: string;
   category: string;
@@ -83,14 +85,19 @@ export const events: ClubEvent[] = [
   },
 ];
 export function phase(e: ClubEvent, now = Date.now()) {
-  if (e.cancelled) return "Cancelled";
+  if (e.cancelled||e.options?.state==="cancelled") return "Cancelled";
+  if(e.options?.state==="postponed")return "Postponed";
   if (e.archived || (e.end && Date.parse(e.end) <= now)) return "Past";
   if (e.start && Date.parse(e.start) <= now) return e.end ? "Ongoing" : "Past";
   return "Upcoming";
 }
+export function remaining(e:ClubEvent){
+ return e.options?.unlimited||e.capacity==null?undefined:Math.max(0,e.capacity-(e.booked??0));
+}
 export function availability(e: ClubEvent, now = Date.now()) {
   const state = phase(e, now);
-  if (state === "Cancelled") return state;
+  if (state === "Cancelled"||state==="Postponed") return state;
+  if(e.options?.state==="paused")return "Registration paused";
   if (
     !e.published ||
     state === "Past" ||
@@ -99,7 +106,7 @@ export function availability(e: ClubEvent, now = Date.now()) {
   )
     return "Registration closed";
   if (e.opens && Date.parse(e.opens) > now) return "Opening soon";
-  if (e.capacity != null && (e.booked ?? 0) >= e.capacity)
+  if (remaining(e)===0)
     return "Fully booked";
   return "Registration open";
 }
