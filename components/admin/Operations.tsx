@@ -20,6 +20,7 @@ import {
   type Participant,
 } from "@/lib/registration";
 import { date, type Field } from "@/lib/events";
+import { eventSlug } from "@/lib/event-slug";
 async function call(payload: object) {
   const response = await fetch("/api/admin", {
     method: "POST",
@@ -72,8 +73,17 @@ export function ShareTools({ slug }: { slug: string }) {
     </div>
   );
 }
-export function Editor({ initial: e }: { initial: ManagedEvent | null }) {
+export function Editor({
+  initial: e,
+  taken = [],
+}: {
+  initial: ManagedEvent | null;
+  taken?: string[];
+}) {
   const router = useRouter();
+  const [title, setTitle] = useState(e?.title ?? "");
+  const [customSlug, setCustomSlug] = useState<string | null>(null);
+  const slug = e?.slug ?? customSlug ?? eventSlug(title, new Set(taken));
   const [fields, set] = useState<Field[]>(e?.form.fields || standard),
     [busy, wait] = useState(false),
     [error, notify] = useState("");
@@ -128,7 +138,8 @@ export function Editor({ initial: e }: { initial: ManagedEvent | null }) {
             Title
             <input
               name="title"
-              defaultValue={e?.title}
+              value={title}
+              onChange={(ev) => setTitle(ev.target.value)}
               minLength={2}
               maxLength={160}
               required
@@ -139,12 +150,16 @@ export function Editor({ initial: e }: { initial: ManagedEvent | null }) {
               URL slug
               <input
                 name="slug"
-                defaultValue={e?.slug}
+                value={slug}
+                onChange={(ev) => setCustomSlug(ev.target.value)}
+                onBlur={() => {
+                  if (!customSlug) setCustomSlug(null);
+                }}
                 readOnly={!!e}
                 maxLength={90}
                 required
                 pattern="[a-z0-9]+(-[a-z0-9]+)*"
-                placeholder="workshop-name"
+                placeholder="Generated from title"
               />
             </label>
             <label>
