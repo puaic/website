@@ -1,7 +1,7 @@
 import test from "node:test";
 import assert from "node:assert/strict";
 import { googleAllowed, authorize } from "../lib/server/policy";
-import { options } from "../lib/server/db";
+import { options, runtimeSuffix } from "../lib/server/db";
 import { safeCell, spreadsheet } from "../lib/server/export";
 import { sameOrigin } from "../lib/server/security";
 
@@ -41,6 +41,12 @@ test("isolated schemas and TLS hostname verification are mandatory", () => {
   const { ssl } = options(u, "production");
   assert.ok(ssl.rejectUnauthorized && ssl.verifyIdentity);
   assert.throws(() => options(u, "preview"));
+  const user = "x".repeat(15) + runtimeSuffix("puaic_preview");
+  assert.ok(user.length <= 32);
+  const preview = u.replace("test.puaic_app", user) + "_preview";
+  assert.equal(options(preview, "preview").user, user);
+  assert.throws(() => options(u + "_preview", "preview"));
+  assert.throws(() => options(preview.replace("_preview", ""), "production"));
   assert.throws(() =>
     options(u.replace("test.puaic_app", "test.root"), "production"),
   );

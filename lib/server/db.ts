@@ -6,6 +6,11 @@ import mysql, {
 } from "mysql2/promise";
 import { readFileSync } from "node:fs";
 
+// Starter includes its instance prefix in the 32-character username limit.
+export function runtimeSuffix(schema: string) {
+  return schema === "puaic_preview" ? ".puaic_prev_app" : "." + schema + "_app";
+}
+
 export function options(
   raw: string,
   scope = process.env.VERCEL_ENV || "development",
@@ -34,7 +39,7 @@ export function options(
     !u.password ||
     name !== expected ||
     (!local && !u.hostname.endsWith(".tidbcloud.com")) ||
-    (!migration && !local && !user.endsWith("." + expected + "_app"))
+    (!migration && !local && !user.endsWith(runtimeSuffix(expected)))
   )
     throw new Error("Check database scope and identity");
   return {

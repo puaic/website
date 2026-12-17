@@ -13,13 +13,14 @@ Use the existing **puaic-db** MySQL-compatible Starter instance in PUAIC's Org, 
 
 | Environment | Schema | Runtime username suffix | Google redirect URI |
 | --- | --- | --- | --- |
-| Preview | puaic_preview | .puaic_preview_app | https://puaic-website-git-feature-tidb-event-admin-puaic.vercel.app/api/auth/callback/google |
+| Preview | puaic_preview | .puaic_prev_app | https://puaic-website-git-feature-tidb-event-admin-puaic.vercel.app/api/auth/callback/google |
 | Production | puaic | .puaic_app | https://puaic-website.vercel.app/api/auth/callback/google |
 
 The six server variables are `DATABASE_URL`, `AUTH_URL`, `AUTH_SECRET`, `AUTH_GOOGLE_ID`, `AUTH_GOOGLE_SECRET` and `ADMIN_EMAILS`. Use separate secrets and users. Do not set public prefixes. Never grant preview deployments access to the production database. When changing the branch or domain, update the configuration guard and Google redirect URI together.
 
 ## Access and data handling
 
+- Setup verifies the runtime password before granting access. It tests a zero-row status update because TiDB Starter 8.5.3 accepts column grants but rejects their use. Only on error 8121 does it grant table-level UPDATE on the selected schema's registrations table. The application only changes status. Reassess this grant after a TiDB upgrade.
 - An owner must both allowlist the verified Google address and create an enabled admin_users row. Disable that row immediately to revoke workspace access. Owners can edit, review and export. Editors manage events. Reviewers can search and decide submissions. No public signup exists.
 - The editor keeps event URLs stable. All displayed schedule inputs are in Dhaka time. Every save snapshots the form. A stale form must be refreshed before submission.
 - A pending submission reserves a place until rejection. Approval retains that place. Rejections are final and do not release the unique email or student ID for reuse. A reference acknowledges a committed submission only. No email is sent. Membership is separate.

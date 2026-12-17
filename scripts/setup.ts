@@ -3,7 +3,7 @@ import { readFile, writeFile } from "node:fs/promises";
 import { spawnSync } from "node:child_process";
 import { parseEnv } from "node:util";
 import mysql from "mysql2/promise";
-import { options } from "../lib/server/db";
+import { options, runtimeSuffix } from "../lib/server/db";
 import { migrate } from "./migrate";
 
 const scope = process.env.MIGRATION_SCOPE;
@@ -21,7 +21,8 @@ async function setup() {
   const prefix = config.user.split(".")[0];
   if (!/^[a-zA-Z0-9_]+$/.test(prefix) || !config.user.includes("."))
     throw Error("Check TiDB prefix");
-  const user = prefix + "." + name + "_app";
+  const user = prefix + runtimeSuffix(name);
+  if (user.length > 32) throw Error("TiDB username exceeds 32 characters");
   const pool = mysql.createPool({ ...config, database: "test" });
   try {
     await pool.query(
@@ -66,6 +67,9 @@ async function setup() {
         " IDENTIFIED BY " +
         mysql.escape(app.password),
     );
+    // Never grant privileges to an existing account we cannot authenticate.
+    const identity = await mysql.createConnection({ ...app, database: undefined });
+    await identity.end();
     const rights = {
       admin_users: "SELECT",
       events: "SELECT, INSERT, UPDATE",
@@ -84,6 +88,15 @@ async function setup() {
     }
     const runtime = mysql.createPool(app);
     try {
+      const checkReview = "UPDATE registrations SET status='approved' WHERE 1=0";
+      try {
+        await runtime.execute(checkReview);
+      } catch (error) {
+        // Starter 8.5.3 accepts column grants but rejects the actual UPDATE.
+        if ((error as { errno?: number }).errno !== 8121) throw error;
+        await pool.query("GRANT UPDATE ON " + name + ".registrations TO " + account);
+        await runtime.execute(checkReview);
+      }
       await runtime.query("SELECT slug FROM events LIMIT 1");
       await runtime.query("SELECT id FROM admin_users LIMIT 1");
     } finally {
