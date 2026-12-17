@@ -16,6 +16,8 @@ function requireScope() {
 }
 async function setup() {
   requireScope();
+  if (scope === "production" || process.env.CMS_ENABLED === "1")
+    throw Error("Use the isolated CMS bootstrap");
   const url = new URL(process.env.MIGRATION_URL!);
   const config = options(url.href, scope, true);
   const prefix = config.user.split(".")[0];

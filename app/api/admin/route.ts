@@ -1,6 +1,6 @@
 import { z } from "zod";
 import { currentAdmin } from "@/lib/server/auth";
-import { bodyOf, configured, limit } from "@/lib/server/security";
+import { bodyOf, configured, limit, requireFresh } from "@/lib/server/security";
 import { fail, Problem } from "@/lib/server/db";
 import { slugSchema } from "@/lib/server/policy";
 import { decide, participants, saveEvent } from "@/lib/server/store";
@@ -44,6 +44,7 @@ export async function POST(req: Request) {
       await decide(actor, a.slug, a.reference, a.status);
       return Response.json({ ok: true }, { headers });
     }
+    if (a.format) requireFresh(actor);
     if (a.format) await limit(req.headers, "export" + actor.id, 15);
     const result = await participants(
       actor,

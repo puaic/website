@@ -7,7 +7,7 @@ import { z } from "zod";
 export async function migrate() {
   const scope = process.env.MIGRATION_SCOPE || "development";
   if (
-    !["development", "preview", "production"].includes(scope) ||
+    !["development", "preview"].includes(scope) ||
     process.env.VERCEL
   )
     throw Error();
