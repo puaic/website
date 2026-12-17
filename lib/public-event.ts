@@ -4,11 +4,13 @@ import { bySlug, events } from "./events";
 import { configured } from "./server/security";
 import { listEvents, loadEvent } from "./server/store";
 import { connection } from "next/server";
+import { verifiedTarget } from "./server/db";
 import { cache } from "react";
 export async function publicEvents() {
   if (!configured()) return events;
   await connection();
   try {
+    if(process.env.CMS_ENABLED==="1")await verifiedTarget();
     return [...(await listEvents(true)), ...events];
   } catch {
     return events;
@@ -16,7 +18,10 @@ export async function publicEvents() {
 }
 const live = cache(async (slug: string) => {
   await connection();
-  return loadEvent(slug, true);
+  try {
+    if(process.env.CMS_ENABLED==="1")await verifiedTarget();
+    return await loadEvent(slug, true);
+  } catch { return null; }
 });
 export async function getEvent(params: Promise<{ slug: string }>) {
   const { slug } = await params;

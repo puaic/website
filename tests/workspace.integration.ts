@@ -81,7 +81,7 @@ test("isolated browser workflow with test-only Auth.js sessions", async () => {
       const value = await encode({
         secret: process.env.AUTH_SECRET!,
         salt,
-        token: { email, sub: randomUUID() },
+        token: { email, sub: randomUUID(), signedAt:Date.now(), freshAt:Date.now() },
         maxAge: 600,
       });
       await context.addCookies([
