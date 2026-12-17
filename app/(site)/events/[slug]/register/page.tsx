@@ -19,10 +19,15 @@ export default async function Register({
       <p>
         {date(e.start, e.year)} · {e.venue || e.category}
       </p>
-      {process.env.NODE_ENV === "development" &&
-      e.form &&
-      availability(e) === "Registration open" ? (
-        <Registration fields={e.form.fields} />
+      {e.form && availability(e) === "Registration open" ? (
+        <Registration
+          fields={e.form.fields}
+          target={
+            e.slug === "demo-workshop"
+              ? undefined
+              : { slug: e.slug, version: e.form.version }
+          }
+        />
       ) : (
         <div className="notice">
           {availability(e) === "Registration open"

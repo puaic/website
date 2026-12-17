@@ -103,7 +103,9 @@ export default async function Detail({ params }: Props) {
           </dl>
           {status === "Registration open" && (
             <Link className="btn" href={"/events/" + e.slug + "/register"}>
-              Preview registration
+              {e.slug === "demo-workshop"
+                ? "Preview registration"
+                : "Register for this event"}
             </Link>
           )}
         </aside>

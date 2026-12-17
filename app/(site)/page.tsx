@@ -15,8 +15,10 @@ import {
 } from "@/components/Sections";
 import { PeoplePreview } from "@/components/Directory";
 import { gallery } from "@/lib/content";
+import { publicEvents } from "@/lib/public-event";
 export const metadata = { alternates: { canonical: "/" } };
-export default function Home() {
+export default async function Home() {
+  const items = await publicEvents();
   return (
     <>
       <link rel="preload" href="/neural.webp" as="image" fetchPriority="high" />
@@ -63,7 +65,7 @@ export default function Home() {
           <Areas />
         </section>
         <section>
-          <Showcase />
+          <Showcase items={items} />
         </section>
         <section>
           <Projects />

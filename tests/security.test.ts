@@ -1,0 +1,70 @@
+import test from "node:test";
+import assert from "node:assert/strict";
+import { googleAllowed, authorize } from "../lib/server/policy";
+import { options } from "../lib/server/db";
+import { safeCell, spreadsheet } from "../lib/server/export";
+import { sameOrigin } from "../lib/server/security";
+
+test("Google verification, allowlist, roles and origin are enforced", () => {
+  process.env.ADMIN_EMAILS = "operator@example.invalid";
+  process.env.AUTH_URL = "https://club.example.invalid";
+  const p = { email: "operator@example.invalid", email_verified: true };
+  assert.equal(googleAllowed("google", p), true);
+  for (const profile of [
+    { ...p, email_verified: false },
+    { ...p, email: "other@example.invalid" },
+    undefined,
+  ])
+    assert.equal(googleAllowed("google", profile), false);
+  assert.equal(googleAllowed("other", p), false);
+  assert.throws(() => authorize("reviewer", "export"));
+  assert.throws(() => authorize("editor", "review"));
+  assert.throws(() =>
+    sameOrigin(
+      new Headers({
+        host: "club.example.invalid",
+        origin: "https://other.example.invalid",
+      }),
+    ),
+  );
+  assert.doesNotThrow(() =>
+    sameOrigin(
+      new Headers({
+        host: "club.example.invalid",
+        origin: process.env.AUTH_URL!,
+      }),
+    ),
+  );
+});
+test("isolated schemas and TLS hostname verification are mandatory", () => {
+  const u = "mysql://test.puaic_app:dummy@qa.tidbcloud.com:4000/puaic";
+  const { ssl } = options(u, "production");
+  assert.ok(ssl.rejectUnauthorized && ssl.verifyIdentity);
+  assert.throws(() => options(u, "preview"));
+  assert.throws(() =>
+    options(u.replace("test.puaic_app", "test.root"), "production"),
+  );
+  assert.throws(() => options(u + "?ssl=false", "production"));
+});
+test("Excel and CSV output treat untrusted cells as text", async () => {
+  for (const s of ["=3+3", " -2", "\t+7", "\n@a", "＝3", "\u200B=3"])
+    assert.equal(safeCell(s)[0], "'");
+  const rows = [
+    {
+      reference: "test",
+      status: "pending" as const,
+      submitted: "today",
+      name: '=1,"2"',
+      student: null,
+      email: "qa@example.invalid",
+      answers: [],
+    },
+  ];
+  const csv = await spreadsheet(rows, "csv");
+  assert.ok(typeof csv === "string" && csv.includes('\'=1,""2""'));
+  const xlsx = await spreadsheet(rows, "xlsx");
+  assert.ok(
+    xlsx instanceof ArrayBuffer &&
+      Buffer.from(xlsx).subarray(0, 2).toString() === "PK",
+  );
+});
