@@ -15,16 +15,19 @@ import { Logo } from "../Interactive";
 import { currentAdmin, signIn, signOut } from "@/lib/server/auth";
 import { limit, sameOrigin } from "@/lib/server/security";
 import { loadEvent, statistics } from "@/lib/server/store";
+import { db, rows } from "@/lib/server/db";
 import { roles } from "@/lib/registration";
-import { date, availability } from "@/lib/events";
+import { date, availability, events } from "@/lib/events";
 import { Editor, Participants, ShareTools } from "./Operations";
 
-async function login() {
+async function login(newEvent: boolean) {
   "use server";
   const h = await headers();
   sameOrigin(h);
   await limit(h, "login", 20);
-  await signIn("google", { redirectTo: "/admin" });
+  await signIn("google", {
+    redirectTo: newEvent ? "/admin/events/new" : "/admin",
+  });
 }
 async function logout() {
   "use server";
@@ -46,7 +49,7 @@ export async function Workspace({ path }: { path: string }) {
             Sign in with your authorized university Google account. Access is
             limited to approved organizers.
           </p>
-          <form action={login}>
+          <form action={login.bind(null, path === "events/new")}>
             <button className="btn">
               Continue with Google <ArrowUpRight size={18} />
             </button>
@@ -72,6 +75,15 @@ export async function Workspace({ path }: { path: string }) {
     notFound();
   const event = match ? await loadEvent(match[1], false) : null;
   if (match && !event) notFound();
+  const taken = mode === "new"
+    ? [
+        "demo-workshop",
+        ...events.map((item) => item.slug),
+        ...(await rows<{ slug: string }>(db(), "SELECT slug FROM events")).map(
+          (item) => item.slug,
+        ),
+      ]
+    : undefined;
   return (
     <main className="operations">
       <div className="opTop">
@@ -123,7 +135,7 @@ export async function Workspace({ path }: { path: string }) {
         ) : mode === "registrations" && event ? (
           <Participants event={event} canExport={rights.includes("export")} />
         ) : (
-          <Editor initial={event} />
+          <Editor key={event?.slug ?? "new"} initial={event} taken={taken} />
         )}
       </div>
     </main>

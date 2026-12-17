@@ -106,6 +106,15 @@ test("isolated browser workflow with test-only Auth.js sessions", async () => {
     await page.getByText("New event").click();
     await page.getByLabel("Title").waitFor();
     await check("editor");
+    const slugField = page.locator("input[name=slug]");
+    await page.getByLabel("Title").fill("Machine Learning Bootcamp 2026");
+    await expect(slugField).toHaveValue("machine-learning-bootcamp-2026");
+    await slugField.fill("custom-link");
+    await page.getByLabel("Title").fill("New title");
+    await expect(slugField).toHaveValue("custom-link");
+    await slugField.clear();
+    await slugField.blur();
+    await expect(slugField).toHaveValue("new-title");
     const slug = "qa-" + randomUUID();
     for (const [name, value] of Object.entries({
       title: "Local event test",
@@ -188,6 +197,9 @@ test("isolated browser workflow with test-only Auth.js sessions", async () => {
     await page.getByText("Approve", { exact: true }).click();
     await expect(page.locator(".opRow small")).toHaveText("approved");
     await page.goto("/admin/events/" + slug + "/edit");
+    await page.getByLabel("Title").fill("Updated title");
+    await expect(slugField).toHaveValue(slug);
+    await expect(slugField).not.toBeEditable();
     await page.locator("form [name=stage]").selectOption("archived");
     await page.getByRole("button", { name: "Save event" }).click();
     await page.waitForURL(base + "/admin");
