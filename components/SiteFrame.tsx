@@ -34,16 +34,11 @@ export function SiteFrame({
         {children}
       </main>
       <footer>
-        <div className="wrap between footerTitle">
-          <strong>{settings?.title || "Presidency University AI Club"}</strong>
-          <a className="textLink" href="#main">
-            Back to top ↑
-          </a>
-        </div>
         <div className="wrap">
           <div className="foot">
             <div>
               <Logo />
+              <h2>{settings?.title || "Presidency University AI Club"}</h2>
               <p>
                 {settings?.footer ||
                   "A student community for AI learning, research and practical projects."}
@@ -95,7 +90,8 @@ export function SiteFrame({
             <span>
               © {new Date().getFullYear()} Presidency University AI Club
             </span>
-            <Link href="/credits">Website credits</Link>
+            <a href="https://www.golammonayem.com/">Developer</a>
+            <a href="#main">Back to top ↑</a>
           </div>
         </div>
       </footer>
