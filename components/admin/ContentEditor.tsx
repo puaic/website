@@ -1,7 +1,7 @@
 "use client";
 import { SpotlightSettings } from "./SpotlightSettings";
 import type { ClubEvent } from "@/lib/events";
-import { useState } from "react";
+import { useState, useTransition } from "react";
 import {
   type Entry,
   type Kind,
@@ -92,10 +92,12 @@ export function ContentEditor({
       ...(kind === "people" ? { category: "student" } : {}),
     },
   );
+  const [refreshing, startRefresh] = useTransition();
   const [manual, touch] = useState(!!item),
-    [busy, wait] = useState(false),
+    [sending, wait] = useState(false),
     [error, report] = useState(""),
     [review, show] = useState("");
+  const busy = sending || refreshing;
   const router = useRouter();
   const dirty = !item || JSON.stringify(d) !== JSON.stringify(item.data);
   const fixed = ["home", "settings", "intro"].includes(kind);
@@ -126,8 +128,10 @@ export function ContentEditor({
         report(data.error || "Unable to save.");
         return;
       }
-      router.replace("/admin/content/" + kind + "/" + data.id);
-      router.refresh();
+      startRefresh(() => {
+        if (item?.id === data.id) router.refresh();
+        else router.replace("/admin/content/" + kind + "/" + data.id);
+      });
       show("");
     } catch {
       report("Connection lost. Reload to check the saved version.");
@@ -540,6 +544,7 @@ export function ContentEditor({
             </p>
           </>
         )}
+        {busy && <p role="status">Saving changes…</p>}
         {error && <p role="alert">{error}</p>}
         <div className="opButtons">
           {!item?.deleted && (

@@ -29,6 +29,9 @@
   .mobile {
     display: flex;
   }
+  html {
+    scroll-padding-top: 72px;
+  }
   .mast {
     height: 72px;
   }

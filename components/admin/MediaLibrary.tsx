@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { db, rows } from "@/lib/server/db";
 import { provider } from "@/lib/server/media";
 import { people } from "@/lib/people";

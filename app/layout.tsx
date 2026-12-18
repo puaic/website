@@ -1,3 +1,4 @@
+import { PressFeedback } from "@/components/FeedbackLink";
 import type { Metadata } from "next";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/dm-sans";
@@ -19,7 +20,7 @@ export const metadata: Metadata = {
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en">
+    <html lang="en" data-scroll-behavior="smooth">
       <body>
         <script
           type="application/ld+json"
@@ -41,6 +42,7 @@ export default function Layout({ children }: { children: React.ReactNode }) {
             }),
           }}
         />
+        <PressFeedback />
         {children}
       </body>
     </html>

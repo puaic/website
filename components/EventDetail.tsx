@@ -1,5 +1,5 @@
 import { Pattern } from "@/components/Pattern";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { Share } from "@/components/EventTools";
 import { Media } from "@/components/Interactive";
 import { Go } from "@/components/Sections";

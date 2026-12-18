@@ -1,5 +1,5 @@
 import type { SiteData } from "@/lib/server/cms";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { Header, Logo } from "@/components/Interactive";
 import { socials, address, email } from "@/lib/content";
 export function SiteFrame({

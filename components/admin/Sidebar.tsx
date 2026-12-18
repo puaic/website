@@ -1,5 +1,5 @@
 "use client";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { usePathname } from "next/navigation";
 import { useState } from "react";
 import { modules, type Kind } from "@/lib/cms";

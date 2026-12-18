@@ -1,4 +1,4 @@
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { Media } from "./Interactive";
 import { Go, Gallery } from "./Sections";
 import {

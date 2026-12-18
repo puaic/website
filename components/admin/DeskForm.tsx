@@ -54,7 +54,7 @@ export function DeskForm({
     >
       {children}
       <button disabled={busy}>
-        Save{" "}
+        {busy ? "Saving" : "Save"}{" "}
         {action === "attendance"
           ? "check-in"
           : action === "access"

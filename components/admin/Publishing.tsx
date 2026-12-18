@@ -1,6 +1,6 @@
 import { loadEvent, listEvents } from "@/lib/server/store";
 import { EventDetail } from "../EventDetail";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { notFound } from "next/navigation";
 import { modules, type Kind } from "@/lib/cms";
 import {
@@ -105,25 +105,33 @@ export async function Publishing({
           ? await entry(id)
           : undefined;
     if (id !== "new" && (!doc || doc.kind !== section)) notFound();
-    const site = await published();
-    if (site.offline) return <p role="alert">Content store unavailable</p>;
-    const history = doc ? await versionList(id) : [];
-    const images = await rows<{ id: string; alt: string }>(
-      db(),
-      "SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC LIMIT 200",
-    );
+    const [site, history, images, events, live] = await Promise.all([
+      section === "committee" ? published() : undefined,
+      doc ? versionList(id) : [],
+      ["committee", "campaign", "settings"].includes(section)
+        ? []
+        : rows<{ id: string; alt: string }>(
+            db(),
+            "SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC LIMIT 200",
+          ),
+      section === "home" ? listEvents(false) : [],
+      doc?.live && doc.live !== doc.version
+        ? revision(id, doc.live)
+        : undefined,
+    ]);
+    if (site?.offline) return <p role="alert">Content store unavailable</p>;
     return (
       <ContentEditor
-        events={section === "home" ? await listEvents(false) : []}
+        events={events}
         key={id + "-" + doc?.version}
         kind={kind.data}
         item={doc}
-        live={doc?.live ? (await revision(id, doc.live)).data : undefined}
+        live={live?.data ?? (doc?.live ? doc.data : undefined)}
         history={history.map((v) => ({
           revision: v.revision,
           date: dateLabel(v.created_at),
         }))}
-        people={site.items
+        people={(site?.items ?? [])
           .filter((i) => i.kind === "people")
           .map((i) => ({ id: i.id, label: i.data.title }))}
         assets={[
