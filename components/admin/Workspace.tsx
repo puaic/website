@@ -7,7 +7,7 @@ import { Sidebar } from "./Sidebar";
 import { Publishing, ContentPreview, type Query } from "./Publishing";
 import { Tools } from "./Tools";
 import { cmsEnabled } from "@/lib/server/cms";
-import Link from "next/link";
+import Link, { ActionButton } from "@/components/FeedbackLink";
 import { notFound } from "next/navigation";
 import { headers } from "next/headers";
 import {
@@ -76,9 +76,9 @@ export async function Workspace({
             limited to approved organizers.
           </p>
           <form action={login.bind(null, path === "events/new")}>
-            <button className="btn">
+            <ActionButton className="btn">
               Continue with Google <ArrowUpRight size={18} />
-            </button>
+            </ActionButton>
           </form>
           <Link href="/">Back to PUAIC</Link>
         </section>
@@ -183,13 +183,13 @@ export async function Workspace({
           Public calendar <ArrowUpRight size={16} />
         </Link>
         <form action={renew}>
-          <button>Reauthenticate</button>
+          <ActionButton>Reauthenticate</ActionButton>
         </form>
         <form action={logout}>
-          <button>
+          <ActionButton>
             <LogOut size={17} />
             Sign out
-          </button>
+          </ActionButton>
         </form>
       </div>
       <div className={cms ? "deskLayout" : undefined}>

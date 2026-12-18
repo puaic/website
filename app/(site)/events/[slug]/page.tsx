@@ -18,8 +18,7 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 export default async function Detail({ params }: Props) {
-  const e = await getEvent(params),
-    site = await published();
+  const [e, site] = await Promise.all([getEvent(params), published()]);
   return (
     <EventDetail
       e={e}

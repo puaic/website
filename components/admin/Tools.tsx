@@ -1,5 +1,5 @@
 import { notFound } from "next/navigation";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import type { Actor } from "@/lib/server/security";
 import { rows, db } from "@/lib/server/db";
 import { DeskForm } from "./DeskForm";

@@ -1,7 +1,7 @@
 import { Spotlight, SpotlightProvider, Indicator } from "./Spotlight";
 import { feed } from "@/lib/server/spotlight";
 import { cmsEnabled } from "@/lib/server/cms";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
 import { Sculpture } from "@/components/Sculpture";
 import {
@@ -20,12 +20,14 @@ import type { SiteData } from "@/lib/server/cms";
 import { publicEvents } from "@/lib/public-event";
 export async function HomeBody({
   site,
+  events,
   preview = false,
 }: {
   site: SiteData;
+  events?: Awaited<ReturnType<typeof publicEvents>>;
   preview?: boolean;
 }) {
-  const items = await publicEvents(),
+  const items = events ?? (await publicEvents()),
     d = site.items.find((i) => i.kind === "home")?.data;
   const content: Record<string, React.ReactNode> = {
     about: <About />,
@@ -96,14 +98,14 @@ export async function HomeBody({
               </Link>
             </div>
           </div>
-          <a className="scroll mono" href={"#" + order[0]}>
+          <a className="scroll mono" href="#explore">
             <ArrowDown size={17} />
             Scroll to explore
           </a>
         </div>
       </section>
       <Spotlight />
-      <div className="wrap flow">
+      <div id="explore" className="wrap flow">
         {d?.blocks?.length ? (
           <section>
             <Blocks data={{ ...d, url: undefined }} />

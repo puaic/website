@@ -16,7 +16,7 @@ import { clock, type FeedData, type Active } from "@/lib/spotlight";
 import { date } from "@/lib/events";
 import { Media } from "./Interactive";
 import { Share } from "./EventTools";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 const Context = createContext<{
   data: FeedData;
   index: number;

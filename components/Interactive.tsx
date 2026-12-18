@@ -1,6 +1,6 @@
 "use client";
 import Image from "next/image";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
 import {
@@ -83,7 +83,7 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
     const breakpoint = matchMedia("(max-width:980px)");
     breakpoint.addEventListener("change", close);
     scroll();
-    window.addEventListener("scroll", scroll);
+    window.addEventListener("scroll", scroll, { passive: true });
     document.addEventListener("pointerdown", out);
     document.addEventListener("focusin", out);
     return () => {

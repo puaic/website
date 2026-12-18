@@ -5,6 +5,42 @@
 @import "./people.css";
 @import "./refine.css";
 @import "./spotlight.css";
+/* Only mounted during a real route transition. Never delays a click. */
+.routeProgress {
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: 200;
+  pointer-events: none;
+  height: 3px;
+  background: var(--ice);
+  overflow: hidden;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .routeProgress {
+    background: #354bfa40;
+  }
+  .routeProgress::before {
+    content: "";
+    display: block;
+    width: 48%;
+    height: 100%;
+    background: linear-gradient(90deg, transparent, var(--accent), #84edff);
+    animation: routeTravel 1s ease-in-out infinite;
+  }
+  @keyframes routeTravel {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(210%); }
+  }
+  .topics > div:first-child {
+    scroll-behavior: smooth;
+  }
+}
+:where(button:enabled, a[href], summary):active {
+  opacity: .8;
+}
+button[aria-busy="true"] {
+  cursor: progress;
+}
 .cmsMessage {
   max-width: 740px;
   margin: 2rem auto;

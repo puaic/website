@@ -373,16 +373,18 @@ export async function decide(
   });
 }
 export async function statistics(actor: Actor) {
-  const events = await listEvents(false);
-  const counts = await rows<{
-    event_slug: string;
-    pending: number;
-    approved: number;
-    rejected: number;
-  }>(
-    db(),
-    "SELECT event_slug,SUM(status='pending') pending,SUM(status='approved') approved,SUM(status='rejected') rejected FROM registrations GROUP BY event_slug",
-  );
+  const [events, counts] = await Promise.all([
+    listEvents(false),
+    rows<{
+      event_slug: string;
+      pending: number;
+      approved: number;
+      rejected: number;
+    }>(
+      db(),
+      "SELECT event_slug,SUM(status='pending') pending,SUM(status='approved') approved,SUM(status='rejected') rejected FROM registrations GROUP BY event_slug",
+    ),
+  ]);
   return { events, counts, role: actor.role };
 }
 export async function participants(
