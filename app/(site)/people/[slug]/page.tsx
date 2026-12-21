@@ -6,11 +6,11 @@ import { profilePath } from "@/lib/people";
 import { origin } from "@/lib/content";
 import { socialPortrait } from "@/lib/cloudinary";
 import { roster } from "@/lib/roster";
-import { published, alias } from "@/lib/server/cms";
+import { publicSite, alias } from "@/lib/server/cms";
 type Props = { params: Promise<{ slug: string }> };
 async function get({ params }: Props) {
   const { slug } = await params,
-    site = await published(),
+    site = await publicSite(),
     all = roster(site);
   const p = all.profiles.find((p) => p.slug === slug);
   if (!p) {

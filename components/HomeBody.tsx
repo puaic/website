@@ -59,7 +59,20 @@ export async function HomeBody({
       initial={{ ...feed(items, d?.spotlight), offline: site.offline }}
       preview={preview || !cmsEnabled()}
     >
-      <link rel="preload" href="/neural.webp" as="image" fetchPriority="high" />
+      <link
+        rel="preload"
+        href="/neural.webp"
+        media="(min-width: 601px)"
+        as="image"
+        fetchPriority="high"
+      />
+      <link
+        rel="preload"
+        href="/neural-small.webp"
+        media="(max-width: 600px)"
+        as="image"
+        fetchPriority="high"
+      />
       <section className="hero">
         <div className="wrap stage">
           <Sculpture />
@@ -105,16 +118,15 @@ export async function HomeBody({
             <Blocks data={{ ...d, url: undefined }} />
           </section>
         ) : null}
-        {order.filter((k) => k !== "news").map((k) =>
-          content[k] ? (
-            <section
-              key={k}
-              id={k}
-            >
-              {content[k]}
-            </section>
-          ) : null,
-        )}
+        {order
+          .filter((k) => k !== "news")
+          .map((k) =>
+            content[k] ? (
+              <section key={k} id={k}>
+                {content[k]}
+              </section>
+            ) : null,
+          )}
       </div>
     </SpotlightProvider>
   );

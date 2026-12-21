@@ -1,10 +1,10 @@
-import { published } from "@/lib/server/cms";
+import { publicSite } from "@/lib/server/cms";
 import { publicPath } from "@/lib/cms";
 import { origin, pages } from "@/lib/content";
 import { publicEvents } from "@/lib/public-event";
 export const dynamic = "force-dynamic";
 export default async function sitemap() {
-  const site = await published();
+  const [site, events] = await Promise.all([publicSite(),publicEvents()]);
   if (site.items.some((i) => i.kind === "settings" && i.data.maintenance))
     return [];
   return Array.from(
@@ -23,7 +23,7 @@ export default async function sitemap() {
           ].includes(i.kind),
         )
         .map((i) => publicPath(i.kind, i.data.slug)),
-      ...(await publicEvents())
+      ...events
         .filter((e) => e.published)
         .map((e) => "/events/" + e.slug),
     ]),

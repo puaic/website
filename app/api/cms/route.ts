@@ -1,3 +1,4 @@
+import { invalidatePublic } from "@/lib/server/public-cache";
 import { currentAdmin } from "@/lib/server/auth";
 import { bodyOf, limit } from "@/lib/server/security";
 import { Problem, fail } from "@/lib/server/db";
@@ -14,8 +15,10 @@ export async function POST(req: Request) {
     const result = await change(actor, parsed.data);
     if (
       ["publish", "activate", "withdraw", "trash"].includes(parsed.data.action)
-    )
+    ) {
+      invalidatePublic("content");
       revalidatePath("/", "layout");
+    }
     return Response.json(result, {
       headers: { "Cache-Control": "private, no-store" },
     });

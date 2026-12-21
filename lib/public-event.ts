@@ -1,3 +1,4 @@
+import { cachedPublic } from "./server/public-cache";
 import "server-only";
 import { notFound } from "next/navigation";
 import { bySlug, events } from "./events";
@@ -6,16 +7,24 @@ import { listEvents, loadEvent } from "./server/store";
 import { connection } from "next/server";
 import { verifiedTarget } from "./server/db";
 import { cache } from "react";
-export async function publicEvents() {
+async function readCalendar() {
+  if (process.env.CMS_ENABLED === "1") await verifiedTarget();
+  return listEvents(true);
+}
+export const calendar = cache(() =>
+  process.env.CMS_ENABLED === "1"
+    ? cachedPublic("events", readCalendar)
+    : readCalendar(),
+);
+export const publicEvents = cache(async () => {
   if (!configured()) return events;
   await connection();
   try {
-    if (process.env.CMS_ENABLED === "1") await verifiedTarget();
-    return [...(await listEvents(true)), ...events];
+    return [...(await calendar()), ...events];
   } catch {
     return events;
   }
-}
+});
 const live = cache(async (slug: string) => {
   await connection();
   try {

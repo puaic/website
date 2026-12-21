@@ -1,4 +1,4 @@
-import { publicEvents } from "@/lib/public-event";
+import { events } from "@/lib/events";
 import { published } from "@/lib/server/cms";
 import { currentAdmin } from "@/lib/server/auth";
 import { verifiedTarget, rows, db } from "@/lib/server/db";
@@ -21,9 +21,26 @@ export async function GET(
         ["/api/media/" + id],
       )
     ).length;
-    const sources = site.items.filter(i=>references(i.data).includes("/api/media/"+id));
-    const shared = sources.some(i=>i.kind!=="event") ||
-      (sources.length>0 && (await publicEvents()).some(event=>sources.some(i=>i.data.slug===event.slug)));
+    // Media access is an authorization decision. Never use a cached calendar.
+    const sources = site.items.filter((i) =>
+      references(i.data).includes("/api/media/" + id),
+    );
+    const shared =
+      sources.some(
+        (i) =>
+          i.kind !== "event" ||
+          events.some((e) => e.published && e.slug === i.data.slug),
+      ) ||
+      (sources.length > 0 &&
+        (
+          await rows(
+            db(),
+            "SELECT 1 FROM events e LEFT JOIN event_options o ON e.slug=o.event_slug WHERE e.stage <> 'draft' AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(o.settings,'$.removed')),'false') <> 'true' AND e.slug IN (" +
+              sources.map(() => "?").join(",") +
+              ") LIMIT 1",
+            sources.map((i) => i.data.slug),
+          )
+        ).length > 0);
     if (
       site.items.some((i) => i.kind === "settings" && i.data.maintenance) ||
       (!poster && !shared)
