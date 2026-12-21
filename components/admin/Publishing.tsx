@@ -1,3 +1,4 @@
+import { provider } from "@/lib/server/media";
 import { loadEvent, listEvents } from "@/lib/server/store";
 import { EventDetail } from "../EventDetail";
 import Link from "@/components/FeedbackLink";
@@ -100,10 +101,27 @@ export async function Publishing({
       ["campaign", "Membership Campaigns"], ["projects", "Projects"],
       ["research", "Research"], ["pages", "Custom pages"], ["gallery", "Gallery"],
     ].filter(([key]) => actor.role === "owner" || key !== "campaign");
-    return <><h1>Website Content</h1><div className="opButtons">
-      {shortcuts.map(([key, label]) => <Link className="btn secondary" key={key} href={"/admin/content/" + key}>{label}</Link>)}
-      {actor.role === "owner" && <Link className="btn secondary" href="/admin/inbox/contact">Contact Inbox</Link>}
-    </div></>;
+    return (
+      <>
+        <h1>Website Content</h1>
+        <div className="opButtons">
+          {shortcuts.map(([key, label]) => (
+            <Link
+              className="btn secondary"
+              key={key}
+              href={"/admin/content/" + key}
+            >
+              {label}
+            </Link>
+          ))}
+          {actor.role === "owner" && (
+            <Link className="btn secondary" href="/admin/inbox/contact">
+              Contact Inbox
+            </Link>
+          )}
+        </div>
+      </>
+    );
   }
   const kind = kindSchema.safeParse(section);
   if (id) {
@@ -137,6 +155,7 @@ export async function Publishing({
     if (section === "event" && !parent) notFound();
     return (
       <ContentEditor
+        uploadAvailable={!!provider()}
         remove={query.remove === "1"}
         initial={parent ? { title: parent.title + " recap", slug: parent.slug } : undefined}
         events={events}
@@ -148,9 +167,15 @@ export async function Publishing({
           revision: v.revision,
           date: dateLabel(v.created_at),
         }))}
-        people={(site?.items ?? [])
-          .filter((i) => i.kind === "people")
-          .map((i) => ({ id: i.id, label: i.data.title }))}
+        people={await Promise.all(
+          (site?.items ?? [])
+            .filter((i) => i.kind === "people")
+            .map(async (i) => ({
+              id: i.id,
+              label: i.data.title,
+              record: await entry(i.id),
+            })),
+        )}
         assets={[
           ...images.map((i) => ({ id: "/api/media/" + i.id, label: i.alt })),
           { id: "/titanic.jpg", label: "RMS Titanic" },
@@ -165,8 +190,11 @@ export async function Publishing({
   if (section === "event" && query.slug) {
     const slug = String(query.slug);
     if (!(await loadEvent(slug, false))) notFound();
-    const [doc] = await rows<{id:string}>(db(),
-      "SELECT d.id FROM cms_documents d JOIN cms_versions v ON v.doc_id=d.id AND v.revision=d.version_no WHERE d.kind='event' AND d.deleted_at IS NULL AND JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.slug'))=? LIMIT 1", [slug]);
+    const [doc] = await rows<{ id: string }>(
+      db(),
+      "SELECT d.id FROM cms_documents d JOIN cms_versions v ON v.doc_id=d.id AND v.revision=d.version_no WHERE d.kind='event' AND d.deleted_at IS NULL AND JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.slug'))=? LIMIT 1",
+      [slug],
+    );
     // Open a recap bound to the event slug without changing any saved records.
     if (doc) redirect("/admin/content/event/" + doc.id);
     redirect("/admin/content/event/new?slug=" + encodeURIComponent(slug));
@@ -198,10 +226,12 @@ export async function Publishing({
           </Link>
         )}
       </div>
-      {section === "committee" && <div className="opButtons">
-        <Link href="/admin/content/people">Edit names & photos</Link>
-        <Link href="/admin/content/people/new">Add person</Link>
-      </div>}
+      {section === "committee" && (
+        <div className="opButtons">
+          <Link href="/admin/content/people">Edit names & photos</Link>
+          <Link href="/admin/content/people/new">Add person</Link>
+        </div>
+      )}
       <form className="opButtons">
         <input
           aria-label="Search titles"
@@ -226,18 +256,31 @@ export async function Publishing({
           >
             <span>{modules[i.kind as Kind]}</span>
             <strong>{i.data.title}</strong>
-            <div><div className="opButtons"><Link href={"/admin/content/" + i.kind + "/" + i.id}>Edit</Link>
-            {!i.deleted && !["home", "settings", "intro"].includes(i.kind) && <Link href={"/admin/content/" + i.kind + "/" + i.id + "?remove=1"}>Remove</Link>}</div>
-            <small>
-              {i.deleted
-                ? "In bin"
-                : i.live === i.version
-                  ? "Published"
-                  : i.live
-                    ? "Draft changes"
-                    : "Draft"}{" "}
-              · v{i.version} ↗
-            </small></div>
+            <div>
+              <div className="opButtons">
+                <Link href={"/admin/content/" + i.kind + "/" + i.id}>Edit</Link>
+                {!i.deleted &&
+                  !["home", "settings", "intro"].includes(i.kind) && (
+                    <Link
+                      href={
+                        "/admin/content/" + i.kind + "/" + i.id + "?remove=1"
+                      }
+                    >
+                      Remove
+                    </Link>
+                  )}
+              </div>
+              <small>
+                {i.deleted
+                  ? "In bin"
+                  : i.live === i.version
+                    ? "Published"
+                    : i.live
+                      ? "Draft changes"
+                      : "Draft"}{" "}
+                · v{i.version} ↗
+              </small>
+            </div>
           </div>
         ))}
       <nav className="opButtons">

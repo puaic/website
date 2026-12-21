@@ -1,4 +1,5 @@
 "use client";
+import { ImageUpload } from "./ImageUpload";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -77,9 +78,11 @@ export function Editor({
   initial: e,
   taken = [],
   posters,
+  uploadAvailable = false,
 }: {
   initial: ManagedEvent | null;
   taken?: string[];
+  uploadAvailable?: boolean;
   posters?: { id: string; alt: string }[];
 }) {
   const router = useRouter();
@@ -87,8 +90,21 @@ export function Editor({
   const [customSlug, setCustomSlug] = useState<string | null>(null);
   const slug = e?.slug ?? customSlug ?? eventSlug(title, new Set(taken));
   const [fields, set] = useState<Field[]>(e?.form.fields || standard),
-    [busy, wait] = useState(false),
+    [saving, wait] = useState(false),
     [error, notify] = useState("");
+  const [uploading, setUploading] = useState(false);
+  const busy = saving || uploading;
+  const [newPosters, setNewPosters] = useState<{ id: string; alt: string }[]>(
+    [],
+  );
+  const [poster, setPoster] = useState(e?.options?.poster || "");
+  const allPosters = [
+    ...newPosters,
+    ...(posters || []),
+    ...(e?.options?.poster
+      ? [{ id: e.options.poster, alt: e.options.alt || "Current event poster" }]
+      : []),
+  ];
   function patch(i: number, value: Partial<Field>) {
     set(fields.map((f, j) => (i === j ? { ...f, ...value } : f)));
   }
@@ -127,7 +143,7 @@ export function Editor({
                   fee: data.fee,
                   eligibility: data.eligibility,
                   poster: data.poster,
-                  alt: posters.find((p) => p.id === data.poster)?.alt,
+                  alt: allPosters.find((p) => p.id === data.poster)?.alt,
                 }
               : undefined,
             ...Object.fromEntries(
@@ -435,15 +451,34 @@ export function Editor({
             </label>
             <label>
               Public poster
-              <select name="poster" defaultValue={e?.options?.poster || ""}>
+              <select
+                name="poster"
+                value={poster}
+                onChange={(e) => setPoster(e.target.value)}
+              >
                 <option value="">No poster</option>
-                {posters.map((p) => (
-                  <option value={p.id} key={p.id}>
-                    {p.alt}
-                  </option>
-                ))}
+                {allPosters
+                  .filter(
+                    (p, i, all) => all.findIndex((x) => x.id === p.id) === i,
+                  )
+                  .map((p) => (
+                    <option value={p.id} key={p.id}>
+                      {p.alt}
+                    </option>
+                  ))}
               </select>
             </label>
+            <ImageUpload
+              available={uploadAvailable}
+              onBusy={setUploading}
+              onUploaded={(image) => {
+                setNewPosters((list) => [
+                  { id: image.id, alt: image.alt },
+                  ...list,
+                ]);
+                setPoster(image.id);
+              }}
+            />
             <label>
               Fee information
               <input

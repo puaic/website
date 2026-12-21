@@ -1,3 +1,4 @@
+import { provider } from "@/lib/server/media";
 import { draft, snapshots } from "@/lib/server/event-history";
 import { SiteFrame } from "../SiteFrame";
 import { EventDetail } from "../EventDetail";
@@ -303,12 +304,20 @@ export async function Workspace({
                       )}
                     </div>
                   )}
-                  {cms && event && <div className="opBox">
-                    <h2>Post-event photos & recap</h2>
-                    <p>Published recap photos also appear in Gallery. Removing an event from public view keeps its registrations.</p>
-                    <Link href={"/admin/content/event?slug=" + event.slug}>Edit recap & photos</Link>
-                  </div>}
+                  {cms && event && (
+                    <div className="opBox">
+                      <h2>Post-event photos & recap</h2>
+                      <p>
+                        Published recap photos also appear in Gallery. Removing
+                        an event from public view keeps its registrations.
+                      </p>
+                      <Link href={"/admin/content/event?slug=" + event.slug}>
+                        Edit recap & photos
+                      </Link>
+                    </div>
+                  )}
                   <Editor
+                    uploadAvailable={!!provider()}
                     posters={posters}
                     key={(event?.slug ?? "new") + "-" + restore}
                     initial={editableEvent}

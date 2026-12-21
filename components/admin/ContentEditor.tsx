@@ -1,6 +1,8 @@
 "use client";
 import { moveAppointment } from "@/lib/committee-order";
 import Link from "@/components/FeedbackLink";
+import { PersonPhoto } from "./PersonPhoto";
+import { ImageUpload } from "./ImageUpload";
 import { RichField } from "./RichField";
 import { SpotlightSettings } from "./SpotlightSettings";
 import type { ClubEvent } from "@/lib/events";
@@ -81,7 +83,9 @@ export function ContentEditor({
   events,
   initial,
   remove = false,
+  uploadAvailable = false,
 }: {
+  uploadAvailable?: boolean;
   remove?: boolean;
   initial?: Content;
   events: ClubEvent[];
@@ -89,7 +93,7 @@ export function ContentEditor({
   item?: Entry;
   live?: Content;
   history: { revision: number; date: string }[];
-  people: Option[];
+  people: (Option & { record?: Entry })[];
   assets: Option[];
 }) {
   const [d, set] = useState<Content>(
@@ -103,8 +107,14 @@ export function ContentEditor({
   const [manual, touch] = useState(!!item),
     [sending, wait] = useState(false),
     [error, report] = useState(""),
-    [review, show] = useState(remove && item && !["home", "settings", "intro"].includes(kind) ? "trash" : "");
-  const busy = sending || refreshing;
+    [review, show] = useState(
+      remove && item && !["home", "settings", "intro"].includes(kind)
+        ? "trash"
+        : "",
+    );
+  const [uploading, setUploading] = useState(false);
+  const [uploaded, setUploaded] = useState<Option[]>([]);
+  const busy = sending || refreshing || uploading;
   const router = useRouter();
   const dirty = !item || JSON.stringify(d) !== JSON.stringify(item.data);
   const fixed = ["home", "settings", "intro"].includes(kind);
@@ -150,15 +160,37 @@ export function ContentEditor({
     patch({
       blocks: blocks.map((b, j) => (i === j ? { ...b, ...change } : b)),
     });
-  const picker = (value: string, onChange: (s: string) => void) => (
-    <select value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">No image</option>
-      {assets.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.label}
-        </option>
-      ))}
-    </select>
+  const picker = (
+    value: string,
+    onChange: (s: string, alt?: string) => void,
+  ) => (
+    <div>
+      <select
+        aria-label="Saved image"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+      >
+        <option value="">No image</option>
+        {value && ![...uploaded, ...assets].some((a) => a.id === value) && (
+          <option value={value}>Current saved image</option>
+        )}
+        {[...uploaded, ...assets]
+          .filter((a, i, all) => all.findIndex((x) => x.id === a.id) === i)
+          .map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.label}
+            </option>
+          ))}
+      </select>
+      <ImageUpload
+        available={uploadAvailable}
+        onBusy={setUploading}
+        onUploaded={(image) => {
+          setUploaded((list) => [{ id: image.id, label: image.alt }, ...list]);
+          onChange(image.id, image.alt);
+        }}
+      />
+    </div>
   );
   const list = (fields[kind] || [
     "summary",
@@ -240,9 +272,14 @@ export function ContentEditor({
                   : kind === "people" && k === "highlight"
                     ? "Batch"
                     : labels[k] || k[0].toUpperCase() + k.slice(1)}
-                {k === "body" ? <RichField value={value} onChange={(body) => patch({body})}/> : ["summary", "body", "questions", "achievements"].includes(
-                  k,
-                ) ? (
+                {k === "body" ? (
+                  <RichField
+                    value={value}
+                    onChange={(body) => patch({ body })}
+                  />
+                ) : ["summary", "body", "questions", "achievements"].includes(
+                    k,
+                  ) ? (
                   <textarea
                     rows={5}
                     value={value}
@@ -379,18 +416,50 @@ export function ContentEditor({
                         }
                       />
                     </label>
+                    {people.find((p) => p.id === a.personId)?.record && (
+                      <PersonPhoto
+                        key={a.personId}
+                        person={
+                          people.find((p) => p.id === a.personId)!.record!
+                        }
+                        available={uploadAvailable}
+                        onBusy={setUploading}
+                      />
+                    )}
                     <div className="opButtons">
                       {(["Up", "Down"] as const).map((label) => {
                         const group = assignments.map((r, index) => ({...r, index}))
                           .filter((r) => r.group === a.group)
-                          .sort((x, y) => x.order - y.order || x.index - y.index);
+                          .sort(
+                            (x, y) => x.order - y.order || x.index - y.index,
+                          );
                         const at = group.findIndex((r) => r.index === i);
                         const target = at + (label === "Up" ? -1 : 1);
-                        return <button key={label} aria-label={label + " " + (people.find((p) => p.id === a.personId)?.label || "appointment") + " in " + a.group}
-                          disabled={target < 0 || target >= group.length}
-                          onClick={() => {
-                            patch({assignments: moveAppointment(assignments,i,label === "Up" ? -1 : 1)});
-                          }}>{label}</button>;
+                        return (
+                          <button
+                            key={label}
+                            aria-label={
+                              label +
+                              " " +
+                              (people.find((p) => p.id === a.personId)?.label ||
+                                "appointment") +
+                              " in " +
+                              a.group
+                            }
+                            disabled={target < 0 || target >= group.length}
+                            onClick={() => {
+                              patch({
+                                assignments: moveAppointment(
+                                  assignments,
+                                  i,
+                                  label === "Up" ? -1 : 1,
+                                ),
+                              });
+                            }}
+                          >
+                            {label}
+                          </button>
+                        );
                       })}
                       <Link href={"/admin/content/people/" + a.personId}>Edit name & photo</Link>
                     </div>
@@ -427,9 +496,12 @@ export function ContentEditor({
           )}
           {!["committee", "settings", "campaign", "home"].includes(kind) && (
             <>
-              <label>
-                Image{picker(d.image || "", (image) => patch({ image }))}
-              </label>
+              <div>
+                <span>Image</span>
+                {picker(d.image || "", (image, alt) =>
+                  patch({ image, ...(alt ? { alt } : {}) }),
+                )}
+              </div>
               <label>
                 Image description
                 <input
@@ -483,13 +555,25 @@ export function ContentEditor({
                       : b.kind === "faq"
                         ? "Question"
                         : "Text"}
-                    {b.kind === "paragraph" ? <RichField value={b.text} onChange={(text)=>update(i,{text})}/> :
-                    <textarea value={b.text} onChange={(e)=>update(i,{text:e.target.value})}/>}
+                    {b.kind === "paragraph" ? (
+                      <RichField
+                        value={b.text}
+                        onChange={(text) => update(i, { text })}
+                      />
+                    ) : (
+                      <textarea
+                        value={b.text}
+                        onChange={(e) => update(i, { text: e.target.value })}
+                      />
+                    )}
                   </label>
                   {b.kind === "image" ? (
-                    <label>
-                      Asset{picker(b.value, (value) => update(i, { value }))}
-                    </label>
+                    <div>
+                      <span>Asset</span>
+                      {picker(b.value, (value, text) =>
+                        update(i, { value, ...(text ? { text } : {}) }),
+                      )}
+                    </div>
                   ) : (
                     ["link", "faq"].includes(b.kind) && (
                       <label>
