@@ -131,9 +131,11 @@ export function Editor({
           const data = Object.fromEntries(new FormData(ev.currentTarget));
           const event = {
             ...data,
+            stage: data.stage === "removed" ? "archived" : data.stage,
             draftVersion: e?.draftVersion || 0,
             options: posters
               ? {
+                  removed: data.stage === "removed",
                   feature: data.feature,
                   state: data.state,
                   team: !!data.team,
@@ -156,7 +158,9 @@ export function Editor({
             form: { version: e?.form.version || 0, fields },
           };
           if (
-            (data.stage === "published" || e?.stage === "published") &&
+            (data.stage === "removed" ||
+              data.stage === "published" ||
+              e?.stage === "published") &&
             !confirm(
               [
                 String(data.title),
@@ -419,12 +423,25 @@ export function Editor({
         </label>
         <label>
           Visibility
-          <select name="stage" defaultValue={e?.stage || "draft"}>
+          <select
+            name="stage"
+            defaultValue={e?.options?.removed ? "removed" : e?.stage || "draft"}
+          >
             <option value="draft">Save a private draft</option>
             <option value="published">Published</option>
-            <option value="archived">Archived · closed</option>
+            <option value="archived">
+              Archived · visible, registration closed
+            </option>
+            {posters && e && (
+              <option value="removed">
+                Remove from website · keep applications
+              </option>
+            )}
           </select>
         </label>
+        {e?.options?.removed && (
+          <p>To restore this event, choose Published or Archived and save.</p>
+        )}
         {posters && (
           <>
             <label>

@@ -178,10 +178,8 @@ export async function Workspace({
     <main className="operations">
       <div className="opTop">
         <Logo />
-        <Link href="/admin">
-          <CalendarDays size={18} /> Event desk
-        </Link>
-        <Link href="/events">
+        {cms && <Sidebar role={actor.role} />}
+        <Link className="viewSite" href="/events">
           Public calendar <ArrowUpRight size={16} />
         </Link>
         <form action={renew}>
@@ -195,20 +193,33 @@ export async function Workspace({
         </form>
       </div>
       <div className={cms ? "deskLayout" : undefined}>
-        {cms && <Sidebar role={actor.role} />}
         <div className="opBody">
           {content ? (
             <Publishing path={path} actor={actor} query={query} />
           ) : tool ? (
-            <Tools actor={actor} path={path} query={query} />
+            path === "inbox/membership" && actor.role === "owner" ? (
+              <>
+                <h1>Membership</h1>
+                <Publishing
+                  path="content/campaign"
+                  actor={actor}
+                  query={query}
+                />
+                <Tools
+                  actor={actor}
+                  path={path}
+                  query={{ page: query.applications }}
+                />
+              </>
+            ) : (
+              <Tools actor={actor} path={path} query={query} />
+            )
           ) : (
             <>
               <div className="opTitle">
                 <div>
                   <p className="eyebrow">
-                    {mode === "overview" ? (
-                      "PUAIC  /  Administration"
-                    ) : (
+                    {mode === "overview" ? null : (
                       <Link href="/admin">← All events</Link>
                     )}
                   </p>
@@ -406,7 +417,7 @@ async function Overview({
           <article className="opRow" key={e.slug}>
             <div>
               <small>
-                {e.stage} · {e.category}
+                {e.options?.removed ? "Removed" : e.stage} · {e.category}
               </small>
               <h3>{e.title}</h3>
               <p>{date(e.start)}</p>
@@ -427,7 +438,9 @@ async function Overview({
             </div>
             <div className="opLinks">
               {roles[role].includes("edit") && (
-                <Link href={"/admin/events/" + e.slug + "/edit"}>Edit</Link>
+                <Link href={"/admin/events/" + e.slug + "/edit"}>
+                  {e.options?.removed ? "Restore or edit" : "Edit"}
+                </Link>
               )}
               {roles[role].includes("review") && (
                 <Link href={"/admin/events/" + e.slug + "/registrations"}>

@@ -1,3 +1,4 @@
+import { GalleryGrid, WebsiteContent } from "./Management";
 import { provider } from "@/lib/server/media";
 import { loadEvent, listEvents } from "@/lib/server/store";
 import { EventDetail } from "../EventDetail";
@@ -95,34 +96,8 @@ export async function Publishing({
 }) {
   const [, section = "all", id, extra] = path.split("/");
   if (extra || actor.role === "reviewer") notFound();
-  if (section === "all") {
-    const shortcuts = [
-      ["home", "Homepage"], ["intro", "About / History"], ["intro?q=contact", "Contact"],
-      ["campaign", "Membership Campaigns"], ["projects", "Projects"],
-      ["research", "Research"], ["pages", "Custom pages"], ["gallery", "Gallery"],
-    ].filter(([key]) => actor.role === "owner" || key !== "campaign");
-    return (
-      <>
-        <h1>Website Content</h1>
-        <div className="opButtons">
-          {shortcuts.map(([key, label]) => (
-            <Link
-              className="btn secondary"
-              key={key}
-              href={"/admin/content/" + key}
-            >
-              {label}
-            </Link>
-          ))}
-          {actor.role === "owner" && (
-            <Link className="btn secondary" href="/admin/inbox/contact">
-              Contact Inbox
-            </Link>
-          )}
-        </div>
-      </>
-    );
-  }
+  if (section === "all")
+    return <WebsiteContent owner={actor.role === "owner"} />;
   const kind = kindSchema.safeParse(section);
   if (id) {
     if (!kind.success) notFound();
@@ -149,15 +124,20 @@ export async function Publishing({
         : undefined,
     ]);
     if (site?.offline) return <p role="alert">Content store unavailable</p>;
-    const parent = section === "event"
-      ? await loadEvent(doc?.data.slug || String(query.slug || ""), false)
-      : null;
+    const parent =
+      section === "event"
+        ? await loadEvent(doc?.data.slug || String(query.slug || ""), false)
+        : null;
     if (section === "event" && !parent) notFound();
     return (
       <ContentEditor
         uploadAvailable={!!provider()}
         remove={query.remove === "1"}
-        initial={parent ? { title: parent.title + " recap", slug: parent.slug } : undefined}
+        initial={
+          parent
+            ? { title: parent.title + " recap", slug: parent.slug }
+            : undefined
+        }
         events={events}
         key={id + "-" + doc?.version}
         kind={kind.data}
@@ -199,6 +179,7 @@ export async function Publishing({
     if (doc) redirect("/admin/content/event/" + doc.id);
     redirect("/admin/content/event/new?slug=" + encodeURIComponent(slug));
   }
+  if (kind.success) editable(actor, kind.data);
   const page = pageIndex(query),
     search = String(query.q || "").slice(0, 100);
   const result = await catalog(
@@ -211,18 +192,25 @@ export async function Publishing({
     <>
       <div className="opTitle">
         <div>
-          <p className="eyebrow">Publication desk</p>
-          <h1>
-            {kind.success
-              ? modules[kind.data]
-              : section === "trash"
-                ? "Recycle bin"
-                : "All content"}
-          </h1>
+          {section === "campaign" ? (
+            <h2>Membership campaigns</h2>
+          ) : (
+            <h1>
+              {kind.success
+                ? modules[kind.data]
+                : section === "trash"
+                  ? "Recycle bin"
+                  : "All content"}
+            </h1>
+          )}
         </div>
         {kind.success && !["settings", "intro", "home"].includes(section) && (
           <Link className="btn" href={"/admin/content/" + section + "/new"}>
-            Create draft
+            {section === "gallery"
+              ? "Add photos"
+              : section === "campaign"
+                ? "New campaign"
+                : "Create draft"}
           </Link>
         )}
       </div>
@@ -232,57 +220,73 @@ export async function Publishing({
           <Link href="/admin/content/people/new">Add person</Link>
         </div>
       )}
-      <form className="opButtons">
-        <input
-          aria-label="Search titles"
-          name="q"
-          defaultValue={search}
-          placeholder="Search titles"
-        />
-        <button>Search</button>
-      </form>
-      {!result.items.length && <p>No matching records.</p>}
-      {result.items
-        .filter(
-          (i) =>
-            !(i.kind === "intro" && i.data.slug === "news") &&
-            (actor.role === "owner" ||
-            !["settings", "campaign", "committee"].includes(i.kind)),
-        )
-        .map((i) => (
-          <div
-            className="deskRow"
-            key={i.id}
-          >
-            <span>{modules[i.kind as Kind]}</span>
-            <strong>{i.data.title}</strong>
-            <div>
-              <div className="opButtons">
-                <Link href={"/admin/content/" + i.kind + "/" + i.id}>Edit</Link>
-                {!i.deleted &&
-                  !["home", "settings", "intro"].includes(i.kind) && (
-                    <Link
-                      href={
-                        "/admin/content/" + i.kind + "/" + i.id + "?remove=1"
-                      }
-                    >
-                      Remove
-                    </Link>
-                  )}
+      {["projects", "research"].includes(section) && (
+        <Link
+          className="textLink"
+          href={"/admin/content/intro/intro-" + section}
+        >
+          Edit page introduction
+        </Link>
+      )}
+      {section !== "campaign" && (
+        <form className="opButtons">
+          <input
+            aria-label="Search titles"
+            name="q"
+            defaultValue={search}
+            placeholder="Search titles"
+          />
+          <button>Search</button>
+        </form>
+      )}
+      {!result.items.length && section !== "gallery" && (
+        <p>No matching records.</p>
+      )}
+      {section === "gallery" ? (
+        <GalleryGrid items={result.items} recaps={!page && !search} />
+      ) : (
+        result.items
+          .filter(
+            (i) =>
+              (section === "trash" || i.kind !== "news") &&
+              !(i.kind === "intro" && i.data.slug === "news") &&
+              (actor.role === "owner" ||
+                !["settings", "campaign", "committee"].includes(i.kind)),
+          )
+          .map((i) => (
+            <div className="deskRow" key={i.id}>
+              <span>{modules[i.kind as Kind]}</span>
+              <strong>{i.data.title}</strong>
+              <div>
+                <div className="opButtons">
+                  <Link href={"/admin/content/" + i.kind + "/" + i.id}>
+                    Edit
+                  </Link>
+                  {!i.deleted &&
+                    !["home", "settings", "intro"].includes(i.kind) && (
+                      <Link
+                        href={
+                          "/admin/content/" + i.kind + "/" + i.id + "?remove=1"
+                        }
+                      >
+                        Remove
+                      </Link>
+                    )}
+                </div>
+                <small>
+                  {i.deleted
+                    ? "In bin"
+                    : i.live === i.version
+                      ? "Published"
+                      : i.live
+                        ? "Draft changes"
+                        : "Draft"}{" "}
+                  · v{i.version} ↗
+                </small>
               </div>
-              <small>
-                {i.deleted
-                  ? "In bin"
-                  : i.live === i.version
-                    ? "Published"
-                    : i.live
-                      ? "Draft changes"
-                      : "Draft"}{" "}
-                · v{i.version} ↗
-              </small>
             </div>
-          </div>
-        ))}
+          ))
+      )}
       <nav className="opButtons">
         {page > 0 && <Link href={url + (page - 1)}>Previous</Link>}
         {result.more && <Link href={url + (page + 1)}>Next</Link>}

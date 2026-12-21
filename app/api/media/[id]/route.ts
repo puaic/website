@@ -1,3 +1,4 @@
+import { publicEvents } from "@/lib/public-event";
 import { published } from "@/lib/server/cms";
 import { currentAdmin } from "@/lib/server/auth";
 import { verifiedTarget, rows, db } from "@/lib/server/db";
@@ -20,12 +21,12 @@ export async function GET(
         ["/api/media/" + id],
       )
     ).length;
+    const sources = site.items.filter(i=>references(i.data).includes("/api/media/"+id));
+    const shared = sources.some(i=>i.kind!=="event") ||
+      (sources.length>0 && (await publicEvents()).some(event=>sources.some(i=>i.data.slug===event.slug)));
     if (
       site.items.some((i) => i.kind === "settings" && i.data.maintenance) ||
-      (!poster &&
-        !site.items.some((i) =>
-          references(i.data).includes("/api/media/" + id),
-        ))
+      (!poster && !shared)
     ) {
       const actor = await currentAdmin();
       if (!actor || actor.role === "reviewer") throw Error();

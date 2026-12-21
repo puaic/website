@@ -1,6 +1,7 @@
 "use client";
 import { moveAppointment } from "@/lib/committee-order";
 import Link from "@/components/FeedbackLink";
+import { Picture } from "../Editorial";
 import { PersonPhoto } from "./PersonPhoto";
 import { ImageUpload } from "./ImageUpload";
 import { RichField } from "./RichField";
@@ -36,6 +37,7 @@ const fields: Partial<Record<Kind, (keyof Content)[]>> = {
   settings: ["email", "phone", "address", "footer", "menu"],
   intro: ["summary", "body"],
   committee: [],
+  gallery: ["category", "summary"],
   campaign: ["summary", "questions", "start", "end"],
   people: [
     "bengali",
@@ -97,11 +99,12 @@ export function ContentEditor({
   assets: Option[];
 }) {
   const [d, set] = useState<Content>(
-    item?.data || initial || {
-      title: "",
-      slug: "",
-      ...(kind === "people" ? { category: "student" } : {}),
-    },
+    item?.data ||
+      initial || {
+        title: "",
+        slug: "",
+        ...(kind === "people" ? { category: "student" } : {}),
+      },
   );
   const [refreshing, startRefresh] = useTransition();
   const [manual, touch] = useState(!!item),
@@ -165,10 +168,24 @@ export function ContentEditor({
     onChange: (s: string, alt?: string) => void,
   ) => (
     <div>
+      {value && (
+        <div className="selectedPhoto">
+          <Picture src={value} alt="Selected photo" />
+        </div>
+      )}
       <select
         aria-label="Saved image"
         value={value}
-        onChange={(e) => onChange(e.target.value)}
+        onChange={(e) => {
+          if (
+            !value ||
+            e.target.value ||
+            confirm(
+              "Remove this photo from the draft? The original file will be kept.",
+            )
+          )
+            onChange(e.target.value);
+        }}
       >
         <option value="">No image</option>
         {value && ![...uploaded, ...assets].some((a) => a.id === value) && (
@@ -221,7 +238,12 @@ export function ContentEditor({
         <p className="eyebrow">
           {modules[kind]} · {item ? "Revision " + item.version : "New draft"}
         </p>
-        <h1>{d.title || "Untitled"}</h1>
+        <h1>{d.title || (kind === "gallery" ? "Add photos" : "Untitled")}</h1>
+        {kind === "settings" && (
+          <Link className="textLink" href="/admin/content/intro/intro-contact">
+            Edit Contact page introduction
+          </Link>
+        )}
         <fieldset disabled={busy || item?.deleted} className="deskFields">
           <label>
             {heading}
@@ -322,28 +344,30 @@ export function ContentEditor({
                 onChange={(spotlight) => patch({ spotlight })}
               />
               <h2>Homepage order</h2>
-              {parts.filter((p) => p !== "news").map((p, i) => (
-                <div className="opButtons" key={p}>
-                  <strong>{p}</strong>
-                  <button
-                    disabled={!i}
-                    onClick={() =>
-                      patch({ sections: move(parts, i, i - 1).join(", ") })
-                    }
-                  >
-                    Move up
-                  </button>
-                  <button
-                    onClick={() =>
-                      patch({
-                        sections: parts.filter((v) => v !== p).join(", "),
-                      })
-                    }
-                  >
-                    Hide
-                  </button>
-                </div>
-              ))}
+              {parts
+                .filter((p) => p !== "news")
+                .map((p, i) => (
+                  <div className="opButtons" key={p}>
+                    <strong>{p}</strong>
+                    <button
+                      disabled={!i}
+                      onClick={() =>
+                        patch({ sections: move(parts, i, i - 1).join(", ") })
+                      }
+                    >
+                      Move up
+                    </button>
+                    <button
+                      onClick={() =>
+                        patch({
+                          sections: parts.filter((v) => v !== p).join(", "),
+                        })
+                      }
+                    >
+                      Hide
+                    </button>
+                  </div>
+                ))}
               {sections
                 .filter((p) => p !== "news" && !parts.includes(p))
                 .map((p) => (
@@ -364,7 +388,10 @@ export function ContentEditor({
                 Activation replaces the current session. Previous appointments
                 stay in the archive.
               </p>
-              <p><Link href="/admin/content/people">Edit names and photos</Link></p>
+              <div className="opButtons">
+                <Link href="/admin/content/people">Manage profiles</Link>
+                <Link href="/admin/content/people/new">Add person</Link>
+              </div>
               {assignments.map((a, i) => {
                 const update = (change: Partial<typeof a>) =>
                   patch({
@@ -428,7 +455,8 @@ export function ContentEditor({
                     )}
                     <div className="opButtons">
                       {(["Up", "Down"] as const).map((label) => {
-                        const group = assignments.map((r, index) => ({...r, index}))
+                        const group = assignments
+                          .map((r, index) => ({ ...r, index }))
                           .filter((r) => r.group === a.group)
                           .sort(
                             (x, y) => x.order - y.order || x.index - y.index,
@@ -461,7 +489,9 @@ export function ContentEditor({
                           </button>
                         );
                       })}
-                      <Link href={"/admin/content/people/" + a.personId}>Edit name & photo</Link>
+                      <Link href={"/admin/content/people/" + a.personId}>
+                        Edit name & photo
+                      </Link>
                     </div>
                     <button
                       onClick={() =>
@@ -502,6 +532,21 @@ export function ContentEditor({
                   patch({ image, ...(alt ? { alt } : {}) }),
                 )}
               </div>
+              {d.image && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Remove this photo from the draft? The original file will be kept.",
+                      )
+                    )
+                      patch({ image: "", alt: "" });
+                  }}
+                >
+                  Remove photo
+                </button>
+              )}
               <label>
                 Image description
                 <input
@@ -524,18 +569,40 @@ export function ContentEditor({
           {!["settings", "people", "committee", "campaign"].includes(kind) && (
             <>
               <h2>Content blocks</h2>
+              {(kind === "gallery" || kind === "event") && (
+                <button
+                  onClick={() =>
+                    patch({
+                      blocks: [
+                        ...blocks,
+                        { kind: "image", text: "", value: "" },
+                      ],
+                    })
+                  }
+                >
+                  + Add photo
+                </button>
+              )}
               {blocks.map((b, i) => (
                 <section className="opBox" key={i}>
                   <label>
                     Block {i + 1}
                     <select
                       value={b.kind}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        if (
+                          b.kind === "image" &&
+                          b.value &&
+                          !confirm(
+                            "Replace this image block? The original file will be kept.",
+                          )
+                        )
+                          return;
                         update(i, {
                           kind: e.target.value as Block["kind"],
                           value: "",
-                        })
-                      }
+                        });
+                      }}
                     >
                       {[
                         "paragraph",
@@ -603,6 +670,10 @@ export function ContentEditor({
                     </button>
                     <button
                       onClick={() =>
+                        (b.kind !== "image" ||
+                          confirm(
+                            "Remove this photo from the draft? The original file will be kept.",
+                          )) &&
                         patch({ blocks: blocks.filter((_, j) => j !== i) })
                       }
                     >

@@ -20,6 +20,7 @@ export type Field = {
   max?: number;
 };
 export type EventOptions = {
+  removed?: boolean;
   feature?: "auto" | "pin" | "hide";
   state?: "scheduled" | "paused" | "cancelled" | "postponed";
   team?: boolean;
