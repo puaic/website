@@ -152,6 +152,8 @@ try {
     const route = await context.request.get("/events/" + slug);
     const html = await route.text();
     assert.equal(html.includes("Local portal check"), stage !== "removed");
+    const calendar = await (await context.request.get("/events")).text();
+    assert.equal(calendar.includes(slug), stage !== "removed");
     console.log("Event", stage);
   }
   const response = await context.request.post("/api/cms", {
@@ -170,6 +172,20 @@ try {
   });
   assert.equal(response.status(), 200);
   const fixture = await response.json();
+  const visible = async () =>
+    (await (await context.request.get("/gallery/" + slug)).text()).includes(
+      "Local photo test",
+    );
+  assert.equal(await visible(), false);
+  for (const action of ["publish", "withdraw"]) {
+    const changed = await context.request.post("/api/cms", {
+      headers: { origin: baseURL },
+      data: { action, kind: "gallery", ...fixture },
+    });
+    assert.equal(changed.status(), 200);
+    fixture.version = (await changed.json()).version;
+    assert.equal(await visible(), action === "publish");
+  }
   await page.goto("/admin/content/gallery");
   const tile = page.locator('.photoGrid a[href$="' + fixture.id + '"]');
   await expect(tile.locator("img")).toBeVisible();

@@ -8,6 +8,7 @@ import { modules, type Kind } from "@/lib/cms";
 import {
   catalog,
   entry,
+  profileDrafts,
   versionList,
   revision,
   published,
@@ -109,7 +110,7 @@ export async function Publishing({
           ? await entry(id)
           : undefined;
     if (id !== "new" && (!doc || doc.kind !== section)) notFound();
-    const [site, history, images, events, live] = await Promise.all([
+    const [site, history, images, events, live, profiles] = await Promise.all([
       section === "committee" ? published() : undefined,
       doc ? versionList(id) : [],
       ["committee", "campaign", "settings"].includes(section)
@@ -122,6 +123,7 @@ export async function Publishing({
       doc?.live && doc.live !== doc.version
         ? revision(id, doc.live)
         : undefined,
+      section === "committee" ? profileDrafts() : undefined,
     ]);
     if (site?.offline) return <p role="alert">Content store unavailable</p>;
     const parent =
@@ -147,15 +149,13 @@ export async function Publishing({
           revision: v.revision,
           date: dateLabel(v.created_at),
         }))}
-        people={await Promise.all(
-          (site?.items ?? [])
-            .filter((i) => i.kind === "people")
-            .map(async (i) => ({
-              id: i.id,
-              label: i.data.title,
-              record: await entry(i.id),
-            })),
-        )}
+        people={(site?.items ?? [])
+          .filter((i) => i.kind === "people")
+          .map((i) => ({
+            id: i.id,
+            label: i.data.title,
+            record: profiles?.get(i.id),
+          }))}
         assets={[
           ...images.map((i) => ({ id: "/api/media/" + i.id, label: i.alt })),
           { id: "/titanic.jpg", label: "RMS Titanic" },

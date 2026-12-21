@@ -1,3 +1,4 @@
+import { invalidatePublic } from "@/lib/server/public-cache";
 import { z } from "zod";
 import { currentAdmin } from "@/lib/server/auth";
 import { bodyOf, configured, limit, requireFresh } from "@/lib/server/security";
@@ -35,13 +36,14 @@ export async function POST(req: Request) {
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
     };
-    if (a.action === "save")
-      return Response.json(
-        { slug: await saveEvent(actor, a.event) },
-        { headers },
-      );
+    if (a.action === "save") {
+      const slug = await saveEvent(actor, a.event);
+      invalidatePublic("events");
+      return Response.json({ slug }, { headers });
+    }
     if (a.action === "decide") {
       await decide(actor, a.slug, a.reference, a.status);
+      invalidatePublic("events");
       return Response.json({ ok: true }, { headers });
     }
     if (a.format) requireFresh(actor);

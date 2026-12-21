@@ -406,6 +406,9 @@ small {
     transparent
   );
 }
+@media (max-width: 600px) {
+  .field { background-image: url(/neural-small.webp); }
+}
 .field:has(.live) {
   background: none;
 }

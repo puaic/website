@@ -1,4 +1,4 @@
-import { published } from "@/lib/server/cms";
+import { publicSite } from "@/lib/server/cms";
 import { EventDetail } from "@/components/EventDetail";
 import { getEvent } from "@/lib/public-event";
 type Props = { params: Promise<{ slug: string }> };
@@ -18,7 +18,7 @@ export async function generateMetadata({ params }: Props) {
   };
 }
 export default async function Detail({ params }: Props) {
-  const [e, site] = await Promise.all([getEvent(params), published()]);
+  const [e, site] = await Promise.all([getEvent(params), publicSite()]);
   return (
     <EventDetail
       e={e}

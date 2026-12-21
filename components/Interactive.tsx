@@ -99,6 +99,7 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
       <Link
         key={url}
         href={url}
+        prefetch={url === "/about" && path !== url ? true : null}
         aria-current={
           path === url || path.startsWith(url + "/") ? "page" : undefined
         }

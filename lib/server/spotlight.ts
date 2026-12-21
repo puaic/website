@@ -7,9 +7,8 @@ import {
   type Preferences,
 } from "../spotlight";
 import type { ClubEvent } from "../events";
-import { db, rows, verifiedTarget } from "./db";
-import { listEvents } from "./store";
-import type { Content } from "../cms";
+import { publicSite } from "./cms";
+import { calendar } from "../public-event";
 export function feed(
   items: ClubEvent[],
   p: Preferences = defaults,
@@ -21,25 +20,12 @@ export function feed(
     events: selectEvents(items, p, now).map((e) => summary(e, p, now)),
   };
 }
-let pending: Promise<FeedData> | undefined;
-async function load() {
-  await verifiedTarget();
-  const list = await rows<{ kind: string; payload: Content | string }>(
-    db(),
-    "SELECT d.kind,v.payload FROM cms_documents d JOIN cms_versions v ON d.id=v.doc_id AND d.live_version=v.revision WHERE d.kind IN ('home','settings') AND d.deleted_at IS NULL",
-  );
-  const read = (kind: string) => {
-    const data = list.find((i) => i.kind === kind)?.payload;
-    if (!data) throw Error();
-    return typeof data === "string" ? (JSON.parse(data) as Content) : data;
-  };
-  if (read("settings").maintenance)
-    return feed([], { ...defaults, enabled: false });
-  const settings = read("home").spotlight || defaults;
-  return feed(settings.enabled ? await listEvents(true, true) : [], settings);
-}
-export function liveFeed() {
-  return (pending ??= load().finally(() => {
-    pending = undefined;
-  }));
+export async function liveFeed() {
+  const [site, events] = await Promise.all([publicSite(), calendar()]);
+  if (site.offline) throw Error("Spotlight unavailable");
+  const settings = site.items.find((i) => i.kind === "settings")?.data;
+  const home = site.items.find((i) => i.kind === "home")?.data;
+  if (!settings || !home) throw Error("Missing publication settings");
+  if (settings.maintenance) return feed([], { ...defaults, enabled: false });
+  return feed(events, home.spotlight);
 }

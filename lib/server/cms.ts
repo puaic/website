@@ -1,3 +1,4 @@
+import { cachedPublic } from "./public-cache";
 import "server-only";
 import { randomUUID } from "node:crypto";
 import { cache } from "react";
@@ -41,6 +42,15 @@ function map(r: Row): Entry {
 }
 const select =
   "SELECT d.id,d.kind,d.version_no AS version,d.live_version AS live,d.deleted_at IS NOT NULL AS deleted,v.payload FROM cms_documents d JOIN cms_versions v ON v.doc_id=d.id AND v.revision=";
+// One bounded read for the committee editor, including current photo drafts.
+export async function profileDrafts() {
+  const profiles = await rows<Row>(
+    db(),
+    select +
+      "d.version_no WHERE d.kind='people' AND d.deleted_at IS NULL AND d.live_version IS NOT NULL LIMIT 1000",
+  );
+  return new Map(profiles.map((row) => [row.id, map(row)]));
+}
 export async function entry(id: string, c: SQL = db(), lock = false) {
   const [r] = await rows<Row>(
     c,
@@ -198,13 +208,26 @@ export async function change(actor: Actor, x: Change) {
       ).length
     )
       throw new Problem("Publish the event before its feature.");
-    for (const src of references(data))
-      if (
-        src.startsWith("/api/media/") &&
-        !(await rows(c, "SELECT 1 FROM cms_media WHERE id=?", [src.slice(11)]))
-          .length
-      )
-        throw new Problem("Unknown image.");
+    const media = [
+      ...new Set(
+        references(data)
+          .filter((src) => src.startsWith("/api/media/"))
+          .map((src) => src.slice(11)),
+      ),
+    ];
+    if (
+      media.length &&
+      (
+        await rows(
+          c,
+          "SELECT id FROM cms_media WHERE id IN (" +
+            media.map(() => "?").join(",") +
+            ")",
+          media,
+        )
+      ).length !== media.length
+    )
+      throw new Problem("Unknown image.");
     const live = hiding ? null : publishing ? version : (old?.live ?? null);
     if (old)
       await c.execute(
@@ -251,28 +274,44 @@ export type SiteData = {
   active: string;
   offline: boolean;
 };
-export const published = cache(async (): Promise<SiteData> => {
+async function readPublished() {
+  await verifiedTarget();
+  const list = await rows<Row & { committee_id: string }>(
+    db(),
+    "SELECT d.id,d.kind,v.payload,s.committee_id FROM cms_documents d JOIN cms_versions v ON v.doc_id=d.id AND v.revision=d.live_version CROSS JOIN cms_state s WHERE s.singleton=1 AND d.deleted_at IS NULL ORDER BY d.updated_at DESC,d.id LIMIT 1001",
+  );
+  if (!list.length || list.length > 1000) throw Error();
+  return {
+    active: list[0].committee_id,
+    offline: false,
+    items: list.map((r) => ({
+      id: r.id,
+      kind: r.kind,
+      data: decode(r.payload),
+    })),
+  };
+}
+async function readSite(shared: boolean): Promise<SiteData> {
   if (!cmsEnabled())
     return { items: baseline, active: "term-2026", offline: false };
   await connection();
   try {
-    await verifiedTarget();
-    const list = await rows<Row & { committee_id: string }>(
-      db(),
-      "SELECT d.id,d.kind,v.payload,s.committee_id FROM cms_documents d JOIN cms_versions v ON v.doc_id=d.id AND v.revision=d.live_version CROSS JOIN cms_state s WHERE s.singleton=1 AND d.deleted_at IS NULL ORDER BY d.updated_at DESC,d.id LIMIT 1001",
-    );
-    if (!list.length || list.length > 1000) throw Error();
+    const snapshot = shared
+      ? await cachedPublic("content", readPublished)
+      : await readPublished();
+    // Publication windows are evaluated after every cache hit.
     return {
-      active: list[0].committee_id,
-      offline: false,
-      items: list
-        .map((r) => ({ id: r.id, kind: r.kind, data: decode(r.payload) }))
-        .filter((r) => r.kind === "committee" || visible(r.data)),
+      ...snapshot,
+      items: snapshot.items.filter(
+        (r) => r.kind === "committee" || visible(r.data),
+      ),
     };
   } catch {
     return { items: [], active: "", offline: true };
   }
-});
+}
+export const published = cache(() => readSite(false));
+export const publicSite = cache(() => readSite(true));
 export function overlay(site: SiteData, item: Publication): SiteData {
   return {
     ...site,

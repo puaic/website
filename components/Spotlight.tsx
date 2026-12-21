@@ -38,13 +38,15 @@ export function SpotlightProvider({
     if (preview) return;
     let active = true,
       pending = false,
-      last = 0,
+      last = performance.now(),
+      latest = initial,
       timer: ReturnType<typeof setTimeout>;
     const channel =
       typeof BroadcastChannel !== "undefined"
         ? new BroadcastChannel("puaic-events")
         : null;
     function schedule(d: FeedData) {
+      latest = d;
       clearTimeout(timer);
       const delay = Math.min(
         55000,
@@ -84,19 +86,25 @@ export function SpotlightProvider({
     }
     function focus() {
       if (document.hidden) clearTimeout(timer);
-      else if (!pending) void refresh();
+      else if (!pending) {
+        if (performance.now() - last > 1500) void refresh();
+        else schedule(latest);
+      }
+    }
+    function restored(e: PageTransitionEvent) {
+      if (e.persisted) void refresh();
     }
     schedule(initial);
     document.addEventListener("visibilitychange", focus);
     window.addEventListener("focus", focus);
-    window.addEventListener("pageshow", focus);
+    window.addEventListener("pageshow", restored);
     channel?.addEventListener("message", refresh);
     return () => {
       active = false;
       clearTimeout(timer);
       channel?.close();
       window.removeEventListener("focus", focus);
-      window.removeEventListener("pageshow", focus);
+      window.removeEventListener("pageshow", restored);
       document.removeEventListener("visibilitychange", focus);
     };
   }, [initial, preview]);
