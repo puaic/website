@@ -59,7 +59,7 @@ export function Logo() {
     </Link>
   );
 }
-const defaultMore = ["Research", "Gallery", "News", "History", "Membership"];
+const defaultMore = ["Research", "Gallery", "History", "Membership"];
 export function Header({ more = defaultMore }: { more?: string[] } = {}) {
   const path = usePathname();
   const [open, menu] = useState(false),
@@ -153,7 +153,7 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
               More <ChevronDown size={15} />
             </button>
             <div id="more" hidden={!expanded}>
-              {more.map(item)}
+              {more.filter((n) => n.trim().toLowerCase() !== "news").map(item)}
             </div>
           </div>
           {item("Contact")}

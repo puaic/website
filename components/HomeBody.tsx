@@ -47,12 +47,6 @@ export async function HomeBody({
     people: !site.offline && (
       <PeoplePreview directory={roster(site).directory} />
     ),
-    news: !site.offline && (
-      <>
-        <Title label="Announcements" title="Club news" />
-        <Feed site={site} kind="news" limit={4} />
-      </>
-    ),
     membership: <Involve />,
   };
   const order = d?.sections?.split(",").map((k) => k.trim()) || [
@@ -111,12 +105,11 @@ export async function HomeBody({
             <Blocks data={{ ...d, url: undefined }} />
           </section>
         ) : null}
-        {order.map((k) =>
+        {order.filter((k) => k !== "news").map((k) =>
           content[k] ? (
             <section
               key={k}
               id={k}
-              className={k === "news" ? "split" : undefined}
             >
               {content[k]}
             </section>

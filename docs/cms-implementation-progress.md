@@ -31,3 +31,13 @@ Branch feature/puaic-complete-cms. GitHub verification after pushing 60956ab sho
 Local lint, strict types, build, 7 unit tests, 3 security tests, SQL, workspace and CMS integration tests, both spotlight tests and 11 browser tests in each of dev and local production mode passed. Eight spotlight widths and synthetic desktop and mobile screenshots were checked. Runtime npm audit reported zero known issues. Added a paginated participant waitlist, reviewed the staged source and formatted the changed modules. See ADMIN-GUIDE-BN.md, cms-security-review.md and the incomplete-requirements register in cms-coverage.md.
 
 Development delivery only. Preserve the gate on production. Resume at the open items in the coverage register, beginning with authentication freshness, restricted media verification, recovery and old-writer compatibility. Do not repeat the baseline import or provision a new instance.
+
+
+## Simplified CMS navigation ? December 2026
+
+Reused existing editors and publication APIs under Events, Committee and Website Content. Settings/help is secondary. Event recap editing is linked from the same event and binds to its slug. Gallery uses published gallery image blocks and published event recap image references with source deduplication and the existing Albums layout. Contact storage and submissions are unchanged. Committee movement changes only within-group order, with links to the existing person/photo editor. Website Content groups existing editors and the Contact Inbox. News records remain stored, but public routes, sitemap, menus and homepage sections are removed. Text formatting uses a constrained Markdown toolbar and React rendering with escaped HTML and safe links. Existing block formatting and revision history are retained.
+
+No database migrations, production data changes or production deployment are part of this change. Authenticated TiDB workflows require separate isolated runtime verification if no local test database is available.
+
+
+Verification for the simplified CMS: lint, strict types, production build, seven existing unit tests, three security tests and three targeted order/gallery/rich-text tests passed. Browser regression passed eleven unchanged cases in both development and local production. The legacy News expectation was updated to 404 and the affected crawl test rerun. Synthetic editor checks at 320, 390, 900 and 1440 pixels covered menus, keyboard movement, preserved role payloads and the formatting toolbar. Temporary editor test routes were removed. Actual cloud-authenticated Save/Publish, exports and Contact Inbox contents were not exercised again; existing storage and authorization paths are unchanged.

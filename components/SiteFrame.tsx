@@ -66,7 +66,6 @@ export function SiteFrame({
               <Link href="/projects">Projects</Link>
               <Link href="/research">Research</Link>
               <Link href="/gallery">Gallery</Link>
-              <Link href="/news">News</Link>
               {site.items
                 .filter((i) => i.kind === "pages" && i.data.featured)
                 .slice(0, 10)

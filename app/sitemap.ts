@@ -10,13 +10,12 @@ export default async function sitemap() {
   return Array.from(
     new Set([
       "/",
-      ...Object.keys(pages).map((p) => "/" + p),
+      ...Object.keys(pages).filter((p) => p !== "news").map((p) => "/" + p),
       "/events",
       ...site.items
         .filter((i) =>
           [
             "people",
-            "news",
             "research",
             "projects",
             "pages",

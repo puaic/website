@@ -5,7 +5,7 @@ import { publicPath, type Kind } from "@/lib/cms";
 type Props = { params: Promise<{ page: string; slug: string }> };
 async function article({ params }: Props) {
   const { page, slug } = await params;
-  if (!["news", "gallery", "research", "projects", "pages"].includes(page))
+  if (!["gallery", "research", "projects", "pages"].includes(page))
     notFound();
   const site = await published();
   if (site.items.some((i) => i.kind === "settings" && i.data.maintenance))

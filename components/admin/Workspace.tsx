@@ -94,6 +94,7 @@ export async function Workspace({
   const tool =
     cms &&
     [
+      "settings",
       "help",
       "inbox/contact",
       "inbox/membership",
@@ -302,6 +303,11 @@ export async function Workspace({
                       )}
                     </div>
                   )}
+                  {cms && event && <div className="opBox">
+                    <h2>Post-event photos & recap</h2>
+                    <p>Published recap photos also appear in Gallery. Removing an event from public view keeps its registrations.</p>
+                    <Link href={"/admin/content/event?slug=" + event.slug}>Edit recap & photos</Link>
+                  </div>}
                   <Editor
                     posters={posters}
                     key={(event?.slug ?? "new") + "-" + restore}

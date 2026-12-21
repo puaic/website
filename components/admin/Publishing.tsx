@@ -1,7 +1,7 @@
 import { loadEvent, listEvents } from "@/lib/server/store";
 import { EventDetail } from "../EventDetail";
 import Link from "@/components/FeedbackLink";
-import { notFound } from "next/navigation";
+import { notFound, redirect } from "next/navigation";
 import { modules, type Kind } from "@/lib/cms";
 import {
   catalog,
@@ -94,6 +94,17 @@ export async function Publishing({
 }) {
   const [, section = "all", id, extra] = path.split("/");
   if (extra || actor.role === "reviewer") notFound();
+  if (section === "all") {
+    const shortcuts = [
+      ["home", "Homepage"], ["intro", "About / History"], ["intro?q=contact", "Contact"],
+      ["campaign", "Membership Campaigns"], ["projects", "Projects"],
+      ["research", "Research"], ["pages", "Custom pages"], ["gallery", "Gallery"],
+    ].filter(([key]) => actor.role === "owner" || key !== "campaign");
+    return <><h1>Website Content</h1><div className="opButtons">
+      {shortcuts.map(([key, label]) => <Link className="btn secondary" key={key} href={"/admin/content/" + key}>{label}</Link>)}
+      {actor.role === "owner" && <Link className="btn secondary" href="/admin/inbox/contact">Contact Inbox</Link>}
+    </div></>;
+  }
   const kind = kindSchema.safeParse(section);
   if (id) {
     if (!kind.success) notFound();
@@ -120,8 +131,14 @@ export async function Publishing({
         : undefined,
     ]);
     if (site?.offline) return <p role="alert">Content store unavailable</p>;
+    const parent = section === "event"
+      ? await loadEvent(doc?.data.slug || String(query.slug || ""), false)
+      : null;
+    if (section === "event" && !parent) notFound();
     return (
       <ContentEditor
+        remove={query.remove === "1"}
+        initial={parent ? { title: parent.title + " recap", slug: parent.slug } : undefined}
         events={events}
         key={id + "-" + doc?.version}
         kind={kind.data}
@@ -145,6 +162,15 @@ export async function Publishing({
     );
   }
   if (!kind.success && section !== "all" && section !== "trash") notFound();
+  if (section === "event" && query.slug) {
+    const slug = String(query.slug);
+    if (!(await loadEvent(slug, false))) notFound();
+    const [doc] = await rows<{id:string}>(db(),
+      "SELECT d.id FROM cms_documents d JOIN cms_versions v ON v.doc_id=d.id AND v.revision=d.version_no WHERE d.kind='event' AND d.deleted_at IS NULL AND JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.slug'))=? LIMIT 1", [slug]);
+    // Open a recap bound to the event slug without changing any saved records.
+    if (doc) redirect("/admin/content/event/" + doc.id);
+    redirect("/admin/content/event/new?slug=" + encodeURIComponent(slug));
+  }
   const page = pageIndex(query),
     search = String(query.q || "").slice(0, 100);
   const result = await catalog(
@@ -172,6 +198,10 @@ export async function Publishing({
           </Link>
         )}
       </div>
+      {section === "committee" && <div className="opButtons">
+        <Link href="/admin/content/people">Edit names & photos</Link>
+        <Link href="/admin/content/people/new">Add person</Link>
+      </div>}
       <form className="opButtons">
         <input
           aria-label="Search titles"
@@ -185,17 +215,19 @@ export async function Publishing({
       {result.items
         .filter(
           (i) =>
-            actor.role === "owner" ||
-            !["settings", "campaign", "committee"].includes(i.kind),
+            !(i.kind === "intro" && i.data.slug === "news") &&
+            (actor.role === "owner" ||
+            !["settings", "campaign", "committee"].includes(i.kind)),
         )
         .map((i) => (
-          <Link
+          <div
             className="deskRow"
             key={i.id}
-            href={"/admin/content/" + i.kind + "/" + i.id}
           >
             <span>{modules[i.kind as Kind]}</span>
             <strong>{i.data.title}</strong>
+            <div><div className="opButtons"><Link href={"/admin/content/" + i.kind + "/" + i.id}>Edit</Link>
+            {!i.deleted && !["home", "settings", "intro"].includes(i.kind) && <Link href={"/admin/content/" + i.kind + "/" + i.id + "?remove=1"}>Remove</Link>}</div>
             <small>
               {i.deleted
                 ? "In bin"
@@ -205,8 +237,8 @@ export async function Publishing({
                     ? "Draft changes"
                     : "Draft"}{" "}
               · v{i.version} ↗
-            </small>
-          </Link>
+            </small></div>
+          </div>
         ))}
       <nav className="opButtons">
         {page > 0 && <Link href={url + (page - 1)}>Previous</Link>}

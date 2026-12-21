@@ -1,3 +1,4 @@
+import { PublishedGallery } from "./PublishedGallery";
 import { MessageForm } from "./MessageForm";
 import { cmsEnabled } from "@/lib/server/cms";
 import type { SiteData } from "@/lib/server/cms";
@@ -41,7 +42,7 @@ export function PageBody({
     contact: () => (
       <Contact settings={site.items.find((i) => i.kind === "settings")?.data} />
     ),
-    gallery: () => <Feed site={site} kind="gallery" />,
+    gallery: () => <PublishedGallery site={site} />,
     news: () => <Feed site={site} kind="news" />,
     membership: () => (
       <Membership open={site.items.some((i) => i.kind === "campaign")} />

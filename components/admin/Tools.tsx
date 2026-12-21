@@ -22,6 +22,18 @@ export async function Tools({
       {n > 25 && <Link href={"?page=" + (page + 1)}>Next</Link>}
     </nav>
   );
+  if (path === "settings")
+    return <><h1>Settings & help</h1><div className="opButtons">
+      <Link href="/admin/media">Media library</Link>
+      <Link href="/admin/content/trash">Recycle bin</Link>
+      {actor.role === "owner" && <>
+        <Link href="/admin/content/settings">Website settings</Link>
+        <Link href="/admin/access">Administrators</Link>
+        <Link href="/admin/audit">Activity log</Link>
+        <Link href="/admin/inbox/membership">Membership applications</Link>
+      </>}
+      <Link href="/admin/help">Help</Link>
+    </div></>;
   if (path === "help")
     return (
       <article lang="bn">

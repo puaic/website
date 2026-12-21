@@ -11,7 +11,6 @@ const pages = [
   "/about",
   "/contact",
   "/research",
-  "/news",
   "/history",
   "/credits",
   "/gallery",
@@ -102,12 +101,16 @@ test("site crawl, event metadata and legacy links", async ({
     "upcoming",
     "past",
     "contact",
-    "news",
   ]) {
     const res = await request.get("/" + file + ".html");
     expect(res.status(), file).toBe(200);
     expect(res.url()).not.toContain(".html");
   }
+  for (const url of ["/news", "/news.html", "/news/meet-the-committee"]) {
+    expect((await request.get(url)).status()).toBe(404);
+  }
+  await page.goto("/");
+  await expect(page.locator('header a[href="/news"], footer a[href="/news"]')).toHaveCount(0);
   await page.goto("/events/titanic");
   await expect(page.locator('meta[property="og:title"]')).toHaveAttribute(
     "content",

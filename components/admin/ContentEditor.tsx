@@ -1,4 +1,7 @@
 "use client";
+import { moveAppointment } from "@/lib/committee-order";
+import Link from "@/components/FeedbackLink";
+import { RichField } from "./RichField";
 import { SpotlightSettings } from "./SpotlightSettings";
 import type { ClubEvent } from "@/lib/events";
 import { useState, useTransition } from "react";
@@ -76,7 +79,11 @@ export function ContentEditor({
   people,
   assets,
   events,
+  initial,
+  remove = false,
 }: {
+  remove?: boolean;
+  initial?: Content;
   events: ClubEvent[];
   kind: Kind;
   item?: Entry;
@@ -86,7 +93,7 @@ export function ContentEditor({
   assets: Option[];
 }) {
   const [d, set] = useState<Content>(
-    item?.data || {
+    item?.data || initial || {
       title: "",
       slug: "",
       ...(kind === "people" ? { category: "student" } : {}),
@@ -96,7 +103,7 @@ export function ContentEditor({
   const [manual, touch] = useState(!!item),
     [sending, wait] = useState(false),
     [error, report] = useState(""),
-    [review, show] = useState("");
+    [review, show] = useState(remove && item && !["home", "settings", "intro"].includes(kind) ? "trash" : "");
   const busy = sending || refreshing;
   const router = useRouter();
   const dirty = !item || JSON.stringify(d) !== JSON.stringify(item.data);
@@ -202,7 +209,7 @@ export function ContentEditor({
             URL slug
             <input
               disabled={
-                !!item && (fixed || kind === "committee" || kind === "event")
+                (!!item && (fixed || kind === "committee")) || kind === "event"
               }
               value={d.slug}
               onChange={(e) => {
@@ -233,7 +240,7 @@ export function ContentEditor({
                   : kind === "people" && k === "highlight"
                     ? "Batch"
                     : labels[k] || k[0].toUpperCase() + k.slice(1)}
-                {["summary", "body", "questions", "achievements"].includes(
+                {k === "body" ? <RichField value={value} onChange={(body) => patch({body})}/> : ["summary", "body", "questions", "achievements"].includes(
                   k,
                 ) ? (
                   <textarea
@@ -278,7 +285,7 @@ export function ContentEditor({
                 onChange={(spotlight) => patch({ spotlight })}
               />
               <h2>Homepage order</h2>
-              {parts.map((p, i) => (
+              {parts.filter((p) => p !== "news").map((p, i) => (
                 <div className="opButtons" key={p}>
                   <strong>{p}</strong>
                   <button
@@ -301,7 +308,7 @@ export function ContentEditor({
                 </div>
               ))}
               {sections
-                .filter((p) => !parts.includes(p))
+                .filter((p) => p !== "news" && !parts.includes(p))
                 .map((p) => (
                   <button
                     key={p}
@@ -320,6 +327,7 @@ export function ContentEditor({
                 Activation replaces the current session. Previous appointments
                 stay in the archive.
               </p>
+              <p><Link href="/admin/content/people">Edit names and photos</Link></p>
               {assignments.map((a, i) => {
                 const update = (change: Partial<typeof a>) =>
                   patch({
@@ -371,6 +379,21 @@ export function ContentEditor({
                         }
                       />
                     </label>
+                    <div className="opButtons">
+                      {(["Up", "Down"] as const).map((label) => {
+                        const group = assignments.map((r, index) => ({...r, index}))
+                          .filter((r) => r.group === a.group)
+                          .sort((x, y) => x.order - y.order || x.index - y.index);
+                        const at = group.findIndex((r) => r.index === i);
+                        const target = at + (label === "Up" ? -1 : 1);
+                        return <button key={label} aria-label={label + " " + (people.find((p) => p.id === a.personId)?.label || "appointment") + " in " + a.group}
+                          disabled={target < 0 || target >= group.length}
+                          onClick={() => {
+                            patch({assignments: moveAppointment(assignments,i,label === "Up" ? -1 : 1)});
+                          }}>{label}</button>;
+                      })}
+                      <Link href={"/admin/content/people/" + a.personId}>Edit name & photo</Link>
+                    </div>
                     <button
                       onClick={() =>
                         patch({
@@ -460,10 +483,8 @@ export function ContentEditor({
                       : b.kind === "faq"
                         ? "Question"
                         : "Text"}
-                    <textarea
-                      value={b.text}
-                      onChange={(e) => update(i, { text: e.target.value })}
-                    />
+                    {b.kind === "paragraph" ? <RichField value={b.text} onChange={(text)=>update(i,{text})}/> :
+                    <textarea value={b.text} onChange={(e)=>update(i,{text:e.target.value})}/>}
                   </label>
                   {b.kind === "image" ? (
                     <label>
@@ -564,19 +585,19 @@ export function ContentEditor({
                 rel="noreferrer"
                 href={"/admin/preview/" + item.id}
               >
-                Content preview ↗
+                Preview ↗
               </a>
-              {(kind !== "committee" || item.live) && (
+              {kind !== "committee" && (
                 <button
                   disabled={busy || item.live === item.version}
                   onClick={() => show("publish")}
                 >
-                  Review & publish
+                  Publish
                 </button>
               )}
               {kind === "committee" && (
                 <button onClick={() => show("activate")}>
-                  Review activation
+                  Publish committee
                 </button>
               )}
               {!fixed && (
@@ -584,7 +605,7 @@ export function ContentEditor({
                   {item.live && (
                     <button onClick={() => show("withdraw")}>Unpublish</button>
                   )}
-                  <button onClick={() => show("trash")}>Move to bin</button>
+                  <button onClick={() => show("trash")}>Remove</button>
                 </>
               )}
             </>
