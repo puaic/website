@@ -5,7 +5,7 @@ import { notFound } from "next/navigation";
 type Props = { params: Promise<{ page: string }> };
 async function data({ params }: Props) {
   const { page } = await params;
-  if (!Object.hasOwn(pages, page)) notFound();
+  if (page === "news" || !Object.hasOwn(pages, page)) notFound();
   const site = await published(),
     d = site.items.find(
       (i) => i.kind === "intro" && i.data.slug === page,

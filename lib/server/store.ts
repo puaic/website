@@ -72,7 +72,7 @@ export async function listEvents(publicOnly: boolean, activeOnly = false) {
         : eventSelect() + " WHERE stage <> 'draft' ORDER BY starts_at LIMIT 500"
       : eventSelect() + " ORDER BY updated_at DESC LIMIT 500",
   );
-  return list.map((e) => mapEvent(e));
+  return list.map((e) => mapEvent(e)).filter(e=>!publicOnly || !e.options?.removed);
 }
 export async function loadEvent(
   slug: string,
@@ -86,6 +86,7 @@ export async function loadEvent(
     [slug],
   );
   if (!row || (publicOnly && row.stage === "draft")) return null;
+  if (publicOnly && row.settings && parse<{removed?:boolean}>(row.settings).removed) return null;
   const fields = await rows<{ definition: Field | string }>(
     c,
     "SELECT definition FROM form_fields WHERE event_slug=? AND revision=? ORDER BY position_no",

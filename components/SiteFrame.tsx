@@ -34,16 +34,11 @@ export function SiteFrame({
         {children}
       </main>
       <footer>
-        <div className="wrap between footerTitle">
-          <strong>{settings?.title || "Presidency University AI Club"}</strong>
-          <a className="textLink" href="#main">
-            Back to top ↑
-          </a>
-        </div>
         <div className="wrap">
           <div className="foot">
             <div>
               <Logo />
+              <h2>{settings?.title || "Presidency University AI Club"}</h2>
               <p>
                 {settings?.footer ||
                   "A student community for AI learning, research and practical projects."}
@@ -71,7 +66,6 @@ export function SiteFrame({
               <Link href="/projects">Projects</Link>
               <Link href="/research">Research</Link>
               <Link href="/gallery">Gallery</Link>
-              <Link href="/news">News</Link>
               {site.items
                 .filter((i) => i.kind === "pages" && i.data.featured)
                 .slice(0, 10)
@@ -95,7 +89,8 @@ export function SiteFrame({
             <span>
               © {new Date().getFullYear()} Presidency University AI Club
             </span>
-            <Link href="/credits">Website credits</Link>
+            <a href="https://www.golammonayem.com/">Developer</a>
+            <a href="#main">Back to top ↑</a>
           </div>
         </div>
       </footer>

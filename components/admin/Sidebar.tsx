@@ -1,67 +1,100 @@
 "use client";
 import Link from "@/components/FeedbackLink";
 import { usePathname } from "next/navigation";
-import { useState } from "react";
-import { modules, type Kind } from "@/lib/cms";
+import { useRef } from "react";
+import {
+  CalendarDays,
+  Users,
+  IdCard,
+  Images,
+  Inbox,
+  PanelsTopLeft,
+  Settings,
+  Menu,
+  X,
+} from "lucide-react";
 import type { Role } from "@/lib/registration";
-const groups = [
-  ["Website", "home", "intro", "pages", "settings"],
-  ["Community", "people", "committee", "campaign"],
-  ["Activities", "event", "projects", "research", "news", "gallery"],
-];
+
+const sections = [
+  [
+    "Events",
+    CalendarDays,
+    "events",
+    /^(events|content\/event\b|dashboard|login|$)/,
+  ],
+  ["Committee", Users, "content/committee", /^content\/(committee|people)/],
+  [
+    "Membership",
+    IdCard,
+    "inbox/membership",
+    /^(inbox\/membership|content\/campaign)/,
+  ],
+  ["Gallery", Images, "content/gallery", /^content\/gallery/],
+  ["Contact Inbox", Inbox, "inbox/contact", /^inbox\/contact/],
+  [
+    "Website Content",
+    PanelsTopLeft,
+    "content",
+    /^content(?!\/(settings|trash))/,
+  ],
+  ["Settings", Settings, "settings", /.*/],
+] as const;
 export function Sidebar({ role }: { role: Role }) {
-  const [open, toggle] = useState(true),
-    path = usePathname();
-  function nav(url: string, label: string) {
-    return (
-      <Link
-        key={url}
-        href={"/admin/" + url}
-        aria-current={path === "/admin/" + url ? "page" : undefined}
-      >
-        {label}
-      </Link>
-    );
-  }
+  const drawer = useRef<HTMLDialogElement>(null);
+  const path = usePathname().replace(/^\/admin\/?/, "");
+  const active = sections.find((s) => s[3].test(path));
+  const nav = (
+    <nav aria-label="Administration">
+      {sections.map(([label, Icon, url]) => {
+        if (role === "reviewer" && url !== "events") return null;
+        if (
+          role !== "owner" &&
+          ["content/committee", "inbox/membership", "inbox/contact"].includes(
+            url,
+          )
+        )
+          return null;
+        return (
+          <Link
+            key={url}
+            href={"/admin/" + url}
+            onClick={() => drawer.current?.close()}
+            aria-current={active?.[2] === url ? "page" : undefined}
+          >
+            <Icon size={19} aria-hidden />
+            {label}
+          </Link>
+        );
+      })}
+    </nav>
+  );
   return (
     <aside className="deskNav">
-      <button aria-expanded={open} onClick={() => toggle(!open)}>
-        ☰ {open ? "Close menu" : "Menu"}
+      <div className="deskDesktop">{nav}</div>
+      <button
+        className="drawerToggle"
+        aria-haspopup="dialog"
+        onClick={() => drawer.current?.showModal()}
+      >
+        <Menu size={18} /> Menu
       </button>
-      {open && (
-        <nav aria-label="Administration">
-          {nav("events", "Event desk")}
-          {role !== "reviewer" && (
-            <>
-              {nav("content", "All content")}
-              {groups.map(([label, ...keys]) => (
-                <div key={label}>
-                  <small>{label}</small>
-                  {keys
-                    .filter(
-                      (k) =>
-                        role === "owner" ||
-                        !["settings", "committee", "campaign"].includes(k),
-                    )
-                    .map((k) => nav("content/" + k, modules[k as Kind]))}
-                </div>
-              ))}
-              {nav("media", "Media library")}
-              {nav("content/trash", "Recycle bin")}
-            </>
-          )}
-          {role === "owner" && (
-            <>
-              <small>Administration</small>
-              {nav("inbox/contact", "Contact inbox")}
-              {nav("inbox/membership", "Membership")}
-              {nav("access", "Administrators")}
-              {nav("audit", "Activity log")}
-            </>
-          )}
-          {nav("help", "Help · সহায়তা")}
-        </nav>
-      )}
+      <dialog
+        ref={drawer}
+        aria-label="Admin menu"
+        onClick={(e) => {
+          if (
+            e.target === drawer.current &&
+            e.clientX > e.currentTarget.getBoundingClientRect().right
+          )
+            drawer.current.close();
+        }}
+      >
+        <button onClick={() => drawer.current?.close()}>
+          <X size={18} />
+          Close menu
+        </button>
+        {nav}
+      </dialog>
     </aside>
   );
 }

@@ -1,3 +1,4 @@
+import { RichText, inline } from "./RichText";
 import Link from "@/components/FeedbackLink";
 import { Media } from "./Interactive";
 import { Go, Gallery } from "./Sections";
@@ -34,7 +35,7 @@ export function Blocks({ data: d }: { data: Content }) {
       {d.image && (
         <Picture src={d.image} alt={d.alt || d.title} focus={d.focus} />
       )}
-      {d.body && <p style={{ whiteSpace: "pre-line" }}>{d.body}</p>}
+      {d.body && <RichText text={d.body} />}
       {d.blocks?.map(({ kind, text, value }, i) => {
         switch (kind) {
           case "heading":
@@ -43,7 +44,7 @@ export function Blocks({ data: d }: { data: Content }) {
             return (
               <ul key={i}>
                 {text.split("\n").map((s, k) => (
-                  <li key={k}>{s}</li>
+                  <li key={k}>{inline(s)}</li>
                 ))}
               </ul>
             );
@@ -63,7 +64,7 @@ export function Blocks({ data: d }: { data: Content }) {
           case "image":
             return <Picture key={i} src={value} alt={text} />;
           default:
-            return <p key={i}>{text}</p>;
+            return <RichText key={i} text={text} />;
         }
       })}
       {d.url && <Go href={d.url}>{d.action || "Learn more"}</Go>}

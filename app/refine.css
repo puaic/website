@@ -334,36 +334,53 @@ footer:after {
   mask-image: linear-gradient(90deg, transparent, black);
   z-index: -1;
 }
-.footerTitle {
-  padding-top: 44px;
-  border-bottom: 1px solid var(--line);
-  padding-bottom: 22px;
-  margin-bottom: 0;
-  font: 600 clamp(23px, 2.4vw, 42px)/1.15 var(--display);
-  letter-spacing: -0.03em;
-}
-.footerTitle a {
-  letter-spacing: 0;
-}
 .foot {
-  padding: 36px 0;
+  display: grid;
+  grid-template-columns: 2.4fr 1fr 1fr 1fr;
+  padding: 30px 0 20px;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+}
+.foot h2 {
+  margin: 8px 0 2px;
+  font: 600 18px/1.25 var(--display);
+  letter-spacing: -0.02em;
+}
+.foot strong {
+  margin-bottom: 6px;
 }
 .foot address {
   font-size: 14px;
-  max-width: 36ch;
   margin: 0;
 }
 .foot p {
   font-size: 15px;
-  max-width: 38ch;
+  max-width: 50ch;
+  margin: 0;
 }
 .foot > div {
   gap: 4px;
+  justify-items: start;
 }
-.foot a:not(.logo) {
+.foot a:not(.logo),
+footer .bottom a {
   display: flex;
   align-items: center;
-  min-height: 44px;
+  min-height: 32px;
+}
+footer .bottom {
+  padding: 9px 0;
+  gap: 0 24px;
+  font-size: 14px;
+}
+footer .bottom span {
+  margin-right: auto;
+}
+@media (max-width: 760px), (pointer: coarse) {
+  .foot a:not(.logo),
+  footer .bottom a {
+    min-height: 44px;
+  }
 }
 .formPage fieldset label {
   min-height: 44px;
@@ -487,9 +504,11 @@ footer:after {
   }
   .foot {
     grid-template-columns: 1fr 1fr;
+    gap: 16px;
   }
-  .foot a:not(.logo) {
-    min-height: 44px;
+  footer .bottom span {
+    flex-basis: 100%;
+    padding-top: 6px;
   }
   .foot > div:first-child,
   .foot > div:last-child {
@@ -498,7 +517,7 @@ footer:after {
   .foot > div:last-child {
     display: flex;
     flex-wrap: wrap;
-    gap: 6px 20px;
+    gap: 0 20px;
   }
   .foot > div:last-child strong {
     width: 100%;

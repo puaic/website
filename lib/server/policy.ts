@@ -58,6 +58,7 @@ export const editorSchema = z.object({
         .enum(["scheduled", "paused", "postponed", "cancelled"])
         .optional(),
       feature: z.enum(["pin", "hide", "auto"]).optional(),
+      removed: z.boolean().optional(),
       online: z.boolean().optional(),
       team: z.boolean().optional(),
       waitlist: z.boolean().optional(),
@@ -105,6 +106,7 @@ export function eventInput(data: unknown) {
     throw new Problem(
       "Open registration before the deadline. Close by the end and end after the start.",
     );
+  if (e.options?.removed && e.stage !== "archived") throw new Problem("A removed event must be closed.");
   if (e.options?.poster && !e.options.alt)
     throw new Problem("Add a poster description.");
   if (

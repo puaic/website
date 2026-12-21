@@ -7,8 +7,9 @@
   align-items: center;
   gap: 10px;
   flex-wrap: wrap;
-  padding: 10px 18px;
-  font: 700 13px/1.35 var(--sans);
+  padding: 5px 10px;
+  min-height: 27px;
+  font: 700 12px/1.35 var(--sans);
   background: #a5e8ff;
   color: #071228;
   text-align: center;
@@ -29,46 +30,53 @@
   text-decoration: underline;
 }
 .deskLayout {
-  display: grid;
-  grid-template-columns: 215px minmax(0, 1fr);
-  max-width: 1680px;
-  margin: auto;
+  margin-left: 232px;
 }
 .deskLayout .opBody {
-  margin: 0 auto;
-  min-width: 0;
-  padding-top: 42px;
-}
-.deskNav {
-  border-right: 1px solid var(--line);
-  padding: 22px 14px;
-  background: #070e21;
+  width: min(100%, 1240px);
+  padding: 28px clamp(18px, 3vw, 42px) 56px;
 }
 .deskNav nav {
-  position: sticky;
-  top: 50px;
-  max-height: 85svh;
+  display: grid;
+  gap: 5px;
+}
+.deskDesktop,
+.deskNav dialog {
+  width: 232px;
+  background: #080f23;
+  border: 0;
+  border-right: 1px solid var(--line);
+  padding: 20px 12px;
+}
+.deskDesktop {
+  position: fixed;
+  inset: 91px auto 0 0;
   overflow: auto;
-  padding: 8px 0;
 }
-.deskNav small {
-  display: block;
-  margin: 22px 10px 6px;
-  color: #9daed3;
-  font: 12px monospace;
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
+.operations .deskNav .drawerToggle {
+  display: none;
 }
-.operations .deskNav a {
-  display: block;
-  font-size: 15px;
-  padding: 9px 10px;
-  border-radius: 6px;
-  color: #e4ecff;
+.operations .deskNav nav a {
+  display: flex;
+  gap: 12px;
+  align-items: center;
+  color: #bac9e8;
+  font: 500 15px var(--sans);
+  padding: 13px;
+  border-radius: 8px;
 }
-.deskNav a:hover,
-.deskNav a[aria-current] {
-  background: #1d3476;
+.operations .deskNav nav a:hover {
+  color: white;
+  background: #101d3a;
+}
+.operations .deskNav nav a[aria-current] {
+  color: #fff;
+  background: #1c3271;
+  box-shadow: inset 3px 0 #81b7ff;
+}
+.deskNav nav svg,
+.manageIcon {
+  color: #92bdff;
 }
 .deskLayout
   :is(input:not([type="checkbox"], [type="radio"]), textarea, select) {
@@ -152,25 +160,6 @@
   overflow-wrap: anywhere;
 }
 @media (max-width: 1100px) {
-  .deskLayout {
-    display: block;
-  }
-  .deskNav {
-    padding: 10px 5%;
-    border-bottom: 1px solid var(--line);
-  }
-  .deskNav nav {
-    display: flex;
-    flex-wrap: wrap;
-    max-height: 210px;
-    position: static;
-  }
-  .deskNav nav div {
-    display: contents;
-  }
-  .deskNav small {
-    display: none;
-  }
   .deskEdit {
     grid-template-columns: minmax(0, 1fr);
   }
@@ -180,9 +169,6 @@
   }
 }
 @media (max-width: 650px) {
-  .deskNav nav {
-    max-height: 120px;
-  }
   .deskRow {
     display: block;
   }
@@ -193,9 +179,7 @@
   .deskRow small {
     text-align: left;
   }
-  .deskNav nav a {
-    padding: 8px;
-  }
+
   .deskLayout .opBox {
     padding: 12px;
   }
@@ -207,5 +191,316 @@
   }
   .deskLayout .opButtons > * {
     max-width: 100%;
+  }
+}
+
+.operations:has(.deskLayout) {
+  background: #050a19;
+  padding: 0;
+}
+.operations .opTop {
+  height: 64px;
+  padding: 0 24px;
+  gap: 10px;
+  position: sticky;
+  top: 27px;
+  z-index: 50;
+  background: #080f23;
+}
+.operations .opTop .logo {
+  width: 116px;
+}
+.operations .opTop .viewSite {
+  border: none;
+  background: transparent;
+}
+.operations h1,
+.operations.sign h1 {
+  font-size: clamp(28px, 2.5vw, 33px);
+  line-height: 1.2;
+  overflow-wrap: anywhere;
+}
+.operations h2 {
+  font-size: 21px;
+}
+.operations h3 {
+  font-size: 18px;
+}
+.operations .opTitle {
+  margin: 0 0 20px;
+  padding: 0;
+  gap: 12px;
+}
+.operations .eyebrow:empty,
+.operations .opButtons:empty {
+  display: none;
+}
+.operations .opSub {
+  margin: 26px 0 14px;
+}
+.operations .btn,
+.operations button:not(.btn),
+.operations .opLinks a,
+.operations .opButtons a:not(.btn),
+.operations .opBox > a:not(.btn) {
+  min-height: 38px;
+  padding: 8px 13px;
+  font: 600 14px/1.35 var(--sans);
+  border-radius: 7px;
+}
+.operations .opButtons a:not(.btn),
+.operations .opBox > a:not(.btn),
+.editLabel {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  background: #112042;
+  color: #b0d6ff;
+  border: 1px solid #304771;
+}
+.operations .opButtons,
+.operations .opLinks {
+  gap: 8px;
+}
+.operations form.opButtons input {
+  flex: 1;
+  min-width: 130px;
+  margin: 0;
+  padding: 9px 12px;
+}
+.operations .opBox {
+  padding: 18px;
+  margin-bottom: 14px;
+}
+.operations .opMetrics {
+  background: #0c1630;
+}
+.operations .opMetrics > div {
+  padding: 18px;
+}
+.operations .opMetrics strong {
+  font-size: 32px;
+}
+.operations .opMetrics span {
+  font-size: 14px;
+}
+.operations .opRow {
+  gap: 16px;
+  padding: 18px 0;
+  overflow-wrap: anywhere;
+}
+.operations .opRow > * {
+  min-width: 0;
+}
+.operations .deskRail {
+  top: 105px;
+  max-height: calc(100dvh - 125px);
+}
+.manageList,
+.manageMore,
+.photoGrid > a {
+  background: #0b142b;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  overflow: hidden;
+  margin-top: 18px;
+}
+.operations a.manageRow {
+  display: grid;
+  align-items: center;
+  grid-template-columns: auto 1fr auto;
+  gap: 16px;
+  padding: 17px 20px;
+  color: #f1f5ff;
+}
+.manageRow + .manageRow {
+  border-top: 1px solid var(--line);
+}
+.manageRow:hover,
+.photoGrid > a:hover,
+.manageMore summary:hover {
+  background: #101f40;
+}
+.manageRow:focus-visible,
+.photoGrid > a:focus-visible,
+.manageMore summary:focus-visible {
+  outline-offset: -3px;
+}
+.manageIcon {
+  display: grid;
+  place-items: center;
+  width: 40px;
+  height: 40px;
+  background: #14264b;
+  border-radius: 9px;
+}
+.manageRow strong,
+.photoGrid strong {
+  display: block;
+  font-size: 16px;
+}
+.manageRow small,
+.photoGrid small {
+  font-family: var(--sans);
+  text-transform: none;
+  letter-spacing: normal;
+  display: block;
+  color: #aebedc;
+  font-size: 14px;
+  line-height: 1.45;
+  margin-top: 3px;
+}
+.editLabel {
+  border-radius: 7px;
+  padding: 7px 13px;
+  font-size: 14px;
+  font-weight: 600;
+}
+.manageMore summary {
+  padding: 15px 20px;
+  font-weight: 600;
+}
+.manageMore .manageList {
+  margin: 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+  border-radius: 0;
+}
+.photoGrid {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: repeat(auto-fill, minmax(min(215px, 100%), 1fr));
+  margin-bottom: 22px;
+}
+.photoGrid > a {
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.photoGrid strong,
+.photoGrid small {
+  margin: 10px 14px;
+}
+.photoGrid small {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.photoGrid .visual,
+.selectedPhoto .visual,
+.emptyPhoto {
+  display: grid;
+  place-items: center;
+  width: 100%;
+  aspect-ratio: 3/2;
+  height: auto;
+  min-height: 0;
+  margin: 0;
+}
+.selectedPhoto {
+  max-width: 260px;
+  margin: 10px 0;
+}
+@media (max-width: 1150px) {
+  .deskLayout .opEditor,
+  .deskLayout .opRow {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deskLayout .opMetrics {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+@media (max-width: 1100px) {
+  .operations .deskRail {
+    max-height: none;
+  }
+}
+@media (max-width: 960px) {
+  .deskDesktop,
+  .operations .opTop .viewSite {
+    display: none;
+  }
+  .deskLayout {
+    margin: 0;
+  }
+  .operations .deskNav .drawerToggle {
+    display: inline-flex;
+  }
+  .deskNav dialog {
+    position: fixed;
+    inset: 0 auto 0 0;
+    margin: 0;
+    height: 100dvh;
+    max-height: none;
+    width: min(85vw, 300px);
+    padding: 18px;
+  }
+  .deskNav dialog::backdrop {
+    background: #020615bb;
+  }
+  .deskNav dialog nav {
+    margin-top: 18px;
+  }
+  .operations .opTop {
+    height: auto;
+    min-height: 62px;
+    gap: 6px;
+    padding: 10px 14px;
+  }
+  .operations .opTop .logo {
+    width: 95px;
+  }
+  .operations .opTop button:not(.btn) {
+    padding: 8px;
+    font-size: 13px;
+  }
+}
+@media (max-width: 540px) {
+  .operations .opTop {
+    position: static;
+  }
+  .operations .opTop .logo {
+    width: 82px;
+  }
+  .operations .opTop button:not(.btn) {
+    min-height: 40px;
+  }
+  .operations .opTop form button svg {
+    display: none;
+  }
+  .deskLayout .opBody {
+    padding: 20px 14px 45px;
+  }
+  .operations a.manageRow {
+    padding: 15px 12px;
+    gap: 10px;
+    align-items: start;
+  }
+  .manageIcon {
+    width: 32px;
+    height: 32px;
+  }
+  .editLabel {
+    padding: 6px 10px;
+  }
+  .editLabel svg {
+    display: none;
+  }
+  .manageRow small {
+    font-size: 13px;
+  }
+  .operations .opBox {
+    padding: 13px;
+  }
+  .operations .opMetrics > div {
+    padding: 13px;
+  }
+  .operations .opMetrics span {
+    font-size: 13px;
+  }
+  .operations .opMetrics strong {
+    font-size: 26px;
+  }
+  .operations .opTitle .btn {
+    min-height: 42px;
   }
 }

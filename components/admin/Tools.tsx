@@ -1,3 +1,4 @@
+import { SettingsPage } from "./Management";
 import { notFound } from "next/navigation";
 import Link from "@/components/FeedbackLink";
 import type { Actor } from "@/lib/server/security";
@@ -18,10 +19,30 @@ export async function Tools({
     limit = " LIMIT 26 OFFSET " + page * 25;
   const nav = (n: number) => (
     <nav className="opButtons">
-      {page > 0 && <Link href={"?page=" + (page - 1)}>Previous</Link>}
-      {n > 25 && <Link href={"?page=" + (page + 1)}>Next</Link>}
+      {page > 0 && (
+        <Link
+          href={
+            (path === "inbox/membership" ? "?applications=" : "?page=") +
+            (page - 1)
+          }
+        >
+          Previous
+        </Link>
+      )}
+      {n > 25 && (
+        <Link
+          href={
+            (path === "inbox/membership" ? "?applications=" : "?page=") +
+            (page + 1)
+          }
+        >
+          Next
+        </Link>
+      )}
     </nav>
   );
+  if (path === "settings")
+    return <SettingsPage owner={actor.role === "owner"} />;
   if (path === "help")
     return (
       <article lang="bn">
@@ -162,7 +183,7 @@ export async function Tools({
   );
   return (
     <>
-      <h1>{member ? "Membership applications" : "Contact inbox"}</h1>
+      {member ? <h2>Membership applications</h2> : <h1>Contact inbox</h1>}
       {!items.length && <p>No submissions on this page.</p>}
       {items.slice(0, 25).map((r) => (
         <details className="opBox" key={r.id + "-" + r.revision}>

@@ -11,7 +11,7 @@ const slug = z
   .max(90)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const line = z.string().trim().max(240);
-const text = z.string().trim().max(8000);
+const text = z.string().trim().max(8000).overwrite((v) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
 const link = z
   .string()
   .trim()

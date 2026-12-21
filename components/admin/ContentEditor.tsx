@@ -1,4 +1,10 @@
 "use client";
+import { moveAppointment } from "@/lib/committee-order";
+import Link from "@/components/FeedbackLink";
+import { Picture } from "../Editorial";
+import { PersonPhoto } from "./PersonPhoto";
+import { ImageUpload } from "./ImageUpload";
+import { RichField } from "./RichField";
 import { SpotlightSettings } from "./SpotlightSettings";
 import type { ClubEvent } from "@/lib/events";
 import { useState, useTransition } from "react";
@@ -31,6 +37,7 @@ const fields: Partial<Record<Kind, (keyof Content)[]>> = {
   settings: ["email", "phone", "address", "footer", "menu"],
   intro: ["summary", "body"],
   committee: [],
+  gallery: ["category", "summary"],
   campaign: ["summary", "questions", "start", "end"],
   people: [
     "bengali",
@@ -76,28 +83,41 @@ export function ContentEditor({
   people,
   assets,
   events,
+  initial,
+  remove = false,
+  uploadAvailable = false,
 }: {
+  uploadAvailable?: boolean;
+  remove?: boolean;
+  initial?: Content;
   events: ClubEvent[];
   kind: Kind;
   item?: Entry;
   live?: Content;
   history: { revision: number; date: string }[];
-  people: Option[];
+  people: (Option & { record?: Entry })[];
   assets: Option[];
 }) {
   const [d, set] = useState<Content>(
-    item?.data || {
-      title: "",
-      slug: "",
-      ...(kind === "people" ? { category: "student" } : {}),
-    },
+    item?.data ||
+      initial || {
+        title: "",
+        slug: "",
+        ...(kind === "people" ? { category: "student" } : {}),
+      },
   );
   const [refreshing, startRefresh] = useTransition();
   const [manual, touch] = useState(!!item),
     [sending, wait] = useState(false),
     [error, report] = useState(""),
-    [review, show] = useState("");
-  const busy = sending || refreshing;
+    [review, show] = useState(
+      remove && item && !["home", "settings", "intro"].includes(kind)
+        ? "trash"
+        : "",
+    );
+  const [uploading, setUploading] = useState(false);
+  const [uploaded, setUploaded] = useState<Option[]>([]);
+  const busy = sending || refreshing || uploading;
   const router = useRouter();
   const dirty = !item || JSON.stringify(d) !== JSON.stringify(item.data);
   const fixed = ["home", "settings", "intro"].includes(kind);
@@ -143,15 +163,51 @@ export function ContentEditor({
     patch({
       blocks: blocks.map((b, j) => (i === j ? { ...b, ...change } : b)),
     });
-  const picker = (value: string, onChange: (s: string) => void) => (
-    <select value={value} onChange={(e) => onChange(e.target.value)}>
-      <option value="">No image</option>
-      {assets.map((a) => (
-        <option key={a.id} value={a.id}>
-          {a.label}
-        </option>
-      ))}
-    </select>
+  const picker = (
+    value: string,
+    onChange: (s: string, alt?: string) => void,
+  ) => (
+    <div>
+      {value && (
+        <div className="selectedPhoto">
+          <Picture src={value} alt="Selected photo" />
+        </div>
+      )}
+      <select
+        aria-label="Saved image"
+        value={value}
+        onChange={(e) => {
+          if (
+            !value ||
+            e.target.value ||
+            confirm(
+              "Remove this photo from the draft? The original file will be kept.",
+            )
+          )
+            onChange(e.target.value);
+        }}
+      >
+        <option value="">No image</option>
+        {value && ![...uploaded, ...assets].some((a) => a.id === value) && (
+          <option value={value}>Current saved image</option>
+        )}
+        {[...uploaded, ...assets]
+          .filter((a, i, all) => all.findIndex((x) => x.id === a.id) === i)
+          .map((a) => (
+            <option key={a.id} value={a.id}>
+              {a.label}
+            </option>
+          ))}
+      </select>
+      <ImageUpload
+        available={uploadAvailable}
+        onBusy={setUploading}
+        onUploaded={(image) => {
+          setUploaded((list) => [{ id: image.id, label: image.alt }, ...list]);
+          onChange(image.id, image.alt);
+        }}
+      />
+    </div>
   );
   const list = (fields[kind] || [
     "summary",
@@ -182,7 +238,12 @@ export function ContentEditor({
         <p className="eyebrow">
           {modules[kind]} · {item ? "Revision " + item.version : "New draft"}
         </p>
-        <h1>{d.title || "Untitled"}</h1>
+        <h1>{d.title || (kind === "gallery" ? "Add photos" : "Untitled")}</h1>
+        {kind === "settings" && (
+          <Link className="textLink" href="/admin/content/intro/intro-contact">
+            Edit Contact page introduction
+          </Link>
+        )}
         <fieldset disabled={busy || item?.deleted} className="deskFields">
           <label>
             {heading}
@@ -202,7 +263,7 @@ export function ContentEditor({
             URL slug
             <input
               disabled={
-                !!item && (fixed || kind === "committee" || kind === "event")
+                (!!item && (fixed || kind === "committee")) || kind === "event"
               }
               value={d.slug}
               onChange={(e) => {
@@ -233,9 +294,14 @@ export function ContentEditor({
                   : kind === "people" && k === "highlight"
                     ? "Batch"
                     : labels[k] || k[0].toUpperCase() + k.slice(1)}
-                {["summary", "body", "questions", "achievements"].includes(
-                  k,
-                ) ? (
+                {k === "body" ? (
+                  <RichField
+                    value={value}
+                    onChange={(body) => patch({ body })}
+                  />
+                ) : ["summary", "body", "questions", "achievements"].includes(
+                    k,
+                  ) ? (
                   <textarea
                     rows={5}
                     value={value}
@@ -278,30 +344,32 @@ export function ContentEditor({
                 onChange={(spotlight) => patch({ spotlight })}
               />
               <h2>Homepage order</h2>
-              {parts.map((p, i) => (
-                <div className="opButtons" key={p}>
-                  <strong>{p}</strong>
-                  <button
-                    disabled={!i}
-                    onClick={() =>
-                      patch({ sections: move(parts, i, i - 1).join(", ") })
-                    }
-                  >
-                    Move up
-                  </button>
-                  <button
-                    onClick={() =>
-                      patch({
-                        sections: parts.filter((v) => v !== p).join(", "),
-                      })
-                    }
-                  >
-                    Hide
-                  </button>
-                </div>
-              ))}
+              {parts
+                .filter((p) => p !== "news")
+                .map((p, i) => (
+                  <div className="opButtons" key={p}>
+                    <strong>{p}</strong>
+                    <button
+                      disabled={!i}
+                      onClick={() =>
+                        patch({ sections: move(parts, i, i - 1).join(", ") })
+                      }
+                    >
+                      Move up
+                    </button>
+                    <button
+                      onClick={() =>
+                        patch({
+                          sections: parts.filter((v) => v !== p).join(", "),
+                        })
+                      }
+                    >
+                      Hide
+                    </button>
+                  </div>
+                ))}
               {sections
-                .filter((p) => !parts.includes(p))
+                .filter((p) => p !== "news" && !parts.includes(p))
                 .map((p) => (
                   <button
                     key={p}
@@ -320,6 +388,10 @@ export function ContentEditor({
                 Activation replaces the current session. Previous appointments
                 stay in the archive.
               </p>
+              <div className="opButtons">
+                <Link href="/admin/content/people">Manage profiles</Link>
+                <Link href="/admin/content/people/new">Add person</Link>
+              </div>
               {assignments.map((a, i) => {
                 const update = (change: Partial<typeof a>) =>
                   patch({
@@ -371,6 +443,56 @@ export function ContentEditor({
                         }
                       />
                     </label>
+                    {people.find((p) => p.id === a.personId)?.record && (
+                      <PersonPhoto
+                        key={a.personId}
+                        person={
+                          people.find((p) => p.id === a.personId)!.record!
+                        }
+                        available={uploadAvailable}
+                        onBusy={setUploading}
+                      />
+                    )}
+                    <div className="opButtons">
+                      {(["Up", "Down"] as const).map((label) => {
+                        const group = assignments
+                          .map((r, index) => ({ ...r, index }))
+                          .filter((r) => r.group === a.group)
+                          .sort(
+                            (x, y) => x.order - y.order || x.index - y.index,
+                          );
+                        const at = group.findIndex((r) => r.index === i);
+                        const target = at + (label === "Up" ? -1 : 1);
+                        return (
+                          <button
+                            key={label}
+                            aria-label={
+                              label +
+                              " " +
+                              (people.find((p) => p.id === a.personId)?.label ||
+                                "appointment") +
+                              " in " +
+                              a.group
+                            }
+                            disabled={target < 0 || target >= group.length}
+                            onClick={() => {
+                              patch({
+                                assignments: moveAppointment(
+                                  assignments,
+                                  i,
+                                  label === "Up" ? -1 : 1,
+                                ),
+                              });
+                            }}
+                          >
+                            {label}
+                          </button>
+                        );
+                      })}
+                      <Link href={"/admin/content/people/" + a.personId}>
+                        Edit name & photo
+                      </Link>
+                    </div>
                     <button
                       onClick={() =>
                         patch({
@@ -404,9 +526,27 @@ export function ContentEditor({
           )}
           {!["committee", "settings", "campaign", "home"].includes(kind) && (
             <>
-              <label>
-                Image{picker(d.image || "", (image) => patch({ image }))}
-              </label>
+              <div>
+                <span>Image</span>
+                {picker(d.image || "", (image, alt) =>
+                  patch({ image, ...(alt ? { alt } : {}) }),
+                )}
+              </div>
+              {d.image && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    if (
+                      confirm(
+                        "Remove this photo from the draft? The original file will be kept.",
+                      )
+                    )
+                      patch({ image: "", alt: "" });
+                  }}
+                >
+                  Remove photo
+                </button>
+              )}
               <label>
                 Image description
                 <input
@@ -429,18 +569,40 @@ export function ContentEditor({
           {!["settings", "people", "committee", "campaign"].includes(kind) && (
             <>
               <h2>Content blocks</h2>
+              {(kind === "gallery" || kind === "event") && (
+                <button
+                  onClick={() =>
+                    patch({
+                      blocks: [
+                        ...blocks,
+                        { kind: "image", text: "", value: "" },
+                      ],
+                    })
+                  }
+                >
+                  + Add photo
+                </button>
+              )}
               {blocks.map((b, i) => (
                 <section className="opBox" key={i}>
                   <label>
                     Block {i + 1}
                     <select
                       value={b.kind}
-                      onChange={(e) =>
+                      onChange={(e) => {
+                        if (
+                          b.kind === "image" &&
+                          b.value &&
+                          !confirm(
+                            "Replace this image block? The original file will be kept.",
+                          )
+                        )
+                          return;
                         update(i, {
                           kind: e.target.value as Block["kind"],
                           value: "",
-                        })
-                      }
+                        });
+                      }}
                     >
                       {[
                         "paragraph",
@@ -460,15 +622,25 @@ export function ContentEditor({
                       : b.kind === "faq"
                         ? "Question"
                         : "Text"}
-                    <textarea
-                      value={b.text}
-                      onChange={(e) => update(i, { text: e.target.value })}
-                    />
+                    {b.kind === "paragraph" ? (
+                      <RichField
+                        value={b.text}
+                        onChange={(text) => update(i, { text })}
+                      />
+                    ) : (
+                      <textarea
+                        value={b.text}
+                        onChange={(e) => update(i, { text: e.target.value })}
+                      />
+                    )}
                   </label>
                   {b.kind === "image" ? (
-                    <label>
-                      Asset{picker(b.value, (value) => update(i, { value }))}
-                    </label>
+                    <div>
+                      <span>Asset</span>
+                      {picker(b.value, (value, text) =>
+                        update(i, { value, ...(text ? { text } : {}) }),
+                      )}
+                    </div>
                   ) : (
                     ["link", "faq"].includes(b.kind) && (
                       <label>
@@ -498,6 +670,10 @@ export function ContentEditor({
                     </button>
                     <button
                       onClick={() =>
+                        (b.kind !== "image" ||
+                          confirm(
+                            "Remove this photo from the draft? The original file will be kept.",
+                          )) &&
                         patch({ blocks: blocks.filter((_, j) => j !== i) })
                       }
                     >
@@ -564,19 +740,19 @@ export function ContentEditor({
                 rel="noreferrer"
                 href={"/admin/preview/" + item.id}
               >
-                Content preview ↗
+                Preview ↗
               </a>
-              {(kind !== "committee" || item.live) && (
+              {kind !== "committee" && (
                 <button
                   disabled={busy || item.live === item.version}
                   onClick={() => show("publish")}
                 >
-                  Review & publish
+                  Publish
                 </button>
               )}
               {kind === "committee" && (
                 <button onClick={() => show("activate")}>
-                  Review activation
+                  Publish committee
                 </button>
               )}
               {!fixed && (
@@ -584,7 +760,7 @@ export function ContentEditor({
                   {item.live && (
                     <button onClick={() => show("withdraw")}>Unpublish</button>
                   )}
-                  <button onClick={() => show("trash")}>Move to bin</button>
+                  <button onClick={() => show("trash")}>Remove</button>
                 </>
               )}
             </>
