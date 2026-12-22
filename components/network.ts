@@ -22,7 +22,7 @@ export function mount(canvas: HTMLCanvasElement) {
     edges.push([a, b, power]);
   }
   // Two inclined bundles form the outer legs. A smaller chevron echoes the logo's crossbar.
-  for (const side of [-1, 1]) {
+  for (const side of compact ? [] : [-1, 1]) {
     for (const inner of [false, true]) {
       const steps = inner ? 9 : 24,
         layers = inner ? 4 : 6;
@@ -50,8 +50,10 @@ export function mount(canvas: HTMLCanvasElement) {
         }
         offsets.push(row);
       }
-      const count = compact ? (inner ? 75 : 370) : inner ? 100 : 490,
-        start = points.length;
+      const count = inner ? 100 : 490;
+      // Only nearby samples can be connected. Keep the deterministic point order.
+      const radius = inner ? 31 : 39;
+      const cells = new Map<number, number[]>();
       for (let i = 0; i < count; i++) {
         const t = rand(),
           v = rand(),
@@ -64,18 +66,22 @@ export function mount(canvas: HTMLCanvasElement) {
           span * (1 - v) * (1 - t) * 1.55;
         const z = rand() * 125 - 64;
         const id = node([x, y, z]);
-        for (let b = start; b < id; b++) {
-          const q = points[b];
-          if (
-            (q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2 <
-            (inner ? 31 : 39) ** 2
-          )
-            edge(b, id, rand() * 0.8 + 0.15);
+        const cell = Math.floor(y / radius);
+        for (let row = cell - 1; row <= cell + 1; row++) {
+          const nearby = cells.get(row);
+          if (!nearby) continue;
+          for (const b of nearby) {
+            const q = points[b];
+            if ((q[0] - x) ** 2 + (q[1] - y) ** 2 + (q[2] - z) ** 2 < radius ** 2)
+              edge(b, id, rand() * 0.8 + 0.15);
+          }
         }
+        if (!cells.has(cell)) cells.set(cell, []);
+        cells.get(cell)!.push(id);
       }
     }
     // Fan-out signal traces connecting the feet to the outer field.
-    for (let i = 0; i < (compact ? 49 : 75); i++) {
+    for (let i = 0; i < 75; i++) {
       const y = rand() * 135 + 160,
         z = rand() * 320 - 165;
       let a = node([side * (244 + rand() * 90), 210, z * 0.3]);
@@ -91,7 +97,7 @@ export function mount(canvas: HTMLCanvasElement) {
       }
     }
   }
-  for (let i = 0; i < (compact ? 870 : 1200); i++)
+  for (let i = 0; i < (compact ? 240 : 1200); i++)
     sparks.push([rand() * 1140 - 570, rand() * 740 - 370, rand() * 550 - 275]);
   let width = 0,
     height = 0,
@@ -151,6 +157,20 @@ export function mount(canvas: HTMLCanvasElement) {
       ctx.fillRect(x, y, z * 1.45, z * 1.45);
       if (i % 61 === 0) light(x, y, 10);
     }
+    // On small devices the preloaded artwork supplies the dense mesh.
+    // Only project moving highlights and sparks on the transparent canvas.
+    if (compact) {
+      ctx.globalAlpha = 0.75;
+      for (const side of [-1, 1]) {
+        for (let i = 0; i < 14; i++) {
+          const t = (clock * 0.16 + i / 14) % 1;
+          const [x, y] = project([side * (298 * t + 12), -208 + 415 * t, 0]);
+          light(x, y, 8 + 5 * Math.sin(i * 3 + clock));
+        }
+      }
+      ctx.restore();
+      return;
+    }
     const p = points.map(project);
     // Bucket by depth and brightness to batch thousands of edges into twelve strokes.
     const paths = Array.from({ length: 12 }, () => new Path2D());
@@ -207,14 +227,15 @@ export function mount(canvas: HTMLCanvasElement) {
     cancelAnimationFrame(raf);
     if (!visible || document.hidden) return;
     render();
+    canvas.classList.toggle("highlights", compact);
     canvas.classList.add("live");
     if (!motion.matches && !paused) raf = requestAnimationFrame(tick);
   }
   function resize() {
     small = innerWidth < 760 || navigator.hardwareConcurrency <= 4;
-    const ratio = Math.min(devicePixelRatio, small ? 1.25 : 1.5);
+    const ratio = Math.min(devicePixelRatio, small ? 1.15 : 1.35);
     width = canvas.width = Math.min(
-      1550,
+      1280,
       Math.round(canvas.clientWidth * ratio),
     );
     height = canvas.height = Math.round((width * 7) / 9);
@@ -248,6 +269,7 @@ export function mount(canvas: HTMLCanvasElement) {
       window.removeEventListener("pointermove", move);
       document.removeEventListener("visibilitychange", sync);
       motion.removeEventListener("change", sync);
+      canvas.classList.remove("live", "highlights");
       canvas.width = 0;
     },
   };

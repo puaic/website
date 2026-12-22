@@ -620,3 +620,53 @@
     min-height: 42px;
   }
 }
+
+/* Keep the editor controls distinct from the public content preview. */
+.operations .opMetrics {
+  background: linear-gradient(112deg, #11254b, #0b142d 72%);
+  border-color: #30466c;
+  border-radius: 10px;
+}
+.operations .opMetrics strong, .operations table {
+  font-variant-numeric: tabular-nums;
+}
+.operations .opMetrics svg { color: #93dbff; }
+.operations .opRow { border-color: #293757; }
+.operations .opRow:focus-within, .operations tbody tr:focus-within,
+.operations tbody tr:hover { background-color: #101e3b; }
+.operations :is(.opBox, .deskRail, .mediaDialog, .manageList) {
+  border-color: #2b3c61;
+  box-shadow: 0 6px 22px #0002;
+}
+.operations :is(.opBox, .deskRail, .mediaDialog) { border-radius: 10px; }
+.operations :is(input:not([type="checkbox"], [type="radio"], [type="range"]), textarea, select) {
+  border-color: #445b85;
+  border-radius: 6px;
+  line-height: 1.45;
+}
+.operations :is(input, textarea, select):focus-visible {
+  outline: 2px solid #88dfff;
+  outline-offset: 2px;
+}
+.operations .dropPhoto { background: #0d1935; padding: 18px; }
+.operations .dropPhoto:is(:hover, :focus-within) { border-color: #90ddff; }
+.operations input::file-selector-button {
+  padding: 8px 12px;
+  margin-right: 10px;
+  color: #e1eeff;
+  border: 1px solid #4866ac;
+  background: #1a3470;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.operations :is(.previewThumb, .pickGrid img, .photoGrid img, .selectedPhoto) { border-radius: 7px; }
+.operations .deskNav a[aria-current="page"] { box-shadow: inset 3px 0 #91dcff; }
+.operations .mediaDialog::backdrop { background: #020613dc; }
+.operations :is(.deskRail, .mediaDialog, .pickGrid) { scrollbar-color: #445f92 #0b1530; }
+.operations :is(button, a):focus-visible { outline-offset: 2px; }
+@media (max-width: 760px) {
+  .operations :is(.opButtons button, .opLinks a, .deskFields button) { min-height: 44px; }
+  .operations :is(input, select, textarea) { font-size: 16px; }
+  .operations .dropPhoto { padding: 12px; }
+  .operations .opMetrics svg { width: 18px; top: 14px; right: 12px; }
+}

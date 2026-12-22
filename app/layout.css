@@ -409,7 +409,7 @@ small {
 @media (max-width: 600px) {
   .field { background-image: url(/neural-small.webp); }
 }
-.field:has(.live) {
+.field:has(.live:not(.highlights)) {
   background: none;
 }
 .sculpture:before,
