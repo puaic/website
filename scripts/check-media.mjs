@@ -49,24 +49,22 @@ try {
   reason = "provider connection";
   const authorization =
     "Basic " + Buffer.from(key + ":" + secret).toString("base64");
-  const params = new URLSearchParams({
-    expression: "resource_type:image AND type:upload AND asset_folder:puaic/*",
-    max_results: "1",
-  });
-  const response = await fetch(
-    "https://api.cloudinary.com/v1_1/" +
-      MEDIA_CLOUD +
-      "/resources/search?" +
-      params,
-    {
-      method: "GET",
-      redirect: "error",
-      signal: AbortSignal.timeout(15000),
-      headers: {
-        Authorization: authorization,
-      },
+  const base = "https://api.cloudinary.com/v1_1/" + MEDIA_CLOUD + "/resources/";
+  // Match the JSON request used by Cloudinary's Node SDK and the CMS.
+  const response = await fetch(base + "search", {
+    method: "POST",
+    redirect: "error",
+    signal: AbortSignal.timeout(15000),
+    headers: {
+      Authorization: authorization,
+      "Content-Type": "application/json",
     },
-  );
+    body: JSON.stringify({
+      expression:
+        "resource_type:image AND type:upload AND asset_folder:puaic/*",
+      max_results: 1,
+    }),
+  });
   reason = "HTTP " + response.status;
   if (!response.ok) {
     const body = await response.json().catch(() => null);
@@ -89,12 +87,38 @@ try {
     }
     throw Error();
   }
-  reason = "no matching club assets";
+  reason = "invalid search response";
   const { resources } = await response.json();
+  if (!Array.isArray(resources)) throw Error();
   if (
-    !resources?.some((r) => r.asset_id && r.asset_folder?.startsWith("puaic/"))
-  )
+    !resources.some(
+      (r) =>
+        r.asset_id &&
+        r.asset_folder?.startsWith("puaic/") &&
+        r.resource_type === "image" &&
+        r.type === "upload",
+    )
+  ) {
+    reason =
+      "HTTP " +
+      response.status +
+      (resources.length ? " unexpected search metadata" : " empty search");
+    // Diagnostic only. A direct listing never substitutes for successful search.
+    const folder = await fetch(
+      base + "by_asset_folder?asset_folder=puaic%2Fadvisory&max_results=1",
+      {
+        headers: { Authorization: authorization },
+        redirect: "error",
+        signal: AbortSignal.timeout(6000),
+      },
+    ).catch(() => null);
+    reason += ", advisory " + (folder?.status ?? "unavailable");
+    if (folder?.ok) {
+      const data = await folder.json().catch(() => null);
+      reason += data?.resources?.length ? " visible" : " empty";
+    }
     throw Error();
+  }
   console.log("Cloudinary production media search verified.");
 } catch {
   console.error("Cloudinary media check failed (" + reason + ").");
