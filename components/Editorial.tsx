@@ -14,10 +14,12 @@ export function Picture({
   src,
   alt,
   focus,
+  sizes,
 }: {
   src: string;
   alt: string;
   focus?: string;
+  sizes?: string;
 }) {
   return (
     <div className="visual banner">
@@ -25,6 +27,7 @@ export function Picture({
         src={src.startsWith("v") ? socialPortrait(src) : src}
         alt={alt}
         focus={focus}
+        sizes={sizes}
       />
     </div>
   );
@@ -36,7 +39,7 @@ export function Blocks({ data: d }: { data: Content }) {
         <Picture src={d.image} alt={d.alt || d.title} focus={d.focus} />
       )}
       {d.body && <RichText text={d.body} />}
-      {d.blocks?.map(({ kind, text, value }, i) => {
+      {d.blocks?.map(({ kind, text, value, caption }, i) => {
         switch (kind) {
           case "heading":
             return <h2 key={i}>{text}</h2>;
@@ -62,7 +65,14 @@ export function Blocks({ data: d }: { data: Content }) {
               </details>
             );
           case "image":
-            return <Picture key={i} src={value} alt={text} />;
+            return caption ? (
+              <figure key={i}>
+                <Picture src={value} alt={text} />
+                <figcaption>{caption}</figcaption>
+              </figure>
+            ) : (
+              <Picture key={i} src={value} alt={text} />
+            );
           default:
             return <RichText key={i} text={text} />;
         }

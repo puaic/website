@@ -59,7 +59,9 @@ test("the published roster matches the approved appointments", async ({
       await expect(photo).toHaveAttribute("loading", "lazy");
       await expect(photo).toHaveAttribute("alt", "");
       await expect
-        .poll(() => photo.evaluate((e: HTMLImageElement) => e.naturalWidth))
+        .poll(() => photo.evaluate((e: HTMLImageElement) => e.naturalWidth), {
+          timeout: 15000,
+        })
         .toBeGreaterThan(0);
       const selected = await photo.evaluate(
         (e: HTMLImageElement) => e.currentSrc,

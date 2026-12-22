@@ -1,4 +1,5 @@
 import next from "next";
+import { isolateMedia, checkPortrait, photo } from "./media-fixture";
 import { createServer } from "node:http";
 import { randomBytes } from "node:crypto";
 import { chromium, expect } from "@playwright/test";
@@ -17,6 +18,7 @@ assert.equal(process.env.ADMIN_EMAILS, "operator@example.invalid");
 process.env.AUTH_SECRET = randomBytes(48).toString("hex");
 process.env.AUTH_GOOGLE_ID = "synthetic";
 process.env.AUTH_GOOGLE_SECRET = "synthetic";
+await isolateMedia();
 const app = next({
   dev: false,
   hostname: "127.0.0.1",
@@ -53,7 +55,8 @@ try {
   const page = await context.newPage();
   const errors: string[] = [];
   page.on("pageerror", (e) => errors.push(e.name));
-  page.setDefaultTimeout(7000);
+  page.setDefaultTimeout(15000);
+  await checkPortrait(page);
   for (const route of [
     "",
     "content",
@@ -140,7 +143,24 @@ try {
       .fill(
         new Date(Date.now() + (h + 6) * 3600000).toISOString().slice(0, 16),
       );
-  for (const stage of ["published", "removed", "archived"]) {
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles(await photo("poster", "#" + randomBytes(3).toString("hex")));
+  await expect(page.locator("[name=poster]")).toHaveValue(/^\/api\/media\//);
+  const poster = await page.locator("[name=poster]").inputValue();
+  const guest = await browser.newPage({
+    baseURL,
+    viewport: { width: 390, height: 844 },
+  });
+  assert.equal(
+    (
+      await guest.request.post("/api/media", { headers: { origin: baseURL } })
+    ).status(),
+    403,
+  );
+  assert.equal((await guest.request.get("/api/media/library")).status(), 401);
+  assert.equal((await guest.request.get(poster)).status(), 404);
+  for (const stage of ["published", "completed", "removed", "archived"]) {
     if (stage !== "published")
       await page.goto("/admin/events/" + slug + "/edit");
     await page.locator("select[name=stage]").selectOption(stage);
@@ -154,6 +174,51 @@ try {
     assert.equal(html.includes("Local portal check"), stage !== "removed");
     const calendar = await (await context.request.get("/events")).text();
     assert.equal(calendar.includes(slug), stage !== "removed");
+    if (stage === "published") {
+      await guest.goto("/events/" + slug + "/register");
+      await guest.getByLabel(/Full name/).fill("Local Example");
+      await guest.getByLabel(/Email address/).fill("test@example.invalid");
+      await guest.getByLabel("I agree", { exact: true }).check();
+      await guest.getByRole("button", { name: "Submit registration" }).click();
+      await expect(guest.getByText("Registration received")).toBeVisible();
+    }
+    if (stage === "completed") {
+      await guest.goto("/events/" + slug + "/register");
+      await expect(
+        guest.getByRole("button", { name: "Submit registration" }),
+      ).toHaveCount(0);
+      await page.goto("/admin/content/event?slug=" + slug);
+      await page
+        .locator("input[multiple]")
+        .setInputFiles([
+          await photo("cover", "#26c3dd"),
+          await photo("scene", "#cc2211"),
+        ]);
+      await expect(page.locator(".albumEditor section")).toHaveCount(1);
+      await page.getByLabel("Caption", { exact: true }).fill("Second scene");
+      await page.getByRole("button", { name: "Set as cover" }).click();
+      await page.getByRole("button", { name: "Save draft" }).click();
+      await expect(
+        page.getByRole("button", { name: "Publish", exact: true }),
+      ).toBeVisible();
+      const id = new URL(page.url()).pathname.split("/").pop();
+      const res = await context.request.post("/api/cms", {
+        headers: { origin: baseURL },
+        data: { action: "publish", id, version: 1, kind: "event" },
+      });
+      assert.equal(res.status(), 200);
+      for (const url of ["/", "/events", "/events/" + slug, "/gallery"]) {
+        const output = await (await guest.request.get(url)).text();
+        assert(
+          output.includes(url === "/gallery" ? "Second scene" : slug),
+          url,
+        );
+      }
+      assert.equal((await guest.request.delete(poster)).status(), 405);
+      assert.equal((await guest.request.get(poster)).status(), 200);
+    }
+    if (stage === "removed")
+      assert.equal((await guest.request.get(poster)).status(), 404);
     console.log("Event", stage);
   }
   const response = await context.request.post("/api/cms", {
@@ -165,8 +230,8 @@ try {
       data: {
         title: "Local photo test",
         slug,
-        image: "/titanic.jpg",
-        alt: "Titanic",
+        image: poster,
+        alt: "Event poster",
       },
     },
   });
@@ -185,6 +250,7 @@ try {
     assert.equal(changed.status(), 200);
     fixture.version = (await changed.json()).version;
     assert.equal(await visible(), action === "publish");
+    assert.equal((await guest.request.get(poster)).status(), 200);
   }
   await page.goto("/admin/content/gallery");
   const tile = page.locator('.photoGrid a[href$="' + fixture.id + '"]');

@@ -1,5 +1,5 @@
 import "server-only";
-import { createHash, randomUUID } from "node:crypto";
+import { createHash, createHmac } from "node:crypto";
 import sharp from "sharp";
 import {
   environment,
@@ -15,8 +15,8 @@ import { audit } from "./store";
 export function provider() {
   const scope = environment(),
     cloud = process.env.MEDIA_CLOUD,
-    key = process.env.MEDIA_KEY,
-    secret = process.env.MEDIA_SECRET;
+    key = process.env.MEDIA_KEY?.trim(),
+    secret = process.env.MEDIA_SECRET?.trim();
   if (
     scope === "unknown" ||
     process.env.MEDIA_SCOPE !== scope ||
@@ -66,7 +66,15 @@ export async function upload(actor: Actor, input: Buffer, alt: string) {
   if (!cfg) throw new Problem("Uploads disabled for this environment.", 503);
   const bytes = await cleanImage(input);
   const digest = createHash("sha256").update(bytes).digest("hex");
-  const id = randomUUID(),
+  // Concurrent identical uploads use the same non-guessable provider identifier.
+  const hex = createHmac("sha256", cfg.secret).update(digest).digest("hex");
+  const id = [
+      hex.slice(0, 8),
+      hex.slice(8, 12),
+      "4" + hex.slice(13, 16),
+      "a" + hex.slice(17, 20),
+      hex.slice(20, 32),
+    ].join("-"),
     publicId = "puaic/" + cfg.scope + "/" + id;
   const [old] = await rows<{ id: string }>(
     db(),
@@ -76,10 +84,12 @@ export async function upload(actor: Actor, input: Buffer, alt: string) {
   if (old) return old.id;
   const [usage] = await rows<{ total: number }>(
     db(),
-    "SELECT COUNT(*) total FROM cms_media WHERE uploaded_at>DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 DAY)",
+    "SELECT COUNT(*) total FROM cms_media WHERE public_id=CONCAT('puaic/', ?, '/', id) AND uploaded_at>DATE_SUB(UTC_TIMESTAMP(),INTERVAL 1 DAY)",
+    [cfg.scope],
   );
   if (usage.total >= 50) throw new Problem("Daily upload limit reached.", 429);
   const params = {
+    asset_folder: "puaic/" + cfg.scope,
     overwrite: "false",
     public_id: publicId,
     timestamp: String(Math.floor(Date.now() / 1000)),
@@ -117,59 +127,98 @@ export async function upload(actor: Actor, input: Buffer, alt: string) {
   if (
     result.public_id !== publicId ||
     result.type !== "authenticated" ||
-    !result.asset_id ||
+    result.resource_type !== "image" ||
+    !/^[a-f0-9]{32}$/i.test(result.asset_id || "") ||
     result.format !== "webp" ||
-    !Number.isSafeInteger(result.version)
+    !Number.isSafeInteger(result.version) ||
+    result.version < 1
   )
     throw Error();
-  await transaction(async (c) => {
-    await c.execute(
-      "INSERT INTO cms_media VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))",
-      [
-        id,
-        result.asset_id,
-        publicId,
-        result.version,
-        digest,
-        bytes.length,
-        alt,
-        actor.id,
-      ],
+  try {
+    await transaction(async (c) => {
+      await c.execute(
+        "INSERT INTO cms_media VALUES(?,?,?,?,?,?,?,?,UTC_TIMESTAMP(3))",
+        [
+          id,
+          result.asset_id,
+          publicId,
+          result.version,
+          digest,
+          bytes.length,
+          alt,
+          actor.id,
+        ],
+      );
+      await audit(c, actor, "media.upload", id);
+    });
+  } catch (error) {
+    if ((error as { code?: string }).code !== "ER_DUP_ENTRY") throw error;
+    const [saved] = await rows<{ id: string }>(
+      db(),
+      "SELECT id FROM cms_media WHERE digest=? AND asset_id=?",
+      [digest, result.asset_id],
     );
-    await audit(c, actor, "media.upload", id);
-  });
+    if (!saved) throw error;
+    return saved.id;
+  }
   return id;
 }
-export async function deliver(id: string) {
+export async function deliver(id: string, width: number, accept: string) {
   const cfg = provider();
   if (!cfg) throw Error();
-  const [asset] = await rows<{ public_id: string; asset_version: number }>(
+  const [asset] = await rows<{
+    asset_id: string;
+    public_id: string;
+    asset_version: number;
+    digest: string;
+  }>(
     db(),
-    "SELECT public_id,asset_version FROM cms_media WHERE id=?",
+    "SELECT asset_id,public_id,asset_version,digest FROM cms_media WHERE id=?",
     [id],
   );
-  if (asset?.public_id !== "puaic/" + cfg.scope + "/" + id) throw Error();
-  const path = asset.public_id + ".webp";
+  if (!asset || ![240, 480, 960, 1600].includes(width)) throw Error();
+  const imported =
+    asset.digest ===
+    createHash("sha256")
+      .update("dashboard:" + asset.asset_id)
+      .digest("hex");
+  if (!imported && asset.public_id !== "puaic/" + cfg.scope + "/" + id)
+    throw Error();
+  const transform = "c_limit,w_" + width + ",q_auto,f_auto";
+  const file = asset.public_id + ".webp";
   const sig = createHash("sha1")
-    .update(path + cfg.secret)
+    .update(transform + "/" + file + cfg.secret)
     .digest("base64url")
     .slice(0, 8);
-  const response = await fetch(
+  const prefix = imported ? "upload/" : "authenticated/s--" + sig + "--/";
+  const url =
     "https://res.cloudinary.com/" +
-      cfg.cloud +
-      "/image/authenticated/s--" +
-      sig +
-      "--/v" +
-      asset.asset_version +
-      "/" +
-      path,
-    { cache: "no-store", redirect: "error", signal: AbortSignal.timeout(8000) },
-  );
-  if (!response.ok || response.headers.get("content-type") !== "image/webp")
+    cfg.cloud +
+    "/image/" +
+    prefix +
+    transform +
+    "/v" +
+    asset.asset_version +
+    "/" +
+    file.split("/").map(encodeURIComponent).join("/");
+  const response = await fetch(url, {
+    headers: {
+      Accept: accept.includes("image/avif")
+        ? "image/avif,image/webp,*/*"
+        : accept.includes("image/webp")
+          ? "image/webp,*/*"
+          : "image/jpeg,image/png",
+    },
+    cache: "no-store",
+    redirect: "error",
+    signal: AbortSignal.timeout(10000),
+  });
+  const mime = response.headers.get("content-type") || "";
+  if (!response.ok || !/^image\/(webp|avif|png|jpeg)$/.test(mime))
     throw Error();
   return new Response(response.body, {
     headers: {
-      "Content-Type": "image/webp",
+      "Content-Type": mime,
       "Cache-Control": "private, no-store",
       "X-Content-Type-Options": "nosniff",
       "Cross-Origin-Resource-Policy": "same-origin",

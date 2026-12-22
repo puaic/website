@@ -72,7 +72,9 @@ export async function listEvents(publicOnly: boolean, activeOnly = false) {
         : eventSelect() + " WHERE stage <> 'draft' ORDER BY starts_at LIMIT 500"
       : eventSelect() + " ORDER BY updated_at DESC LIMIT 500",
   );
-  return list.map((e) => mapEvent(e)).filter(e=>!publicOnly || !e.options?.removed);
+  return list
+    .map((e) => mapEvent(e))
+    .filter((e) => !publicOnly || !e.options?.removed);
 }
 export async function loadEvent(
   slug: string,
@@ -86,7 +88,12 @@ export async function loadEvent(
     [slug],
   );
   if (!row || (publicOnly && row.stage === "draft")) return null;
-  if (publicOnly && row.settings && parse<{removed?:boolean}>(row.settings).removed) return null;
+  if (
+    publicOnly &&
+    row.settings &&
+    parse<{ removed?: boolean }>(row.settings).removed
+  )
+    return null;
   const fields = await rows<{ definition: Field | string }>(
     c,
     "SELECT definition FROM form_fields WHERE event_slug=? AND revision=? ORDER BY position_no",
@@ -142,9 +149,26 @@ export async function saveEvent(actor: Actor, data: unknown) {
       const cms = process.env.CMS_ENABLED === "1";
       if (!cms && e.options)
         throw new Problem("Event options require CMS activation.");
-      if (old?.booked && cms) {
+      if (
+        cms &&
+        old &&
+        (old.booked || (e.stage === "published" && !e.options?.completed))
+      ) {
         const previous = await loadEvent(e.slug, false, c);
-        if (!!previous?.options?.team !== !!e.options?.team)
+        if (
+          previous?.options?.completed &&
+          e.stage === "published" &&
+          !e.options?.completed &&
+          (e.options?.state !== "scheduled" ||
+            Date.parse(e.end) <= Date.now() ||
+            Date.parse(e.deadline) <= Date.now() ||
+            (Date.parse(e.deadline) === Date.parse(previous.deadline!) &&
+              Date.parse(e.end) === Date.parse(previous.end!)))
+        )
+          throw new Problem(
+            "To reopen this completed event, update its schedule and set registration to scheduled.",
+          );
+        if (old.booked && !!previous?.options?.team !== !!e.options?.team)
           throw new Problem("Cannot switch seat units with existing bookings.");
       }
       if (

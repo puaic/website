@@ -5,7 +5,7 @@ import { verifiedTarget, rows, db } from "@/lib/server/db";
 import { deliver } from "@/lib/server/media";
 import { references } from "@/lib/cms";
 export async function GET(
-  _: Request,
+  request: Request,
   { params }: { params: Promise<{ id: string }> },
 ) {
   try {
@@ -17,7 +17,7 @@ export async function GET(
     const poster = (
       await rows(
         db(),
-        "SELECT 1 FROM event_options o JOIN events e ON e.slug=o.event_slug WHERE e.stage='published' AND JSON_UNQUOTE(JSON_EXTRACT(o.settings,'$.poster'))=? LIMIT 1",
+        "SELECT 1 FROM event_options o JOIN events e ON e.slug=o.event_slug WHERE e.stage <> 'draft' AND COALESCE(JSON_UNQUOTE(JSON_EXTRACT(o.settings,'$.removed')),'false') <> 'true' AND JSON_UNQUOTE(JSON_EXTRACT(o.settings,'$.poster'))=? LIMIT 1",
         ["/api/media/" + id],
       )
     ).length;
@@ -48,7 +48,11 @@ export async function GET(
       const actor = await currentAdmin();
       if (!actor || actor.role === "reviewer") throw Error();
     }
-    return await deliver(id);
+    return await deliver(
+      id,
+      Number(new URL(request.url).searchParams.get("w") || 1600),
+      request.headers.get("accept") || "",
+    );
   } catch {
     return new Response(null, {
       status: 404,

@@ -181,7 +181,7 @@ function Photos({ items }: { items: Publication[] }) {
         return (photos.length ? photos : [null]).map((p, i) => (
           <Link key={id + "-" + i} href={href}>
             {p ? (
-              <Picture src={p.value} alt={p.text || d.title} />
+              <Picture src={p.value} alt={p.text || d.title} sizes="240px" />
             ) : (
               <span className="emptyPhoto">No photo selected</span>
             )}
@@ -199,9 +199,15 @@ function Photos({ items }: { items: Publication[] }) {
 export async function GalleryGrid({
   items,
   recaps,
+  page,
+  url,
+  search,
 }: {
   items: Entry[];
   recaps: boolean;
+  page: number;
+  url: string;
+  search: string;
 }) {
   const site = recaps ? await published() : null;
   const events =
@@ -213,17 +219,26 @@ export async function GalleryGrid({
   const visible = new Set(
     events.length ? (await publicEvents()).map((e) => e.slug) : [],
   );
-  const included = events.filter((e) => visible.has(e.data.slug));
+  const included = events.filter(
+    (e) =>
+      visible.has(e.data.slug) &&
+      e.data.title.toLowerCase().includes(search.toLowerCase()),
+  );
   return (
     <>
       {!items.length && !included.length && (
         <p>No photos to show. Add photos or publish an event recap.</p>
       )}
       <Photos items={items} />
-      {included.length > 0 && (
+      {included.length > page * 12 && (
         <>
           <h2>Event photos</h2>
-          <Photos items={included} />
+          <Photos items={included.slice(page * 12, (page + 1) * 12)} />
+          {included.length > (page + 1) * 12 && (
+            <Link className="textLink" href={url + (page + 1)}>
+              More event albums
+            </Link>
+          )}
         </>
       )}
     </>

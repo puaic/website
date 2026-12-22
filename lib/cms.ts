@@ -20,6 +20,7 @@ export type Assignment = {
   order: number;
 };
 export type Block = {
+  caption?: string;
   kind: "heading" | "paragraph" | "list" | "link" | "faq" | "image";
   text: string;
   value: string;
@@ -32,6 +33,7 @@ export type Content = {
   category?: string;
   body?: string;
   image?: string;
+  caption?: string;
   alt?: string;
   focus?: string;
   url?: string;

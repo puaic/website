@@ -139,11 +139,22 @@ export function EventRow({ event: e }: { event: ClubEvent }) {
     </Link>
   );
 }
-export function Showcase({ items = events }: { items?: ClubEvent[] }) {
+export function Showcase({
+  items = events,
+  recaps = [],
+}: {
+  items?: ClubEvent[];
+  recaps?: string[];
+}) {
   const live = items.filter(
     (e) => e.published && ["Ongoing", "Upcoming"].includes(phase(e)),
   );
   const featured = live[0];
+  const past = items.filter(
+    (e) => e.published && phase(e) === "Past" && e.category !== "Announcement",
+  );
+  const bySlug = new Map(past.map((e) => [e.slug, e]));
+  const highlights = recaps.flatMap((slug) => bySlug.get(slug) ?? []);
   return (
     <>
       <div className="between">
@@ -176,15 +187,11 @@ export function Showcase({ items = events }: { items?: ClubEvent[] }) {
           </div>
         </div>
       ) : null}
-      {(featured
-        ? live.slice(1)
-        : events.filter(
-            (e) =>
-              e.published &&
-              phase(e) === "Past" &&
-              e.category !== "Announcement",
-          )
-      )
+      {[
+        ...live.slice(1, 3),
+        ...highlights,
+        ...(featured ? [] : past.filter((e) => !highlights.includes(e))),
+      ]
         .slice(0, 3)
         .map((e) => (
           <EventRow key={e.slug} event={e} />

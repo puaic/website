@@ -21,6 +21,7 @@ export type Field = {
 };
 export type EventOptions = {
   removed?: boolean;
+  completed?: boolean;
   feature?: "auto" | "pin" | "hide";
   state?: "scheduled" | "paused" | "cancelled" | "postponed";
   team?: boolean;
@@ -97,6 +98,7 @@ export const events: ClubEvent[] = [
   },
 ];
 export function phase(e: ClubEvent, now = Date.now()) {
+  if (e.options?.completed) return "Past";
   if (e.cancelled || e.options?.state === "cancelled") return "Cancelled";
   if (e.options?.state === "postponed") return "Postponed";
   if (e.archived || (e.end && Date.parse(e.end) <= now)) return "Past";
@@ -111,13 +113,9 @@ export function remaining(e: ClubEvent) {
 export function availability(e: ClubEvent, now = Date.now()) {
   const state = phase(e, now);
   if (state === "Cancelled" || state === "Postponed") return state;
+  if (state === "Past") return "Registration closed";
   if (e.options?.state === "paused") return "Registration paused";
-  if (
-    !e.published ||
-    state === "Past" ||
-    !e.open ||
-    (e.deadline && Date.parse(e.deadline) <= now)
-  )
+  if (!e.published || !e.open || (e.deadline && Date.parse(e.deadline) <= now))
     return "Registration closed";
   if (e.opens && Date.parse(e.opens) > now) return "Opening soon";
   if (remaining(e) === 0) return "Fully booked";

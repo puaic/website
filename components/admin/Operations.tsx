@@ -1,5 +1,5 @@
 "use client";
-import { ImageUpload } from "./ImageUpload";
+import { ImageUpload, PhotoPreview } from "./ImageUpload";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
 import {
@@ -131,11 +131,19 @@ export function Editor({
           const data = Object.fromEntries(new FormData(ev.currentTarget));
           const event = {
             ...data,
-            stage: data.stage === "removed" ? "archived" : data.stage,
+            stage:
+              data.stage === "removed"
+                ? "archived"
+                : data.stage === "completed"
+                  ? "published"
+                  : data.stage,
             draftVersion: e?.draftVersion || 0,
             options: posters
               ? {
                   removed: data.stage === "removed",
+                  completed:
+                    data.stage === "completed" ||
+                    (data.stage !== "published" && !!e?.options?.completed),
                   feature: data.feature,
                   state: data.state,
                   team: !!data.team,
@@ -160,6 +168,7 @@ export function Editor({
           if (
             (data.stage === "removed" ||
               data.stage === "published" ||
+              data.stage === "completed" ||
               e?.stage === "published") &&
             !confirm(
               [
@@ -425,20 +434,35 @@ export function Editor({
           Visibility
           <select
             name="stage"
-            defaultValue={e?.options?.removed ? "removed" : e?.stage || "draft"}
+            defaultValue={
+              e?.options?.removed
+                ? "removed"
+                : e?.stage === "published" && e.options?.completed
+                  ? "completed"
+                  : e?.stage || "draft"
+            }
           >
             <option value="draft">Save a private draft</option>
             <option value="published">Published</option>
+            {posters && (
+              <option value="completed">Completed · close registration</option>
+            )}
             <option value="archived">
               Archived · visible, registration closed
             </option>
             {posters && e && (
               <option value="removed">
-                Remove from website · keep applications
+                Unpublish / remove from website · keep applications
               </option>
             )}
           </select>
         </label>
+        {e?.options?.completed && (
+          <p>
+            To reopen, choose Published, set registration to scheduled and
+            confirm a new closing date and event schedule.
+          </p>
+        )}
         {e?.options?.removed && (
           <p>To restore this event, choose Published or Archived and save.</p>
         )}
@@ -485,6 +509,7 @@ export function Editor({
                   ))}
               </select>
             </label>
+            {poster && <PhotoPreview src={poster} alt="Event poster" />}
             <ImageUpload
               available={uploadAvailable}
               onBusy={setUploading}

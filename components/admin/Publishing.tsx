@@ -187,7 +187,14 @@ export async function Publishing({
     search,
     page,
   );
-  const url = "?q=" + encodeURIComponent(search) + "&page=";
+  const source =
+    query.source === "events"
+      ? "events"
+      : query.source === "gallery"
+        ? "gallery"
+        : "all";
+  const url =
+    "?source=" + source + "&q=" + encodeURIComponent(search) + "&page=";
   return (
     <>
       <div className="opTitle">
@@ -236,6 +243,13 @@ export async function Publishing({
             defaultValue={search}
             placeholder="Search titles"
           />
+          {section === "gallery" && (
+            <select name="source" aria-label="Album type" defaultValue={source}>
+              <option value="all">All albums</option>
+              <option value="gallery">Standalone albums</option>
+              <option value="events">Event albums</option>
+            </select>
+          )}
           <button>Search</button>
         </form>
       )}
@@ -243,7 +257,13 @@ export async function Publishing({
         <p>No matching records.</p>
       )}
       {section === "gallery" ? (
-        <GalleryGrid items={result.items} recaps={!page && !search} />
+        <GalleryGrid
+          items={source === "events" ? [] : result.items}
+          page={page}
+          url={url}
+          recaps={source !== "gallery"}
+          search={search}
+        />
       ) : (
         result.items
           .filter(
@@ -289,7 +309,9 @@ export async function Publishing({
       )}
       <nav className="opButtons">
         {page > 0 && <Link href={url + (page - 1)}>Previous</Link>}
-        {result.more && <Link href={url + (page + 1)}>Next</Link>}
+        {result.more && (section !== "gallery" || source !== "events") && (
+          <Link href={url + (page + 1)}>Next</Link>
+        )}
       </nav>
     </>
   );

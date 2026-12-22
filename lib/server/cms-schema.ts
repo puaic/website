@@ -11,7 +11,11 @@ const slug = z
   .max(90)
   .regex(/^[a-z0-9]+(-[a-z0-9]+)*$/);
 const line = z.string().trim().max(240);
-const text = z.string().trim().max(8000).overwrite((v) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
+const text = z
+  .string()
+  .trim()
+  .max(8000)
+  .overwrite((v) => v.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f]/g, ""));
 const link = z
   .string()
   .trim()
@@ -61,6 +65,7 @@ const schema = z
     category: line.optional(),
     body: text.optional(),
     image: image.optional(),
+    caption: line.optional(),
     alt: line.optional(),
     focus: z
       .string()
@@ -119,6 +124,7 @@ const schema = z
             ]),
             text: text.min(1),
             value: text,
+            caption: line.optional(),
           })
           .superRefine((b, ctx) => {
             if (

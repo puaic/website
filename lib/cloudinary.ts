@@ -68,6 +68,9 @@ export function portraitPath(id: string) {
 
 const byPath = new Map(Object.values(approved).map((p) => [p.path, p.crop]));
 
+export function approvedPortrait(src: string) {
+  return byPath.has(src);
+}
 function delivery(src: string, width: number, format: "auto" | "jpg") {
   const crop = byPath.get(src);
   if (!crop || !Number.isSafeInteger(width) || width < 1)
@@ -93,4 +96,8 @@ export function isLocalPortrait(src: string) {
     /^\/(?![\/\\])/.test(src) ||
     /^data:image\/(jpeg|png|webp);base64,/.test(src)
   );
+}
+
+export function cmsLoader({ src, width }: { src: string; width: number }) {
+  return src + "?w=" + ([240, 480, 960, 1600].find((n) => n >= width) ?? 1600);
 }

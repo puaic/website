@@ -32,7 +32,14 @@ export async function HomeBody({
   const content: Record<string, React.ReactNode> = {
     about: <About />,
     areas: <Areas />,
-    events: <Showcase items={items} />,
+    events: (
+      <Showcase
+        items={items}
+        recaps={site.items
+          .filter((i) => i.kind === "event")
+          .map((i) => i.data.slug)}
+      />
+    ),
     projects: <Feed site={site} kind="projects" limit={3} />,
     research: <Research />,
     gallery: site.items.some((i) => i.kind === "gallery") && (

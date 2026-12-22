@@ -59,6 +59,7 @@ export const editorSchema = z.object({
         .optional(),
       feature: z.enum(["pin", "hide", "auto"]).optional(),
       removed: z.boolean().optional(),
+      completed: z.boolean().optional(),
       online: z.boolean().optional(),
       team: z.boolean().optional(),
       waitlist: z.boolean().optional(),
@@ -70,7 +71,7 @@ export const editorSchema = z.object({
         .regex(/^\/api\/media\/[a-f0-9-]{36}$/)
         .or(z.literal(""))
         .optional(),
-      alt: label.or(z.literal("")).optional(),
+      alt: z.string().trim().max(240).optional(),
     })
     .optional(),
   draftVersion: z.number().int().nonnegative().optional(),
@@ -106,7 +107,8 @@ export function eventInput(data: unknown) {
     throw new Problem(
       "Open registration before the deadline. Close by the end and end after the start.",
     );
-  if (e.options?.removed && e.stage !== "archived") throw new Problem("A removed event must be closed.");
+  if (e.options?.removed && e.stage !== "archived")
+    throw new Problem("A removed event must be closed.");
   if (e.options?.poster && !e.options.alt)
     throw new Problem("Add a poster description.");
   if (
