@@ -58,10 +58,19 @@ export async function syncPage(actor: Actor, cursor?: string) {
   const cfg = provider();
   if (!cfg) throw new Problem("Cloudinary is not connected.", 503);
   const production = cfg.scope === "production";
+  const params = {
+    expression:
+      'resource_type:image AND type:upload AND (asset_folder:puaic/* OR asset_folder="puaic"' +
+      (production ? ' OR public_id="maliha-mafroza-sara"' : "") +
+      ")",
+    max_results: 50,
+    next_cursor: cursor,
+  };
   const response = await fetch(
     "https://api.cloudinary.com/v1_1/" + cfg.cloud + "/resources/search",
     {
       method: "POST",
+      body: JSON.stringify(params),
       redirect: "error",
       cache: "no-store",
       signal: AbortSignal.timeout(10000),
@@ -70,14 +79,6 @@ export async function syncPage(actor: Actor, cursor?: string) {
         Authorization:
           "Basic " + Buffer.from(cfg.key + ":" + cfg.secret).toString("base64"),
       },
-      body: JSON.stringify({
-        expression:
-          'resource_type:image AND type:upload AND (asset_folder:puaic/* OR asset_folder="puaic"' +
-          (production ? ' OR public_id="maliha-mafroza-sara"' : "") +
-          ")",
-        max_results: 50,
-        next_cursor: cursor,
-      }),
     },
   );
   if (!response.ok)
