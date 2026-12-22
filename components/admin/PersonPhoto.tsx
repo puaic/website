@@ -2,7 +2,7 @@
 import { useState } from "react";
 import type { Entry } from "@/lib/cms";
 import Link from "@/components/FeedbackLink";
-import { ImageUpload, type UploadedImage } from "./ImageUpload";
+import { ImageUpload, PhotoPreview, type UploadedImage } from "./ImageUpload";
 export function PersonPhoto({
   person,
   available,
@@ -52,6 +52,27 @@ export function PersonPhoto({
   return (
     <details>
       <summary>Change {person.data.title}&apos;s photo</summary>
+      {(image?.id ?? current.data.image) && (
+        <>
+          <PhotoPreview
+            src={image?.id ?? current.data.image!}
+            alt={current.data.title}
+          />
+          <button
+            type="button"
+            onClick={() => {
+              if (
+                confirm(
+                  "Remove this portrait from the draft? The original stays in the library.",
+                )
+              )
+                setImage({ id: "", alt: "" });
+            }}
+          >
+            Remove portrait
+          </button>
+        </>
+      )}
       <ImageUpload
         available={available}
         onBusy={onBusy}

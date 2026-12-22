@@ -4,7 +4,8 @@ import { useState } from "react";
 import { initials, type Person } from "@/lib/people";
 import {
   portraitLoader,
-  portraitPath,
+  cmsLoader,
+  approvedPortrait,
   isLocalPortrait,
 } from "@/lib/cloudinary";
 export function Monogram({
@@ -18,7 +19,7 @@ export function Monogram({
 }) {
   const [failed, set] = useState("");
   const src = p.portrait;
-  const cloud = src && src === portraitPath(p.id);
+  const cloud = src && approvedPortrait(src);
   const visible = src && failed !== src && (cloud || isLocalPortrait(src));
   const hue = Array.from(p.id).reduce((v, c) => v + c.charCodeAt(0), 0) % 5;
   return (
@@ -26,8 +27,13 @@ export function Monogram({
       {visible ? (
         <Image
           src={src}
-          unoptimized={src.startsWith("/api/media/")}
-          loader={cloud ? portraitLoader : undefined}
+          loader={
+            cloud
+              ? portraitLoader
+              : src.startsWith("/api/media/")
+                ? cmsLoader
+                : undefined
+          }
           alt={large ? p.fullName : ""}
           fill
           style={{ objectPosition: p.imagePosition || "50% 35%" }}

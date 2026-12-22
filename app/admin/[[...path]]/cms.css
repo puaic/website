@@ -140,9 +140,125 @@
   border: 1px solid var(--line);
   border-radius: 12px;
 }
-.deskRail .person {
+.profileSample .person {
+  width: 100%;
+  max-width: 520px;
+  display: grid;
+  grid-template-columns: minmax(85px, 32%) minmax(0, 1fr);
+  gap: 16px;
+  align-items: center;
+}
+.profileSample .monogram {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4/5;
+}
+.profileSample .personInfo {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.mediaPicker,
+.cropTool,
+.albumEditor,
+.pickGrid {
+  display: grid;
+  gap: 12px;
+  min-width: 0;
+  margin-block: 12px;
+}
+.dropPhoto {
+  padding: 14px;
+  border: 1px dashed #62769c;
+  border-radius: 10px;
+  background: #0a1329;
+}
+.operations .mediaPicker input[type="file"] {
+  width: 100%;
+  min-width: 0;
+  max-width: 100%;
+  padding: 8px 0;
+}
+.mediaPicker progress {
+  width: 100%;
+  accent-color: #76bcff;
+}
+.cropTool canvas {
   display: block;
-  pointer-events: none;
+  max-width: 100%;
+  width: 250px;
+}
+.mediaDialog {
+  width: min(92vw, 900px);
+  max-height: 88dvh;
+  overflow: auto;
+  background: #0c1530;
+  color: inherit;
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  padding: 18px;
+  margin: auto;
+}
+.mediaDialog::backdrop {
+  background: #020615cf;
+}
+.pickGrid {
+  grid-template-columns: repeat(auto-fill, minmax(min(125px, 100%), 1fr));
+}
+.operations .pickGrid button {
+  display: grid;
+  align-content: start;
+  white-space: normal;
+  overflow-wrap: anywhere;
+  min-width: 0;
+  max-width: 100%;
+  font-size: 13px;
+}
+.pickGrid button[aria-pressed="true"] {
+  outline: 2px solid #8ddafa;
+}
+.pickGrid button span,
+.operations .previewThumb,
+.photoLarge {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  aspect-ratio: 4/3;
+  width: 100%;
+}
+.operations .previewThumb {
+  max-width: 240px;
+  margin-block: 12px;
+}
+.photoLarge {
+  height: 70dvh;
+  aspect-ratio: auto;
+}
+.photoLarge img,
+.previewThumb img {
+  object-fit: contain;
+}
+.pickGrid img {
+  object-fit: cover;
+}
+.albumEditor {
+  grid-template-columns: repeat(auto-fit, minmax(min(285px, 100%), 1fr));
+  align-items: start;
+}
+.albumEditor .opBox,
+.mediaPicker > * {
+  min-width: 0;
+  max-width: 100%;
+}
+@media (max-width: 520px) {
+  .profileSample .person {
+    grid-template-columns: 1fr;
+  }
+  .profileSample .monogram {
+    max-width: 190px;
+  }
+  .mediaDialog {
+    padding: 12px;
+  }
 }
 .deskReview {
   padding: 12px;

@@ -3,11 +3,11 @@ import { db, rows } from "@/lib/server/db";
 import { provider } from "@/lib/server/media";
 import { people } from "@/lib/people";
 import { Picture } from "../Editorial";
-import { Upload } from "./Upload";
+import { MediaTools } from "./ImageUpload";
 export async function MediaLibrary({ page }: { page: number }) {
   const files = await rows<{ id: string; alt: string }>(
     db(),
-    "SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC LIMIT 26 OFFSET " +
+    "SELECT id,alt FROM cms_media ORDER BY uploaded_at DESC,id LIMIT 26 OFFSET " +
       page * 25,
   );
   const list = [
@@ -32,17 +32,10 @@ export async function MediaLibrary({ page }: { page: number }) {
     <>
       <h1>Media library</h1>
       <p>Published and draft references · original assets are retained.</p>
-      {provider() ? (
-        <Upload />
-      ) : (
-        <p role="status">
-          Uploads locked. This environment needs separate restricted Cloudinary
-          credentials.
-        </p>
-      )}
+      <MediaTools available={!!provider()} />
       {list.map((f) => (
         <div className="deskRow" key={f.src}>
-          <Picture src={f.src} alt={f.label} />
+          <Picture src={f.src} alt={f.label} sizes="240px" />
           <strong>{f.label}</strong>
           <div>
             {Array.from(

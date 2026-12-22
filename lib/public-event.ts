@@ -1,5 +1,7 @@
 import { cachedPublic } from "./server/public-cache";
 import "server-only";
+import { publicSite } from "./server/cms";
+import { socialPortrait } from "./cloudinary";
 import { notFound } from "next/navigation";
 import { bySlug, events } from "./events";
 import { configured } from "./server/security";
@@ -20,7 +22,21 @@ export const publicEvents = cache(async () => {
   if (!configured()) return events;
   await connection();
   try {
-    return [...(await calendar()), ...events];
+    const [managed, site] = await Promise.all([calendar(), publicSite()]);
+    const recaps = new Map(
+      site.items
+        .filter((i) => i.kind === "event")
+        .map((i) => [i.data.slug, i.data]),
+    );
+    return [...managed, ...events].map((e) => {
+      const recap = recaps.get(e.slug);
+      const cover =
+        recap?.image || recap?.blocks?.find((b) => b.kind === "image")?.value;
+      const image = cover
+        ? socialPortrait(cover)
+        : e.options?.poster || e.image;
+      return image ? { ...e, image } : e;
+    });
   } catch {
     return events;
   }

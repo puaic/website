@@ -1,7 +1,7 @@
 "use client";
 import { moveAppointment } from "@/lib/committee-order";
 import Link from "@/components/FeedbackLink";
-import { Picture } from "../Editorial";
+import { PhotoPreview, type UploadedImage } from "./ImageUpload";
 import { PersonPhoto } from "./PersonPhoto";
 import { ImageUpload } from "./ImageUpload";
 import { RichField } from "./RichField";
@@ -38,6 +38,7 @@ const fields: Partial<Record<Kind, (keyof Content)[]>> = {
   intro: ["summary", "body"],
   committee: [],
   gallery: ["category", "summary"],
+  event: ["summary", "body", "achievements"],
   campaign: ["summary", "questions", "start", "end"],
   people: [
     "bengali",
@@ -107,7 +108,7 @@ export function ContentEditor({
       },
   );
   const [refreshing, startRefresh] = useTransition();
-  const [manual, touch] = useState(!!item),
+  const [manual, touch] = useState(!!item || kind === "event"),
     [sending, wait] = useState(false),
     [error, report] = useState(""),
     [review, show] = useState(
@@ -163,16 +164,36 @@ export function ContentEditor({
     patch({
       blocks: blocks.map((b, j) => (i === j ? { ...b, ...change } : b)),
     });
+  const album = kind === "gallery" || kind === "event";
+  function addPhotos(items: UploadedImage[]) {
+    const used = new Set([
+      d.image,
+      ...blocks.filter((b) => b.kind === "image").map((b) => b.value),
+    ]);
+    const fresh = items.filter((i) => !used.has(i.id) && used.add(i.id));
+    const cover = d.image ? undefined : fresh.shift();
+    const remaining = 50 - blocks.length;
+    report(
+      fresh.length > remaining
+        ? "Album full. Extra images remain in the library."
+        : "",
+    );
+    patch({
+      ...(cover ? { image: cover.id, alt: cover.alt, caption: "" } : {}),
+      blocks: [
+        ...blocks,
+        ...fresh
+          .slice(0, remaining)
+          .map((i) => ({ kind: "image" as const, text: i.alt, value: i.id })),
+      ],
+    });
+  }
   const picker = (
     value: string,
     onChange: (s: string, alt?: string) => void,
   ) => (
     <div>
-      {value && (
-        <div className="selectedPhoto">
-          <Picture src={value} alt="Selected photo" />
-        </div>
-      )}
+      {value && <PhotoPreview src={value} alt="Selected photo" />}
       <select
         aria-label="Saved image"
         value={value}
@@ -244,6 +265,14 @@ export function ContentEditor({
             Edit Contact page introduction
           </Link>
         )}
+        {kind === "people" && d.title && (
+          <div className="profileSample">
+            <h2>Member card preview</h2>
+            <ProfileCard
+              person={identity({ kind, id: item?.id || "new", data: d })}
+            />
+          </div>
+        )}
         <fieldset disabled={busy || item?.deleted} className="deskFields">
           <label>
             {heading}
@@ -287,13 +316,46 @@ export function ContentEditor({
           {list.map((k) => {
             const date = k === "start" || k === "end",
               value = String(d[k] || "");
+            if (k === "focus") {
+              const focus = (value || "50% 35%")
+                .split(" ")
+                .map((v) => parseInt(v, 10));
+              return (
+                <div key={k}>
+                  {["Horizontal", "Vertical"].map((axis, n) => (
+                    <label key={axis}>
+                      {axis} focus · {focus[n]}%
+                      <input
+                        type="range"
+                        min={0}
+                        max={100}
+                        value={focus[n]}
+                        onChange={(e) =>
+                          patch({
+                            focus: focus
+                              .map(
+                                (v, i) => (i === n ? e.target.value : v) + "%",
+                              )
+                              .join(" "),
+                          })
+                        }
+                      />
+                    </label>
+                  ))}
+                </div>
+              );
+            }
             return (
               <label key={k}>
                 {kind === "people" && k === "subtitle"
                   ? "Academic program"
                   : kind === "people" && k === "highlight"
                     ? "Batch"
-                    : labels[k] || k[0].toUpperCase() + k.slice(1)}
+                    : kind === "event" && k === "summary"
+                      ? "Completion summary"
+                      : kind === "event" && k === "body"
+                        ? "Highlights"
+                        : labels[k] || k[0].toUpperCase() + k.slice(1)}
                 {k === "body" ? (
                   <RichField
                     value={value}
@@ -527,7 +589,7 @@ export function ContentEditor({
           {!["committee", "settings", "campaign", "home"].includes(kind) && (
             <>
               <div>
-                <span>Image</span>
+                <span>{album ? "Album cover" : "Image"}</span>
                 {picker(d.image || "", (image, alt) =>
                   patch({ image, ...(alt ? { alt } : {}) }),
                 )}
@@ -541,7 +603,7 @@ export function ContentEditor({
                         "Remove this photo from the draft? The original file will be kept.",
                       )
                     )
-                      patch({ image: "", alt: "" });
+                      patch({ image: "", alt: "", caption: "" });
                   }}
                 >
                   Remove photo
@@ -568,120 +630,205 @@ export function ContentEditor({
           )}
           {!["settings", "people", "committee", "campaign"].includes(kind) && (
             <>
-              <h2>Content blocks</h2>
-              {(kind === "gallery" || kind === "event") && (
-                <button
-                  onClick={() =>
-                    patch({
-                      blocks: [
-                        ...blocks,
-                        { kind: "image", text: "", value: "" },
-                      ],
-                    })
-                  }
-                >
-                  + Add photo
-                </button>
-              )}
-              {blocks.map((b, i) => (
-                <section className="opBox" key={i}>
-                  <label>
-                    Block {i + 1}
-                    <select
-                      value={b.kind}
-                      onChange={(e) => {
-                        if (
-                          b.kind === "image" &&
-                          b.value &&
-                          !confirm(
-                            "Replace this image block? The original file will be kept.",
-                          )
-                        )
-                          return;
-                        update(i, {
-                          kind: e.target.value as Block["kind"],
-                          value: "",
-                        });
-                      }}
-                    >
-                      {[
-                        "paragraph",
-                        "heading",
-                        "faq",
-                        "list",
-                        "link",
-                        "image",
-                      ].map((v) => (
-                        <option key={v}>{v}</option>
-                      ))}
-                    </select>
-                  </label>
-                  <label>
-                    {b.kind === "image"
-                      ? "Image description"
-                      : b.kind === "faq"
-                        ? "Question"
-                        : "Text"}
-                    {b.kind === "paragraph" ? (
-                      <RichField
-                        value={b.text}
-                        onChange={(text) => update(i, { text })}
+              {album ? (
+                <>
+                  <h2>Album photos</h2>
+                  {d.image && (
+                    <label>
+                      Cover caption
+                      <input
+                        maxLength={240}
+                        value={d.caption || ""}
+                        onChange={(e) => patch({ caption: e.target.value })}
                       />
-                    ) : (
-                      <textarea
-                        value={b.text}
-                        onChange={(e) => update(i, { text: e.target.value })}
-                      />
-                    )}
-                  </label>
-                  {b.kind === "image" ? (
-                    <div>
-                      <span>Asset</span>
-                      {picker(b.value, (value, text) =>
-                        update(i, { value, ...(text ? { text } : {}) }),
-                      )}
-                    </div>
-                  ) : (
-                    ["link", "faq"].includes(b.kind) && (
-                      <label>
-                        {b.kind === "link" ? "URL" : "Answer"}
-                        <textarea
-                          value={b.value}
-                          onChange={(e) => update(i, { value: e.target.value })}
-                        />
-                      </label>
-                    )
+                    </label>
                   )}
-                  <div className="opButtons">
-                    <button
-                      disabled={!i}
-                      onClick={() => patch({ blocks: move(blocks, i, i - 1) })}
-                    >
-                      Up
-                    </button>
-                    <button
-                      disabled={i === blocks.length - 1}
-                      onClick={() => patch({ blocks: move(blocks, i, i + 1) })}
-                    >
-                      Down
-                    </button>
-                    <button onClick={() => patch({ blocks: [...blocks, b] })}>
-                      Duplicate
-                    </button>
-                    <button
-                      onClick={() =>
-                        (b.kind !== "image" ||
-                          confirm(
-                            "Remove this photo from the draft? The original file will be kept.",
-                          )) &&
-                        patch({ blocks: blocks.filter((_, j) => j !== i) })
-                      }
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </section>
-              ))}
+                  <ImageUpload
+                    available={uploadAvailable}
+                    onBusy={setUploading}
+                    onUploaded={(i) => addPhotos([i])}
+                    onBatch={addPhotos}
+                  />
+                  <small>
+                    Drag photos or use Up and Down. Removing a photo here keeps
+                    the original in the library.
+                  </small>
+                </>
+              ) : (
+                <h2>Content blocks</h2>
+              )}
+              <div className={album ? "albumEditor" : "deskFields"}>
+                {blocks.map((b, i) => (
+                  <section
+                    className="opBox"
+                    key={i}
+                    draggable={album && b.kind === "image"}
+                    onDragStart={(e) =>
+                      e.dataTransfer.setData(
+                        "application/x-puaic-order",
+                        String(i),
+                      )
+                    }
+                    onDragOver={(e) => {
+                      if (album) e.preventDefault();
+                    }}
+                    onDrop={(e) => {
+                      e.preventDefault();
+                      const from = e.dataTransfer.getData(
+                        "application/x-puaic-order",
+                      );
+                      if (
+                        !busy &&
+                        album &&
+                        /^\d+$/.test(from) &&
+                        Number(from) < blocks.length
+                      )
+                        patch({ blocks: move(blocks, Number(from), i) });
+                    }}
+                  >
+                    <label>
+                      Block {i + 1}
+                      <select
+                        value={b.kind}
+                        onChange={(e) => {
+                          if (
+                            b.kind === "image" &&
+                            b.value &&
+                            !confirm(
+                              "Replace this image block? The original file will be kept.",
+                            )
+                          )
+                            return;
+                          update(i, {
+                            kind: e.target.value as Block["kind"],
+                            value: "",
+                          });
+                        }}
+                      >
+                        {[
+                          "paragraph",
+                          "heading",
+                          "faq",
+                          "list",
+                          "link",
+                          "image",
+                        ].map((v) => (
+                          <option key={v}>{v}</option>
+                        ))}
+                      </select>
+                    </label>
+                    <label>
+                      {b.kind === "image"
+                        ? "Image description"
+                        : b.kind === "faq"
+                          ? "Question"
+                          : "Text"}
+                      {b.kind === "paragraph" ? (
+                        <RichField
+                          value={b.text}
+                          onChange={(text) => update(i, { text })}
+                        />
+                      ) : (
+                        <textarea
+                          value={b.text}
+                          onChange={(e) => update(i, { text: e.target.value })}
+                        />
+                      )}
+                    </label>
+                    {b.kind === "image" ? (
+                      <div>
+                        {album && (
+                          <>
+                            <label>
+                              Caption
+                              <input
+                                maxLength={240}
+                                value={b.caption || ""}
+                                onChange={(e) =>
+                                  update(i, { caption: e.target.value })
+                                }
+                              />
+                            </label>
+                            {b.value && (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  patch({
+                                    image: b.value,
+                                    alt: b.text,
+                                    caption: b.caption || "",
+                                    blocks: d.image
+                                      ? blocks.map((v, j) =>
+                                          i === j
+                                            ? {
+                                                kind: "image",
+                                                text: d.alt || "",
+                                                value: d.image!,
+                                                caption: d.caption || "",
+                                              }
+                                            : v,
+                                        )
+                                      : blocks.filter((_, j) => i !== j),
+                                  })
+                                }
+                              >
+                                Set as cover
+                              </button>
+                            )}
+                          </>
+                        )}
+                        {picker(b.value, (value, text) =>
+                          update(i, { value, ...(text ? { text } : {}) }),
+                        )}
+                      </div>
+                    ) : (
+                      ["link", "faq"].includes(b.kind) && (
+                        <label>
+                          {b.kind === "link" ? "URL" : "Answer"}
+                          <textarea
+                            value={b.value}
+                            onChange={(e) =>
+                              update(i, { value: e.target.value })
+                            }
+                          />
+                        </label>
+                      )
+                    )}
+                    <div className="opButtons">
+                      <button
+                        disabled={!i}
+                        onClick={() =>
+                          patch({ blocks: move(blocks, i, i - 1) })
+                        }
+                      >
+                        Up
+                      </button>
+                      <button
+                        disabled={i === blocks.length - 1}
+                        onClick={() =>
+                          patch({ blocks: move(blocks, i, i + 1) })
+                        }
+                      >
+                        Down
+                      </button>
+                      <button onClick={() => patch({ blocks: [...blocks, b] })}>
+                        Duplicate
+                      </button>
+                      <button
+                        onClick={() =>
+                          (b.kind !== "image" ||
+                            confirm(
+                              "Remove this photo from the draft? The original file will be kept.",
+                            )) &&
+                          patch({ blocks: blocks.filter((_, j) => j !== i) })
+                        }
+                      >
+                        Remove
+                      </button>
+                    </div>
+                  </section>
+                ))}
+              </div>
               <button
                 onClick={() =>
                   patch({
@@ -710,17 +857,11 @@ export function ContentEditor({
                 : "Draft"}{" "}
           · {publicPath(kind, d.slug)}
         </p>
-        {kind === "people" && d.title && (
-          <>
-            <ProfileCard
-              person={identity({ kind, id: item?.id || "new", data: d })}
-            />
-            <p>
-              Set roles and directory position in Committees after publishing.
-            </p>
-          </>
+        {busy && (
+          <p role="status">
+            {uploading ? "Uploading photos…" : "Saving changes…"}
+          </p>
         )}
-        {busy && <p role="status">Saving changes…</p>}
         {error && <p role="alert">{error}</p>}
         <div className="opButtons">
           {!item?.deleted && (

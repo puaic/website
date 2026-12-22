@@ -74,6 +74,7 @@ export function eligible(e: ClubEvent, now: number) {
     e.opens &&
     !e.cancelled &&
     !e.archived &&
+    !e.options?.completed &&
     Date.parse(e.end) > now &&
     e.options?.state !== "cancelled" &&
     e.options?.state !== "postponed" &&

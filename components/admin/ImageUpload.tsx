@@ -1,133 +1,491 @@
 "use client";
-import { useId, useRef, useState } from "react";
+import { useState, useRef, useEffect } from "react";
+import { socialPortrait } from "@/lib/cloudinary";
+import { Media } from "../Interactive";
+import { useRouter } from "next/navigation";
+import { UploadCloud, Images, RefreshCw } from "lucide-react";
+
 export type UploadedImage = { id: string; alt: string };
+type Props = {
+  available: boolean;
+  onBusy: (b: boolean) => void;
+  onUploaded: (i: UploadedImage) => void;
+  onBatch?: (items: UploadedImage[]) => void;
+  library?: boolean;
+};
+function send(file: Blob, alt: string, progress: (p: number) => void) {
+  return new Promise<UploadedImage>((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("POST", "/api/media");
+    xhr.timeout = 45000;
+    xhr.setRequestHeader("Content-Type", file.type);
+    xhr.setRequestHeader("x-image-description", encodeURIComponent(alt));
+    xhr.upload.onprogress = (e) => {
+      if (e.lengthComputable) progress(Math.round((e.loaded / e.total) * 100));
+    };
+    xhr.onload = () => {
+      try {
+        const data = JSON.parse(xhr.responseText);
+        if (xhr.status !== 200 || !/^[a-f0-9-]{36}$/.test(data.id))
+          return reject(new Error(data.error || "Upload failed."));
+        resolve({ id: "/api/media/" + data.id, alt });
+      } catch {
+        reject(new Error("Unable to confirm the upload."));
+      }
+    };
+    xhr.ontimeout = xhr.onerror = () =>
+      reject(new Error("Connection interrupted. Retry the upload."));
+    xhr.send(file);
+  });
+}
 export function ImageUpload({
   available,
-  onUploaded,
   onBusy,
-}: {
-  available: boolean;
-  onUploaded: (image: UploadedImage) => void;
-  onBusy: (busy: boolean) => void;
-}) {
-  const id = useId(),
-    file = useRef<HTMLInputElement>(null);
-  const [alt, setAlt] = useState(""),
-    [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState(0),
-    [message, setMessage] = useState("");
-  const [error, setError] = useState("");
-  async function upload() {
-    const image = file.current?.files?.[0];
-    if (busy) return;
-    setError("");
-    setMessage("");
+  onUploaded,
+  onBatch,
+  library = false,
+}: Props) {
+  const [busy, setBusy] = useState(false),
+    [progress, setProgress] = useState(0),
+    [error, fail] = useState(""),
+    [status, say] = useState("");
+  const [retry, setRetry] = useState<File[]>([]),
+    [alt, label] = useState(""),
+    [crop, setCrop] = useState(false),
+    [source, setSource] = useState<File>();
+  const [zoom, setZoom] = useState(1),
+    [x, setX] = useState(50),
+    [y, setY] = useState(35);
+  const canvas = useRef<HTMLCanvasElement>(null);
+  const [bitmap, setBitmap] = useState<ImageBitmap>();
+  const router = useRouter();
+  useEffect(() => {
+    if (!source) return;
+    let cancelled = false,
+      decoded: ImageBitmap | undefined;
+    createImageBitmap(source)
+      .then((img) => {
+        if (cancelled || img.width * img.height > 16000000) {
+          img.close();
+          if (!cancelled) fail("Choose a smaller image.");
+          return;
+        }
+        decoded = img;
+        setBitmap(img);
+      })
+      .catch(() => {
+        if (!cancelled) fail("Cannot read this image.");
+      });
+    return () => {
+      cancelled = true;
+      decoded?.close();
+    };
+  }, [source]);
+  useEffect(() => {
+    const c = canvas.current;
+    if (!c || !bitmap) return;
+    const w = Math.min(bitmap.width, bitmap.height * 0.8) / zoom,
+      h = w / 0.8;
+    c.width = Math.min(1000, Math.round(w));
+    c.height = Math.round(c.width / 0.8);
+    c.getContext("2d")?.drawImage(
+      bitmap,
+      ((bitmap.width - w) * x) / 100,
+      ((bitmap.height - h) * y) / 100,
+      w,
+      h,
+      0,
+      0,
+      c.width,
+      c.height,
+    );
+  }, [bitmap, x, y, zoom]);
+  function select(items: UploadedImage[]) {
+    if (!items.length) return;
+    if (onBatch) onBatch(items);
+    else onUploaded(items[0]);
+    if (library) router.refresh();
+  }
+  async function run(files: File[], cropped = false) {
+    if (busy || !files.length) return;
+    fail("");
+    say("");
+    setRetry([]);
     if (
-      !image ||
-      !["image/jpeg", "image/png", "image/webp"].includes(image.type) ||
-      !image.size ||
-      image.size > 3000000 ||
-      !alt.trim()
+      files.length > (onBatch ? 6 : 1) ||
+      files.some(
+        (f) =>
+          !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
+          !f.size ||
+          f.size > 3000000,
+      )
     )
-      return setError(
-        "Choose a JPEG, PNG or WebP under 3 MB and add an image description.",
+      return fail(
+        "Choose " +
+          (onBatch ? "up to six images" : "one image") +
+          " (JPEG, PNG or WebP, 3 MB each).",
       );
+    if (crop && !cropped) {
+      setBitmap(undefined);
+      setSource(files[0]);
+      return;
+    }
     setBusy(true);
     onBusy(true);
-    setProgress(0);
+    const done: UploadedImage[] = [];
     try {
-      const result = await new Promise<string>((resolve, reject) => {
-        const request = new XMLHttpRequest();
-        request.open("POST", "/api/media");
-        request.timeout = 45000;
-        request.setRequestHeader("Content-Type", image.type);
-        request.setRequestHeader(
-          "x-image-description",
-          encodeURIComponent(alt.trim()),
-        );
-        request.upload.onprogress = (e) => {
-          if (e.lengthComputable)
-            setProgress(Math.round((e.loaded / e.total) * 100));
-        };
-        request.onload = () => {
-          try {
-            const data = JSON.parse(request.responseText);
-            if (request.status < 200 || request.status >= 300)
-              throw new Error(data.error || "Upload failed.");
-            if (!/^[a-f0-9-]{36}$/.test(data.id))
-              throw new Error("Invalid upload response.");
-            resolve(data.id);
-          } catch (e) {
-            reject(e);
-          }
-        };
-        request.onerror = request.ontimeout = () =>
-          reject(
-            new Error(
-              "Upload interrupted. Check your connection and media library before retrying.",
-            ),
-          );
-        request.send(image);
-      });
-      onUploaded({ id: "/api/media/" + result, alt: alt.trim() });
-      setMessage(
-        "Image uploaded and selected. Save draft and publish to show it publicly.",
+      for (const f of files) {
+        say("Uploading " + (done.length + 1) + " of " + files.length);
+        setProgress(0);
+        const description = (
+          alt.trim() ||
+          f.name
+            .replace(/\.[^.]+$/, "")
+            .replace(/[-_]+/g, " ")
+            .trim() ||
+          "Club photo"
+        ).slice(0, 240);
+        done.push(await send(f, description, setProgress));
+      }
+      say(
+        library
+          ? "Saved to the media library."
+          : "Selected. Check the description, then save your draft.",
       );
-      if (file.current) file.current.value = "";
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Upload failed.");
+      fail(e instanceof Error ? e.message : "Upload failed.");
+      say(done.length + " saved.");
+      setRetry(files.slice(done.length));
     } finally {
+      select(done);
       setBusy(false);
       onBusy(false);
     }
   }
   return (
-    <div className="opBox">
+    <div className="mediaPicker">
       {available ? (
         <>
-          <label htmlFor={id}>Select image from your device</label>
-          <input
-            id={id}
-            ref={file}
-            type="file"
-            accept="image/jpeg,image/png,image/webp"
-            disabled={busy}
-          />
-          <label htmlFor={id + "-alt"}>Upload image description</label>
-          <input
-            id={id + "-alt"}
-            maxLength={240}
-            value={alt}
-            onChange={(e) => setAlt(e.target.value)}
-            disabled={busy}
-          />
-          <button type="button" disabled={busy} onClick={upload}>
-            {busy ? "Uploading…" : "Upload & select image"}
-          </button>
-          {busy && (
-            <>
-              <progress
-                aria-label="Image upload progress"
-                max={100}
-                value={progress}
+          <div
+            className="dropPhoto"
+            onDragOver={(e) => e.preventDefault()}
+            onDrop={(e) => {
+              e.preventDefault();
+              if (!e.currentTarget.closest("fieldset:disabled"))
+                void run(Array.from(e.dataTransfer.files));
+            }}
+          >
+            <label>
+              <UploadCloud size={18} /> Choose or drop{" "}
+              {onBatch ? "photos" : "a photo"}
+              <input
+                type="file"
+                accept="image/jpeg,image/png,image/webp"
+                disabled={busy}
+                multiple={!!onBatch}
+                onChange={(e) => {
+                  void run(Array.from(e.target.files || []));
+                  e.target.value = "";
+                }}
               />
-              <p role="status">
-                {progress < 100
-                  ? "Uploading " + progress + "%"
-                  : "Processing image…"}
-              </p>
-            </>
+            </label>
+            <small>
+              JPEG, PNG or WebP · 3 MB each{onBatch ? " · up to 6" : ""}
+            </small>
+          </div>
+          {!onBatch && (
+            <label>
+              <span>
+                <input
+                  type="checkbox"
+                  checked={crop}
+                  onChange={(e) => {
+                    setCrop(e.target.checked);
+                    setSource(undefined);
+                    setBitmap(undefined);
+                  }}
+                />{" "}
+                Crop to portrait before upload
+              </span>
+            </label>
+          )}
+          {source && (
+            <div className="cropTool">
+              <canvas ref={canvas} aria-label="Portrait preview" />
+              {(
+                [
+                  ["Zoom", zoom, setZoom],
+                  ["Horizontal focus", x, setX],
+                  ["Vertical focus", y, setY],
+                ] as const
+              ).map(([name, value, change]) => (
+                <label key={name}>
+                  {name}
+                  <input
+                    type="range"
+                    min={name === "Zoom" ? 1 : 0}
+                    max={name === "Zoom" ? 3 : 100}
+                    step={name === "Zoom" ? 0.05 : 1}
+                    value={value}
+                    onChange={(e) => change(Number(e.target.value))}
+                  />
+                </label>
+              ))}
+              <button
+                type="button"
+                disabled={!bitmap || busy}
+                onClick={() =>
+                  canvas.current?.toBlob(
+                    (blob) => {
+                      if (!blob) return fail("Crop failed.");
+                      setCrop(false);
+                      setSource(undefined);
+                      setBitmap(undefined);
+                      const file = new File([blob], source.name, {
+                        type: "image/webp",
+                      });
+                      void run([file], true);
+                    },
+                    "image/webp",
+                    0.9,
+                  )
+                }
+              >
+                Apply crop
+              </button>
+            </div>
+          )}
+          {library && (
+            <label>
+              Photo description (optional)
+              <input
+                maxLength={240}
+                value={alt}
+                onChange={(e) => label(e.target.value)}
+              />
+            </label>
+          )}
+          {busy && (
+            <progress aria-label="Upload progress" max={100} value={progress} />
+          )}
+          {!!retry.length && (
+            <button type="button" onClick={() => run(retry)}>
+              Retry failed uploads
+            </button>
           )}
         </>
       ) : (
         <p role="status">
-          Image uploads are unavailable in this environment. Existing saved
-          images can still be selected. Restricted Cloudinary credentials are
-          required.
+          Uploads are disabled here. You can still choose saved photos.
         </p>
       )}
+      {!library && <Library onChoose={select} multiple={!!onBatch} />}
+      {status && <p role="status">{status}</p>}
       {error && <p role="alert">{error}</p>}
-      {message && <p role="status">{message}</p>}
     </div>
+  );
+}
+
+function Library({
+  onChoose,
+  multiple,
+}: {
+  onChoose: (items: UploadedImage[]) => void;
+  multiple: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const [items, set] = useState<UploadedImage[]>([]),
+    [selected, choose] = useState<UploadedImage[]>([]),
+    [page, go] = useState(0),
+    [more, next] = useState(false),
+    [query, search] = useState(""),
+    [pending, wait] = useState(false),
+    [problem, report] = useState("");
+  async function load(n: number) {
+    wait(true);
+    report("");
+    set([]);
+    try {
+      const res = await fetch(
+        "/api/media/library?page=" + n + "&q=" + encodeURIComponent(query),
+        { cache: "no-store" },
+      );
+      if (!res.ok) throw Error();
+      const data = await res.json();
+      set(data.items);
+      next(data.more);
+      go(n);
+    } catch {
+      report("Could not load photos. Please try again.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <button
+        type="button"
+        onClick={() => {
+          choose([]);
+          ref.current?.showModal();
+          void load(0);
+        }}
+      >
+        <Images size={16} />
+        Choose saved photos
+      </button>
+      <dialog className="mediaDialog" ref={ref} aria-label="Saved photos">
+        <div className="opButtons">
+          <button type="button" onClick={() => ref.current?.close()}>
+            Close
+          </button>
+          <input
+            placeholder="Search photos"
+            aria-label="Search photos"
+            value={query}
+            onKeyDown={(e) => {
+              if (e.key === "Enter") {
+                e.preventDefault();
+                void load(0);
+              }
+            }}
+            onChange={(e) => search(e.target.value)}
+          />
+          <button type="button" disabled={pending} onClick={() => load(0)}>
+            Search
+          </button>
+        </div>
+        {pending
+          ? "Loading photos…"
+          : problem ||
+            (!items.length
+              ? "No matches. Sync photos in Settings → Media library."
+              : "")}
+        <div className="pickGrid">
+          {items.map((i) => (
+            <button
+              key={i.id}
+              type="button"
+              aria-pressed={selected.some((s) => s.id === i.id)}
+              onClick={() => {
+                if (!multiple) {
+                  onChoose([i]);
+                  ref.current?.close();
+                } else
+                  choose(
+                    selected.some((s) => s.id === i.id)
+                      ? selected.filter((s) => s.id !== i.id)
+                      : [...selected, i],
+                  );
+              }}
+            >
+              <span>
+                <Media src={i.id} alt={i.alt} sizes="120px" />
+              </span>
+              {i.alt}
+            </button>
+          ))}
+        </div>
+        <div className="opButtons">
+          <button
+            type="button"
+            disabled={pending || !page}
+            onClick={() => load(page - 1)}
+          >
+            Previous
+          </button>
+          <button
+            type="button"
+            disabled={pending || !more}
+            onClick={() => load(page + 1)}
+          >
+            Next
+          </button>
+          {multiple && (
+            <button
+              type="button"
+              disabled={!selected.length}
+              onClick={() => {
+                onChoose(selected);
+                ref.current?.close();
+              }}
+            >
+              Add selected ({selected.length})
+            </button>
+          )}
+        </div>
+      </dialog>
+    </>
+  );
+}
+
+export function PhotoPreview({ src, alt }: { src: string; alt: string }) {
+  const modal = useRef<HTMLDialogElement>(null);
+  const url = src.startsWith("v") ? socialPortrait(src) : src;
+  return (
+    <div className="photoPreview selectedPhoto">
+      <button
+        type="button"
+        className="previewThumb"
+        aria-label={"Preview " + alt}
+        onClick={() => modal.current?.showModal()}
+      >
+        <Media src={url} alt={alt} sizes="240px" />
+      </button>
+      <dialog ref={modal} className="mediaDialog" aria-label="Photo preview">
+        <button type="button" onClick={() => modal.current?.close()}>
+          Close
+        </button>
+        <div className="photoLarge">
+          <Media src={url} alt={alt} sizes="90vw" />
+        </div>
+      </dialog>
+    </div>
+  );
+}
+export function MediaTools({ available }: { available: boolean }) {
+  const router = useRouter();
+  const [busy, wait] = useState(false),
+    [message, say] = useState(""),
+    [cursor, next] = useState<string>();
+  async function sync() {
+    wait(true);
+    say("Syncing photos…");
+    try {
+      const response = await fetch("/api/media/library", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ cursor }),
+      });
+      const data = await response.json();
+      if (!response.ok) throw new Error(data.error || "Sync failed.");
+      next(data.next);
+      say(
+        data.imported +
+          " new photos saved." +
+          (data.next ? " Continue to the next page." : " Sync complete."),
+      );
+      router.refresh();
+    } catch (e) {
+      say(e instanceof Error ? e.message : "Sync failed.");
+    } finally {
+      wait(false);
+    }
+  }
+  return (
+    <>
+      <button disabled={!available || busy} type="button" onClick={sync}>
+        <RefreshCw size={16} />
+        {cursor ? "Sync next page" : "Sync from Cloudinary"}
+      </button>
+      <p role="status">{message}</p>
+      <ImageUpload
+        library
+        available={available}
+        onBusy={wait}
+        onUploaded={() => {}}
+        onBatch={() => {}}
+      />
+    </>
   );
 }

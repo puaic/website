@@ -27,7 +27,7 @@ import { limit, sameOrigin } from "@/lib/server/security";
 import { loadEvent, statistics } from "@/lib/server/store";
 import { db, rows } from "@/lib/server/db";
 import { roles } from "@/lib/registration";
-import { date, availability, events } from "@/lib/events";
+import { date, availability, phase, events } from "@/lib/events";
 import { Editor, Participants, ShareTools } from "./Operations";
 
 async function login(newEvent: boolean) {
@@ -417,7 +417,14 @@ async function Overview({
           <article className="opRow" key={e.slug}>
             <div>
               <small>
-                {e.options?.removed ? "Removed" : e.stage} · {e.category}
+                {e.options?.removed
+                  ? "Removed"
+                  : e.stage === "published"
+                    ? phase(e) === "Past"
+                      ? "Completed"
+                      : phase(e)
+                    : e.stage}{" "}
+                · {e.category}
               </small>
               <h3>{e.title}</h3>
               <p>{date(e.start)}</p>

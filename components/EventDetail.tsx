@@ -4,6 +4,7 @@ import { Share } from "@/components/EventTools";
 import { Media } from "@/components/Interactive";
 import { Go } from "@/components/Sections";
 import { availability, date, phase, type ClubEvent } from "@/lib/events";
+import { socialPortrait } from "@/lib/cloudinary";
 import { Blocks } from "./Editorial";
 import type { Content } from "@/lib/cms";
 export function EventDetail({
@@ -37,7 +38,12 @@ export function EventDetail({
           <Go href="/events">All events</Go>
           <h1>{e.title}</h1>
           <small>
-            {e.category} · {phase(e) === "Past" ? "Archived" : phase(e)}
+            {e.category} ·{" "}
+            {phase(e) === "Past"
+              ? e.archived
+                ? "Archived"
+                : "Completed"
+              : phase(e)}
           </small>
         </div>
         <div className="visual banner">
@@ -48,7 +54,11 @@ export function EventDetail({
               priority
             />
           ) : feature?.image ? (
-            <Media src={feature.image} alt={feature.alt || e.title} priority />
+            <Media
+              src={socialPortrait(feature.image)}
+              alt={feature.alt || e.title}
+              priority
+            />
           ) : e.image ? (
             <Media src={e.image} alt={e.title} priority />
           ) : (
@@ -90,7 +100,19 @@ export function EventDetail({
             <section>
               <h2>{feature.title}</h2>
               <p>{feature.summary}</p>
-              <Blocks data={{ ...feature, image: undefined }} />
+              <Blocks
+                data={{
+                  ...feature,
+                  image: e.options?.poster ? feature.image : undefined,
+                }}
+              />
+              {feature.image && feature.caption && <p>{feature.caption}</p>}
+              {feature.achievements && (
+                <>
+                  <h3>Achievements</h3>
+                  <p>{feature.achievements}</p>
+                </>
+              )}
             </section>
           )}
           {!preview && <Share />}

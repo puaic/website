@@ -1,4 +1,5 @@
 "use client";
+import { cmsLoader } from "@/lib/cloudinary";
 import Image from "next/image";
 import Link from "@/components/FeedbackLink";
 import { usePathname } from "next/navigation";
@@ -18,14 +19,16 @@ export function Media({
   alt,
   focus = "50% 50%",
   priority = false,
+  sizes,
 }: {
   src: string;
   alt: string;
   focus?: string;
   priority?: boolean;
+  sizes?: string;
 }) {
-  const [failed, set] = useState(false);
-  return failed ? (
+  const [failed, set] = useState("");
+  return failed === src ? (
     <span className="fallback">
       {alt === "PUAIC" ? (
         alt
@@ -39,16 +42,16 @@ export function Media({
   ) : (
     <Image
       fill
-      sizes={alt === "PUAIC" ? "130px" : "(max-width: 760px) 100vw, 55vw"}
-      src={src}
-      unoptimized={
-        src.startsWith("/api/media/") ||
-        src.startsWith("https://res.cloudinary.com/")
+      sizes={
+        sizes || (alt === "PUAIC" ? "130px" : "(max-width: 760px) 100vw, 55vw")
       }
+      src={src}
+      loader={src.startsWith("/api/media/") ? cmsLoader : undefined}
+      unoptimized={src.startsWith("https://res.cloudinary.com/")}
       alt={alt}
       style={{ objectPosition: focus }}
       priority={priority}
-      onError={() => set(true)}
+      onError={() => set(src)}
     />
   );
 }
@@ -261,7 +264,11 @@ function Lightbox({ images }: { images: Photo[] }) {
               ref.current?.showModal();
             }}
           >
-            <Media src={p.src} alt={p.alt} />
+            <Media
+              src={p.src}
+              alt={p.alt}
+              sizes="(max-width: 600px) 90vw, 300px"
+            />
           </button>
         ))}
       </div>
@@ -281,7 +288,12 @@ function Lightbox({ images }: { images: Photo[] }) {
           <X />
         </button>
         <div className="enlarge">
-          <Media key={i} src={images[i].src} alt={images[i].alt} />
+          <Media
+            key={i}
+            sizes="100vw"
+            src={images[i].src}
+            alt={images[i].alt}
+          />
         </div>
         <div className="actions">
           <button
