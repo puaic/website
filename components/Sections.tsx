@@ -113,8 +113,9 @@ export function Areas() {
   );
 }
 export function EventRow({ event: e }: { event: ClubEvent }) {
+  const state = phase(e);
   return (
-    <Link className="eventRow" href={"/events/" + e.slug}>
+    <Link className="eventRow" data-phase={state} href={"/events/" + e.slug}>
       <div className="eventCover">
         {e.image ? (
           <Media src={e.image} alt={e.title} />
@@ -133,7 +134,7 @@ export function EventRow({ event: e }: { event: ClubEvent }) {
           ? "Archived notice"
           : e.cancelled
             ? "Cancelled"
-            : phase(e) + " · " + availability(e)}
+            : state + " · " + availability(e)}
       </span>
       <ArrowUpRight />
     </Link>

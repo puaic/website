@@ -12,6 +12,7 @@ import {
   ArrowRight,
   ArrowLeft,
   ImageOff,
+  Expand,
 } from "lucide-react";
 import { topics, type Photo } from "@/lib/content";
 export function Media({
@@ -269,12 +270,14 @@ function Lightbox({ images }: { images: Photo[] }) {
               alt={p.alt}
               sizes="(max-width: 600px) 90vw, 300px"
             />
+            <Expand className="expandPhoto" size={18} aria-hidden />
           </button>
         ))}
       </div>
       <dialog
         ref={ref}
         aria-label="Activity photos"
+        className="photoViewer"
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") cycle(-1);
           if (e.key === "ArrowRight") cycle(1);
@@ -303,7 +306,10 @@ function Lightbox({ images }: { images: Photo[] }) {
           >
             <ArrowLeft />
           </button>
-          <span aria-live="polite">{images[i].caption || images[i].alt}</span>
+          <span aria-live="polite">
+            <small>{i + 1} / {images.length}</small>
+            {images[i].caption || images[i].alt}
+          </span>
           <button className="icon" aria-label="Next" onClick={() => cycle(1)}>
             <ArrowRight />
           </button>
