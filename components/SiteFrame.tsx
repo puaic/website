@@ -2,6 +2,7 @@ import type { SiteData } from "@/lib/server/cms";
 import Link from "@/components/FeedbackLink";
 import { Header, Logo } from "@/components/Interactive";
 import { socials, address, email } from "@/lib/content";
+import "./atlas.css";
 export function SiteFrame({
   children,
   site,
@@ -19,7 +20,7 @@ export function SiteFrame({
       </main>
     );
   return (
-    <>
+    <div className="atlas">
       <a href="#main" className="skip">
         Skip to content
       </a>
@@ -35,6 +36,9 @@ export function SiteFrame({
       </main>
       <footer>
         <div className="wrap">
+          <div className="imprint" aria-hidden="true">
+            PUAIC<span>✳</span>
+          </div>
           <div className="foot">
             <div>
               <Logo />
@@ -94,6 +98,6 @@ export function SiteFrame({
           </div>
         </div>
       </footer>
-    </>
+    </div>
   );
 }

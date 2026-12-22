@@ -61,7 +61,9 @@ export function Intro({
 }) {
   return (
     <div className="intro">
-      <Pattern kind={kind} />
+      <div className="atlasPlate" aria-hidden="true">
+        <Pattern kind={kind} />
+      </div>
       <div className="eyebrow">{label}</div>
       <h1>{title}</h1>
       <p>{copy}</p>
@@ -114,7 +116,7 @@ export function Areas() {
 }
 export function EventRow({ event: e }: { event: ClubEvent }) {
   return (
-    <Link className="eventRow" href={"/events/" + e.slug}>
+    <Link className="eventRow" data-phase={phase(e)} href={"/events/" + e.slug}>
       <div className="eventCover">
         {e.image ? (
           <Media src={e.image} alt={e.title} />

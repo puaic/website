@@ -1,0 +1,1335 @@
+/* The public frame owns this palette. CMS controls retain their own theme. */
+.atlas {
+  --bg: #f5f6fa;
+  --ink: #0a1330;
+  --muted: #485473;
+  --ice: #254cc9;
+  --accent: #304fee;
+  --line: #cad1df;
+  --surface: white;
+  --raised: #e9eefb;
+  --night: #050823;
+  color-scheme: light;
+  background: var(--bg);
+  color: var(--ink);
+  --space: clamp(52px, 6vw, 110px);
+  & main {
+    background: none;
+  }
+  & .wrap {
+    width: min(89%, 1500px);
+  }
+  & :focus-visible {
+    outline: 3px solid #3656fd;
+    outline-offset: 4px;
+    box-shadow: 0 0 0 4px white;
+  }
+  & :is(h1, h2, h3) {
+    letter-spacing: -0.053em;
+    line-height: 1.06;
+  }
+  & :is(.eyebrow, small, .mono) {
+    letter-spacing: 0.095em;
+    font-weight: 600;
+  }
+  & .eyebrow:before {
+    width: 12px;
+    height: 12px;
+    background: currentColor;
+    clip-path: polygon(
+      40% 0,
+      60% 0,
+      60% 40%,
+      100% 40%,
+      100% 60%,
+      60% 60%,
+      60% 100%,
+      40% 100%,
+      40% 60%,
+      0 60%,
+      0 40%,
+      40% 40%
+    );
+  }
+  & .btn {
+    background: #2444db;
+    color: white;
+    border: 1px solid transparent;
+    border-radius: 40px;
+    min-height: 50px;
+    padding-inline: 23px;
+    box-shadow: none;
+    font-weight: 650;
+  }
+  & .btn.secondary {
+    background: transparent;
+    color: var(--ink);
+    border-color: #8997b8;
+  }
+  & .btn:hover {
+    background: #132994;
+    color: white;
+  }
+  & .textLink {
+    color: var(--ice);
+    min-height: 40px;
+    font-weight: 650;
+  }
+  & .icon {
+    border-radius: 50%;
+    border: 1px solid var(--line);
+    width: 44px;
+    height: 44px;
+  }
+  & header {
+    background: #fff;
+    color: #101936;
+    border: 0;
+    box-shadow: 0 1px #16224e20;
+    backdrop-filter: none;
+  }
+  & .mast {
+    height: 76px;
+  }
+  & .mast .logo {
+    width: 129px;
+    height: 41px;
+    border-radius: 0;
+    box-shadow: none;
+  }
+  & .mast .logo img {
+    padding: 1px;
+  }
+  & .mast .mobile {
+    background: var(--night);
+    color: white;
+  }
+  & .mast nav {
+    gap: clamp(16px, 2.1vw, 37px);
+  }
+  & .mast nav :is([aria-current], .active, a:not(.btn):hover) {
+    color: #2549d7;
+  }
+  & .mast nav > a[aria-current]:after,
+  & .mast .more .active:after {
+    box-shadow: none;
+    bottom: 4px;
+    background: #2e50ff;
+  }
+  & .mast .btn {
+    min-height: 44px;
+    background: var(--night);
+    margin-left: 1vw;
+  }
+  & .mast .btn:hover {
+    background: var(--accent);
+  }
+  & #more {
+    background: white;
+    padding: 12px;
+    border-radius: 12px;
+    box-shadow: 0 12px 36px #08134321;
+  }
+  & #more a {
+    min-height: 44px;
+    border-radius: 6px;
+  }
+  & #more a:hover {
+    background: #ebeeff;
+  }
+  & .mast nav.open {
+    background: white;
+    gap: 0;
+    box-shadow: 0 20px 36px #08134322;
+  }
+  & .mast nav.open .btn {
+    margin: 14px 0 0;
+  }
+  & .hero,
+  & footer,
+  & .involve,
+  & .signalPanel,
+  & .atlasViewer {
+    --ink: white;
+    --muted: #bdc9e8;
+    --line: #ffffff38;
+    --ice: #a1eaff;
+    --surface: #0d153c;
+    --raised: #142354;
+    color: var(--ink);
+    color-scheme: dark;
+  }
+  & .hero {
+    background:
+      radial-gradient(ellipse 42% 67% at 75% 53%, #182563 0%, transparent 85%),
+      var(--night);
+  }
+  & .hero:before {
+    background: radial-gradient(#94b2ff40 0.8px, transparent 1px) 0 0/24px 24px;
+    mask-image: linear-gradient(90deg, transparent 30%, black);
+    z-index: 0;
+  }
+  & .hero:after,
+  & .sculpture:after,
+  & .sculpture:before {
+    display: none;
+  }
+  & .stage {
+    display: flex;
+    align-items: center;
+    min-height: clamp(710px, 90svh, 1040px);
+    padding: 158px 0 114px;
+  }
+  & .heroCopy {
+    width: 55%;
+    margin: 0;
+    pointer-events: auto;
+  }
+  & .hero .eyebrow {
+    display: flex;
+    font: 500 12px/1.5 var(--code);
+    margin: 0 0 32px;
+    color: #a9dafd;
+    letter-spacing: 0.13em;
+  }
+  & .hero .eyebrow i {
+    background: #8bffdb;
+    box-shadow: 0 0 14px #3ef5c5;
+    width: 7px;
+    height: 7px;
+  }
+  & .hero h1 {
+    font-size: clamp(32px, 3.8vw, 66px);
+    line-height: 1.07;
+    letter-spacing: -0.06em;
+  }
+  & .hero h1 strong {
+    display: block;
+    font-weight: 500;
+  }
+  & .hero h1 span {
+    display: block;
+    font-size: clamp(94px, 10.65vw, 182px);
+    line-height: 1;
+    letter-spacing: -0.087em;
+    padding: 0 0.1em 0.04em 0;
+    margin-left: -0.05em;
+    color: #fff;
+    background: none;
+  }
+  & .heroCopy p {
+    font-size: clamp(17px, 1.32vw, 22px);
+    line-height: 1.55;
+    max-width: min(90%, 44ch);
+    color: #c0cdec;
+    margin: 22px 0 32px;
+  }
+  & .hero .actions {
+    gap: 14px;
+  }
+  & .hero .btn {
+    background: #a8f3e9;
+    color: #071b39;
+    border: 0;
+  }
+  & .hero .secondary {
+    color: white;
+    background: transparent;
+    border: 1px solid #7583aa;
+  }
+  & .hero .btn:hover {
+    background: white;
+    color: #0e205c;
+  }
+  & .sculpture {
+    mix-blend-mode: screen;
+    position: absolute;
+    left: auto;
+    right: -9%;
+    top: 53%;
+    transform: translateY(-50%);
+    width: 65%;
+    max-width: none;
+    margin: 0;
+    aspect-ratio: 9/7;
+  }
+  & .field {
+    position: absolute;
+    inset: 0;
+    mask-image: none;
+  }
+  & .field:has(.live) {
+    background: url(/neural.webp) center/contain no-repeat;
+  }
+  & .stageBase {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    border-top: 1px solid #ffffff35;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    height: 72px;
+    color: #becbe8;
+    font: 11px var(--code);
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+  }
+  & .stageBase .scroll {
+    position: static;
+    display: flex;
+    color: #cad8fb;
+    letter-spacing: 0.12em;
+    font-size: 11px;
+  }
+  & .stageBase .scroll svg {
+    color: #a8f3e9;
+  }
+  & .pause {
+    bottom: 12%;
+    right: 14%;
+    width: 44px;
+    height: 44px;
+    z-index: 3;
+    background: #0b1537;
+  }
+  & .atlasIndex {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    border-bottom: 1px solid var(--line);
+    padding: 30px 0;
+  }
+  & .atlasIndex a {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    padding: 10px 8%;
+    border-left: 1px solid var(--line);
+    font: 600 clamp(21px, 2vw, 36px)/1.2 var(--display);
+    letter-spacing: -0.05em;
+  }
+  & .atlasIndex a:first-child {
+    padding-left: 0;
+    border: none;
+  }
+  & .atlasIndex a:last-child {
+    padding-right: 0;
+  }
+  & .atlasIndex svg {
+    margin-left: auto;
+    color: var(--ice);
+  }
+  & .atlasIndex small {
+    font-size: 12px;
+    align-self: flex-start;
+    margin-top: 3px;
+  }
+  & .inner,
+  & .profilePage {
+    padding-top: clamp(114px, 10vw, 164px);
+  }
+  & .intro {
+    display: grid;
+    grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
+    gap: 14px 6%;
+    align-items: center;
+    padding-bottom: clamp(32px, 4vw, 72px);
+    margin-bottom: clamp(36px, 4vw, 72px);
+    border-color: #abb9d1;
+  }
+  & .intro:before {
+    display: none;
+  }
+  & .intro .eyebrow {
+    margin: 0;
+    align-self: end;
+  }
+  & .intro h1 {
+    font-size: clamp(54px, 6.5vw, 118px);
+    letter-spacing: -0.075em;
+    line-height: 0.99;
+  }
+  & .intro p {
+    max-width: 49ch;
+    align-self: start;
+    margin: 0;
+    color: var(--muted);
+  }
+  & .atlasPlate {
+    grid-column: 2;
+    grid-row: 1/4;
+    position: relative;
+    isolation: isolate;
+    background: radial-gradient(ellipse at 55% 45%, #203c87, #050823 82%);
+    aspect-ratio: 2;
+    overflow: hidden;
+    border-radius: 120px 4px 120px 4px;
+  }
+  & .atlasPlate .pattern {
+    width: 100%;
+    height: 100%;
+    opacity: 1;
+    mask-image: none;
+    z-index: 0;
+  }
+  & .page-people .atlasPlate {
+    border-radius: 50%;
+  }
+  & .page-projects .atlasPlate,
+  & .page-gallery .atlasPlate {
+    border-radius: 4px;
+    clip-path: polygon(0 0, 91% 0, 100% 18%, 100% 100%, 9% 100%, 0 82%);
+  }
+  & .page-contact .atlasPlate,
+  & .page-membership .atlasPlate {
+    border-radius: 200px;
+  }
+  & .title h2,
+  & .between h2 {
+    font-size: clamp(36px, 4.2vw, 76px);
+  }
+  & .flow li,
+  & .profileBody li,
+  & .academic,
+  & .term,
+  & .siblingText,
+  & .eventRow .mono,
+  & .filters label,
+  & .notice {
+    color: var(--muted);
+  }
+  & .principles {
+    background: #e5ecff;
+    padding: clamp(20px, 3vw, 52px);
+    border-left: 3px solid var(--accent);
+  }
+  & .principles > div {
+    gap: 20px;
+    padding: 20px 0 0;
+  }
+  & .principles > div:first-child {
+    padding: 0;
+  }
+  & .principles svg {
+    color: #284de3;
+  }
+  & .principles h3 {
+    font-size: clamp(24px, 2vw, 34px);
+  }
+  & .involve {
+    background: #132cc0;
+    overflow: hidden;
+    border-radius: 0;
+    padding: clamp(28px, 5vw, 78px);
+  }
+  & .involve:before {
+    background: repeating-radial-gradient(
+      ellipse at 98% 110%,
+      transparent 0 15px,
+      #abcaff65 16px 17px,
+      transparent 18px 26px
+    );
+  }
+  & .involve .btn {
+    background: white;
+    color: #132994;
+  }
+  & .involve .textLink {
+    color: white;
+  }
+  & .project {
+    grid-template-columns: 1.25fr 1fr;
+    gap: 5%;
+    padding-block: 32px;
+    border-bottom: 1px solid var(--line);
+  }
+  & .project .visual:after {
+    display: none;
+  }
+  & .project .visual {
+    border-radius: 4px 52px 4px 4px;
+  }
+  & .project h2 {
+    font-size: clamp(32px, 3.5vw, 62px);
+  }
+  & .tags span,
+  & .status {
+    background: #e4ebff;
+    border: 0;
+    color: #153491;
+  }
+  & .study {
+    padding: 32px clamp(18px, 3vw, 50px);
+    background: white;
+    border-top: 1px solid var(--line);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
+  }
+  & .study:nth-of-type(even) {
+    background: #e8eefa;
+  }
+  & .study h3 {
+    font-size: clamp(25px, 2.1vw, 38px);
+  }
+  & .timeline li:before {
+    background: #2544dd;
+    box-shadow: 0 0 0 6px #d6e1ff;
+  }
+  & .objectives details,
+  & .hierarchy details {
+    border-color: #b9c2da;
+  }
+  & .topics button {
+    color: #142952;
+  }
+  & .topics article {
+    background: #0b1640;
+    color: white;
+    --muted: #c9d7fa;
+  }
+
+  & .hierarchy details {
+    background: #e6ecfc;
+    color: var(--ink);
+    border-radius: 0;
+  }
+  & .filters {
+    padding: 22px;
+    background: #e5eafb;
+    border: 0;
+    border-radius: 0;
+  }
+  & .panel,
+  & .notice:not(.demo),
+  & .formPage .panel {
+    background: white;
+    border: 1px solid var(--line);
+    border-radius: 4px;
+    box-shadow: none;
+    color: var(--ink);
+  }
+  & .panel {
+    padding: clamp(18px, 3vw, 46px);
+    border-top: 3px solid #2e4eea;
+  }
+  & .notice:not(.demo) {
+    border-left: 4px solid #2e4eea;
+  }
+  & .notice.demo {
+    background: #fff3db;
+    color: #553710;
+  }
+  & .signalHead > div {
+    color: var(--muted);
+  }
+  & .topics button[aria-pressed="true"] {
+    color: #102686;
+    background: #dce5ff;
+  }
+  & .fallback {
+    color: white;
+    background: var(--night);
+  }
+  & .logo .fallback {
+    color: var(--night);
+    background: white;
+  }
+  & :is(input:not([type="radio"], [type="checkbox"]), textarea, select) {
+    background: white;
+    color: #0b1735;
+    border: 1px solid #8292b7;
+    border-radius: 5px;
+    min-height: 48px;
+    font-size: 16px;
+  }
+  & ::placeholder {
+    color: #61708d;
+  }
+  & .error,
+  & [role="alert"] {
+    color: #a2213e;
+  }
+  & .eventRow {
+    margin-block: 18px;
+    padding: 0 24px 0 0;
+    border: 1px solid var(--line);
+    background: white;
+    overflow: hidden;
+    align-items: center;
+  }
+  & .eventRow .eventCover {
+    border: 0;
+    border-radius: 0;
+    aspect-ratio: 1.28;
+  }
+  & .eventRow:hover {
+    background: #e7eeff;
+    border-color: #5c79ca;
+  }
+  & .eventRow .eventStatus {
+    color: #4b5874;
+    line-height: 1.5;
+  }
+  & .eventRow .eventStatus:before {
+    content: "";
+    display: inline-block;
+    width: 8px;
+    height: 8px;
+    background: currentColor;
+    border-radius: 100%;
+    margin-right: 9px;
+  }
+  & .eventRow[data-phase="Upcoming"] .eventStatus {
+    color: #1949bb;
+  }
+  & .eventRow[data-phase="Ongoing"] .eventStatus {
+    color: #03684f;
+  }
+  & .eventRow[data-phase="Cancelled"] .eventStatus {
+    color: #a12b45;
+  }
+  & .eventRow h3 {
+    margin-block: 7px;
+    font-size: clamp(21px, 2vw, 36px);
+  }
+  & .eventRow .mono {
+    font-size: 13px;
+  }
+  & .eventRow p {
+    margin-bottom: 4px;
+  }
+  & .eventHead {
+    padding-bottom: 34px;
+    border-bottom: 1px solid var(--line);
+  }
+  & .eventHead .banner,
+  & .banner,
+  & .visual:has(.pattern) {
+    background: #091436;
+    border-radius: 4px;
+  }
+  & .eventHead img,
+  & .signalPoster img {
+    object-fit: contain;
+  }
+  & .eventBody .panel {
+    background: #e4ebff;
+  }
+  & .eventBody dt {
+    font-family: var(--code);
+    color: #294baf;
+    text-transform: uppercase;
+    font-size: 12px;
+  }
+  & .eventBody dd {
+    padding-bottom: 13px;
+    border-bottom: 1px solid #bdc8e8;
+  }
+  & .signalPanel {
+    border-radius: 0;
+    background: #0a1437;
+    border: 0;
+    border-left: 5px solid #477dff;
+  }
+  & .digits,
+  & .signalSeats {
+    font-variant-numeric: tabular-nums;
+  }
+  & .signalMeter {
+    height: 9px;
+  }
+  & .spotEmpty {
+    color: var(--muted);
+  }
+  & .spotlight .signalHead button {
+    color: #203b7c;
+    border-color: #859acb;
+    background: white;
+  }
+  & .roster {
+    margin-top: 60px;
+  }
+  & .rosterTitle {
+    border-top: 1px solid #a9b6d0;
+    padding-top: 26px;
+    margin-bottom: 32px;
+  }
+  & .personGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+    gap: clamp(16px, 2.2vw, 38px);
+    align-items: stretch;
+  }
+  & .roster .personGrid .person:nth-child(n),
+  & .previewPeople .person {
+    display: flex;
+    align-items: stretch;
+    flex-direction: column;
+    gap: 0;
+    max-width: none;
+    width: 100%;
+    margin: 0;
+    text-align: left;
+    color: var(--ink);
+    background: white;
+    border-radius: 3px;
+    border: 1px solid #cdd5e5;
+    box-shadow: none;
+    padding: 0;
+    overflow: hidden;
+  }
+  & .roster .personGrid .person:after {
+    display: none;
+  }
+  & .roster .personGrid .person:nth-child(n) .monogram,
+  & .previewPeople .person .monogram {
+    width: 100%;
+    height: auto;
+    max-width: 240px;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+    aspect-ratio: 4/5;
+    color: white;
+  }
+  & .person .personInfo {
+    background: white;
+    padding: clamp(16px, 1.5vw, 26px);
+    align-items: flex-start;
+    justify-content: flex-start;
+  }
+  & .person .personInfo h3 {
+    font-size: clamp(21px, 1.72vw, 31px);
+    line-height: 1.15;
+  }
+  & .person .view {
+    margin-top: auto;
+    justify-content: flex-start;
+    color: #2443b7;
+  }
+  & .person small {
+    color: #2745ac;
+  }
+  & .previewPeople {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+  & .personGrid .person:hover,
+  & .previewPeople .person:hover {
+    transform: translateY(-4px);
+    border-color: #3456e8;
+  }
+  & .group1 .personGrid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  & .group1 .personGrid .person:nth-child(n) {
+    flex-direction: row;
+    align-items: center;
+  }
+  & .group1 .personGrid .person:nth-child(n) .monogram {
+    width: 43%;
+  }
+  & .profilePage .identity {
+    background: #e4ebff;
+    border: none;
+    border-radius: 0;
+    padding: clamp(26px, 4.6vw, 82px);
+    gap: clamp(32px, 5vw, 85px);
+  }
+  & .identity .pattern {
+    opacity: 0.13;
+  }
+  & .identity .frame {
+    order: 0;
+    margin: 0;
+    background: white;
+    border: 0;
+    box-shadow: 10px 10px #274ce2;
+  }
+  & .identity .frame:before,
+  & .identity .frame:after {
+    display: none;
+  }
+  & .identity .appointment {
+    color: #1c3da8;
+  }
+  & .identity .academic {
+    color: #34436a;
+  }
+  & .identity .textLink {
+    min-height: 44px;
+  }
+  & .identity .monogram,
+  & .siblings .monogram {
+    color: white;
+  }
+  & .crumb {
+    color: #34436a;
+  }
+  & .profileBody section {
+    padding-top: 26px;
+    border-top: 1px solid #bbc7e3;
+  }
+  & .profileBody .skill {
+    background: white;
+    padding: 18px;
+  }
+  & .photos {
+    grid-auto-flow: dense;
+    gap: clamp(8px, 1vw, 18px);
+  }
+  & .photos button {
+    border: 0;
+    min-height: clamp(165px, 18vw, 330px);
+  }
+  & .photos button:only-child {
+    grid-column: 1/-1;
+    aspect-ratio: 2;
+  }
+  & .photoExpand {
+    position: absolute;
+    right: 14px;
+    bottom: 14px;
+    color: white;
+    background: #071033bb;
+    border-radius: 50%;
+    width: 38px;
+    height: 38px;
+    padding: 9px;
+  }
+  & .atlasViewer {
+    background: #050823f7;
+    width: 100vw;
+    height: 100dvh;
+    max-width: none;
+    max-height: none;
+    border: 0;
+    margin: 0;
+    padding: clamp(14px, 2.5vw, 46px);
+  }
+  & .atlasViewer[open] {
+    display: grid;
+    grid-template-rows: auto minmax(0, 1fr) auto;
+    gap: 12px;
+  }
+  & .atlasViewer > button {
+    justify-self: end;
+  }
+  & .atlasViewer .enlarge {
+    height: 100%;
+    min-height: 0;
+    background: transparent;
+  }
+  & .atlasViewer .actions {
+    flex-wrap: nowrap;
+    margin: 0;
+    gap: 14px;
+  }
+  & .atlasViewer .actions span {
+    max-height: 22dvh;
+    overflow: auto;
+    text-align: center;
+  }
+  & .atlasViewer small {
+    display: block;
+  }
+  & .atlasViewer button {
+    flex: none;
+  }
+  & footer {
+    background: var(--night);
+    padding-top: clamp(36px, 5vw, 85px);
+    overflow: hidden;
+  }
+  & footer:before {
+    display: none;
+  }
+  & .imprint {
+    font: 700 clamp(80px, 15.2vw, 252px)/0.91 var(--display);
+    letter-spacing: -0.085em;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    border-bottom: 1px solid var(--line);
+    padding-bottom: 32px;
+    color: #edf2ff;
+  }
+  & .imprint span {
+    font:
+      normal 0.79em/1 Arial,
+      sans-serif;
+    color: #90f0e3;
+    letter-spacing: 0;
+  }
+  & .foot {
+    padding-block: 42px;
+    grid-template-columns: 2fr 1fr 1fr 1fr;
+  }
+  & .foot strong {
+    color: #a2e8ef;
+    font: 500 13px var(--code);
+    text-transform: uppercase;
+    letter-spacing: 0.12em;
+  }
+  & .foot a:hover,
+  & .bottom a:hover {
+    color: white;
+    text-decoration: underline;
+    text-underline-offset: 4px;
+  }
+  & .bottom a {
+    padding-block: 10px;
+  }
+  @media (min-width: 981px) {
+    & .roster:not(.group1) .personGrid .person:nth-child(n),
+    & .previewPeople .person {
+      padding-top: 20px;
+      background: linear-gradient(135deg, #e1e9fd, #f4f6ff);
+      gap: 20px;
+    }
+    & .roster .personGrid .person:nth-child(n) .monogram,
+    & .previewPeople .person .monogram {
+      width: min(85%, 240px);
+    }
+    & .roster.group1 .personGrid .person:nth-child(n) .monogram {
+      width: min(43%, 240px);
+    }
+    & .roster.group0 .personGrid {
+      grid-template-columns: repeat(6, minmax(0, 1fr));
+    }
+    & .group0 .personGrid .person {
+      grid-column: span 2;
+    }
+    & .group0 .personGrid .person:nth-child(-n + 2) {
+      grid-column: span 3;
+    }
+    & .mast nav {
+      flex: 1;
+      margin-left: clamp(28px, 6vw, 140px);
+    }
+    & .mast nav .btn {
+      margin-left: auto;
+    }
+    & #events {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(100%, 330px), 1fr));
+      gap: 24px;
+    }
+    & #events > :is(.between, .split) {
+      grid-column: 1/-1;
+    }
+    & #events > .eventRow {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      gap: 0;
+      padding: 0 0 24px;
+      margin: 0;
+    }
+    & #events .eventCover {
+      width: 100%;
+      aspect-ratio: 2.15;
+    }
+    & #events .eventRow > :is(span, div:not(.eventCover)) {
+      padding-inline: 24px;
+    }
+    & #events .eventRow .mono {
+      margin-top: 22px;
+    }
+    & #events .eventStatus {
+      margin-top: auto;
+    }
+    & #events .eventRow > svg {
+      position: absolute;
+      bottom: 24px;
+      right: 24px;
+    }
+    & #events .eventRow .eventStatus {
+      padding-right: 62px;
+    }
+    & .page-research {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 20px;
+    }
+    & .page-research > :not(.study) {
+      grid-column: 1/-1;
+    }
+    & .page-research .study {
+      margin: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 56px;
+      border-top: 3px solid var(--accent);
+    }
+    & .page-research .intro,
+    & .page-about .intro {
+      grid-template-columns: 1fr 1fr;
+    }
+    & .page-research .atlasPlate,
+    & .page-about .atlasPlate {
+      grid-row: 3;
+      aspect-ratio: 4;
+      border-radius: 0;
+      background: transparent;
+    }
+    & .page-research .intro h1,
+    & .page-about .intro h1 {
+      grid-column: 1 / -1;
+      font-size: clamp(70px, 8.3vw, 144px);
+    }
+    & .page-research .intro p,
+    & .page-about .intro p {
+      grid-column: 1;
+      grid-row: 3;
+      align-self: center;
+      font-size: clamp(20px, 1.7vw, 30px);
+    }
+    & .page-gallery .intro {
+      background: var(--night);
+      color: white;
+      padding: 4%;
+      --ice: #a5efff;
+      --muted: #ccd9f9;
+    }
+    & .page-gallery .intro .atlasPlate {
+      background: none;
+    }
+    & .eventRow {
+      grid-template-columns: 20% 13% minmax(0, 1fr) 17% 28px;
+    }
+    & .eventRow > div:not(.eventCover) {
+      padding-block: 20px;
+    }
+    & .group0 .personGrid .person:nth-child(n) h3 {
+      font-size: clamp(22px, 1.9vw, 32px);
+    }
+    & .eventBody .panel {
+      position: sticky;
+      top: 100px;
+    }
+    & .contact .panel {
+      padding: 42px;
+      background: #e3ebff;
+    }
+    & .page-about .split {
+      grid-template-columns: 2fr 3fr;
+      align-items: start;
+    }
+    & .page-membership .panel {
+      background: #e1ebff;
+    }
+    & .roster:not(.group0, .group1) .personGrid {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+    }
+    & .roster:is(.group3, .group4) .personGrid {
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+  }
+  @media (max-width: 980px) {
+    & .mast {
+      height: 68px;
+    }
+    & .mast .logo {
+      width: 116px;
+    }
+    & .hero .stage {
+      min-height: 640px;
+      padding: 125px 0 100px;
+    }
+    & .hero h1 strong {
+      font-size: 3.85vw;
+    }
+    & .hero h1 span {
+      font-size: 10.8vw;
+    }
+    & .hero .btn {
+      font-size: 14px;
+      min-height: 46px;
+      padding-inline: 13px;
+    }
+    & .hero .actions {
+      gap: 8px;
+    }
+    & .heroCopy {
+      width: 60%;
+    }
+    & .heroCopy p {
+      font-size: 16px;
+      max-width: 84%;
+    }
+    & .hero .sculpture {
+      width: 62%;
+    }
+    & .intro h1 {
+      font-size: 6.3vw;
+    }
+    & .previewPeople,
+    & .roster .personGrid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+    & .group1 .personGrid .person:nth-child(n) {
+      flex-direction: column;
+      align-items: stretch;
+    }
+    & .group1 .personGrid .person:nth-child(n) .monogram {
+      width: 100%;
+    }
+    & .eventRow {
+      padding: 14px;
+    }
+    & .eventRow .mono {
+      font-size: 11px;
+    }
+  }
+  @media (max-width: 760px) {
+    & .hero .stage {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-start;
+      padding: 96px 0 0;
+      min-height: 0;
+    }
+    & .hero .heroCopy {
+      width: 100%;
+      order: 0;
+    }
+    & .hero .eyebrow {
+      font-size: 10px;
+      margin-bottom: 20px;
+    }
+    & .hero h1 strong {
+      font-size: clamp(25px, 7.65vw, 46px);
+    }
+    & .hero h1 span {
+      font-size: clamp(76px, 20vw, 126px);
+      margin: 5px 0 0 -0.04em;
+    }
+    & .hero .heroCopy p {
+      font-size: 16px;
+      max-width: 46ch;
+      margin: 15px 0 22px;
+    }
+    & .hero .heroCopy .btn {
+      font-size: 14px;
+      padding-inline: 12px;
+      min-height: 46px;
+      gap: 6px;
+      flex: auto;
+    }
+    & .hero .heroCopy .actions {
+      display: flex;
+      flex-wrap: wrap;
+      margin: 0;
+    }
+    & .hero .sculpture {
+      position: relative;
+      inset: auto;
+      transform: none;
+      width: min(111%, 495px);
+      max-width: none;
+      flex: none;
+      margin: 10px auto;
+      align-self: center;
+      order: 1;
+    }
+    & .hero .pause {
+      right: 8%;
+      bottom: 5%;
+    }
+    & .stageBase {
+      position: static;
+      order: 2;
+      height: 58px;
+      font-size: 9px;
+      letter-spacing: 0.05em;
+    }
+    & .stageBase .scroll {
+      font-size: 9px;
+      gap: 5px;
+      letter-spacing: 0.03em;
+    }
+    & .atlasIndex {
+      padding: 14px 0;
+    }
+    & .atlasIndex a {
+      display: grid;
+      grid-template-columns: 1fr auto;
+      gap: 6px;
+      font-size: clamp(16px, 4.45vw, 25px);
+      padding: 6px 9%;
+    }
+    & .atlasIndex small {
+      grid-column: 1/-1;
+      font-size: 10px;
+    }
+    & .atlasIndex svg {
+      width: 15px;
+      height: 15px;
+      align-self: center;
+    }
+    & .intro {
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      align-items: flex-start;
+      padding-bottom: 24px;
+      margin-bottom: 32px;
+    }
+    & .intro .eyebrow {
+      align-self: flex-start;
+    }
+    & .intro h1 {
+      font-size: clamp(44px, 11vw, 72px);
+    }
+    & .intro p {
+      font-size: 17px;
+    }
+    & .atlasPlate {
+      order: 1;
+      width: 100%;
+      aspect-ratio: 3.3;
+      margin-top: 10px;
+      border-radius: 48px 3px 48px 3px;
+    }
+    & .page-people .atlasPlate {
+      border-radius: 80px;
+    }
+    & .intro .atlasPlate .pattern {
+      width: 100%;
+      mask-image: none;
+      opacity: 1;
+    }
+    & .inner,
+    & .profilePage {
+      padding-top: 106px;
+    }
+    & .project,
+    & .study {
+      grid-template-columns: 1fr;
+      gap: 22px;
+    }
+    & .filters {
+      padding: 16px;
+    }
+    & .eventRow .eventCover {
+      aspect-ratio: 4/5;
+    }
+    & .eventRow h3 {
+      font-size: 20px;
+    }
+    & .eventHead .banner {
+      order: -1;
+    }
+    & .profilePage .identity {
+      flex-direction: column;
+      align-items: flex-start;
+    }
+    & .profilePage .identity .frame {
+      width: min(68%, 230px);
+      align-self: center;
+    }
+    & .identityText {
+      width: 100%;
+    }
+    & .foot {
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 22px 12px;
+    }
+    & .foot > div:first-child {
+      grid-column: 1/-1;
+    }
+    & .foot a:not(.logo) {
+      font-size: 14px;
+      min-height: 34px;
+    }
+  }
+  @media (max-width: 600px) {
+    & .hero .heroCopy .btn {
+      font-size: 13px;
+      padding-inline: 10px;
+    }
+    & .hero .heroCopy .btn svg {
+      width: 15px;
+    }
+    & .foot > div:last-child {
+      grid-column: auto;
+      display: grid;
+      align-content: start;
+    }
+    & .foot > div:not(:first-child) {
+      gap: 6px;
+    }
+    & .field:has(.live) {
+      background-image: url(/neural-small.webp);
+    }
+    & .roster .personGrid,
+    & .previewPeople {
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    & .roster .personGrid .person:nth-child(n),
+    & .previewPeople .person {
+      display: grid;
+      grid-template-columns: 35% minmax(0, 1fr);
+      align-items: center;
+    }
+    & .person .personInfo {
+      padding: 14px;
+    }
+    & .roster .personGrid .person:nth-child(n) h3,
+    & .person .personInfo h3 {
+      font-size: 19px;
+    }
+    & .person .personInfo :is(.academic, .term, .view) {
+      font-size: 13px;
+    }
+    & .person .personInfo small {
+      font-size: 10px;
+    }
+    & .person .personInfo .view {
+      padding-top: 10px;
+    }
+    & .person .personInfo .view svg {
+      width: 14px;
+    }
+    & .stageBase span {
+      max-width: 49%;
+      text-align: right;
+    }
+  }
+  @media (max-width: 375px) {
+    & .hero .heroCopy .btn {
+      font-size: 13px;
+      padding-inline: 9px;
+    }
+    & .atlasIndex svg {
+      display: none;
+    }
+    & .eventRow {
+      padding: 11px;
+    }
+  }
+  @media (max-width: 420px) {
+    & .eventRow .eventCover {
+      aspect-ratio: 2.05;
+    }
+  }
+  @media (prefers-reduced-motion: no-preference) {
+    & .photos img,
+    & .project .visual img,
+    & .atlasIndex svg {
+      transition: transform 0.3s ease;
+    }
+    & .photos button:hover img,
+    & .project:hover .visual img {
+      transform: scale(1.035);
+    }
+    & .atlasIndex a:hover svg {
+      transform: translate(3px, -3px);
+    }
+  }
+}
+body:has(.atlasViewer[open]) {
+  overflow: hidden;
+}
