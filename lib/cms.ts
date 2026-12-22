@@ -36,6 +36,7 @@ export type Content = {
   caption?: string;
   alt?: string;
   focus?: string;
+  portraitZoom?: number;
   url?: string;
   action?: string;
   tags?: string;

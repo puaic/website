@@ -21,7 +21,7 @@ import { eventSlug } from "@/lib/event-slug";
 import { localTime } from "@/lib/registration";
 import { identity } from "@/lib/roster";
 import { groups } from "@/lib/people";
-import { ProfileCard } from "../Directory";
+import { PortraitFocus } from "./PortraitFocus";
 import { useRouter } from "next/navigation";
 const fields: Partial<Record<Kind, (keyof Content)[]>> = {
   home: [
@@ -55,7 +55,6 @@ const fields: Partial<Record<Kind, (keyof Content)[]>> = {
     "linkedin",
     "github",
     "url",
-    "focus",
   ],
 };
 const labels: Partial<Record<keyof Content, string>> = {
@@ -65,7 +64,6 @@ const labels: Partial<Record<keyof Content, string>> = {
   destination: "Second link",
   secondary: "Second link text",
   summary: "Summary",
-  focus: "Image focal point (50% 35%)",
   email: "Public email",
   start: "Visible from · Dhaka",
   end: "Visible until · Dhaka",
@@ -191,9 +189,21 @@ export function ContentEditor({
   const picker = (
     value: string,
     onChange: (s: string, alt?: string) => void,
+    portrait = false,
   ) => (
     <div>
-      {value && <PhotoPreview src={value} alt="Selected photo" />}
+      {portrait ? (
+        <PortraitFocus
+          person={identity({
+            kind,
+            id: item?.id || "new",
+            data: { ...d, title: d.title || "Member name" },
+          })}
+          change={patch}
+        />
+      ) : (
+        value && <PhotoPreview src={value} alt="Selected photo" />
+      )}
       <select
         aria-label="Saved image"
         value={value}
@@ -265,14 +275,6 @@ export function ContentEditor({
             Edit Contact page introduction
           </Link>
         )}
-        {kind === "people" && d.title && (
-          <div className="profileSample">
-            <h2>Member card preview</h2>
-            <ProfileCard
-              person={identity({ kind, id: item?.id || "new", data: d })}
-            />
-          </div>
-        )}
         <fieldset disabled={busy || item?.deleted} className="deskFields">
           <label>
             {heading}
@@ -316,35 +318,6 @@ export function ContentEditor({
           {list.map((k) => {
             const date = k === "start" || k === "end",
               value = String(d[k] || "");
-            if (k === "focus") {
-              const focus = (value || "50% 35%")
-                .split(" ")
-                .map((v) => parseInt(v, 10));
-              return (
-                <div key={k}>
-                  {["Horizontal", "Vertical"].map((axis, n) => (
-                    <label key={axis}>
-                      {axis} focus · {focus[n]}%
-                      <input
-                        type="range"
-                        min={0}
-                        max={100}
-                        value={focus[n]}
-                        onChange={(e) =>
-                          patch({
-                            focus: focus
-                              .map(
-                                (v, i) => (i === n ? e.target.value : v) + "%",
-                              )
-                              .join(" "),
-                          })
-                        }
-                      />
-                    </label>
-                  ))}
-                </div>
-              );
-            }
             return (
               <label key={k}>
                 {kind === "people" && k === "subtitle"
@@ -590,8 +563,17 @@ export function ContentEditor({
             <>
               <div>
                 <span>{album ? "Album cover" : "Image"}</span>
-                {picker(d.image || "", (image, alt) =>
-                  patch({ image, ...(alt ? { alt } : {}) }),
+                {picker(
+                  d.image || "",
+                  (image, alt) =>
+                    patch({
+                      image,
+                      ...(alt ? { alt } : {}),
+                      ...(kind === "people" && image !== d.image
+                        ? { focus: undefined, portraitZoom: undefined }
+                        : {}),
+                    }),
+                  kind === "people",
                 )}
               </div>
               {d.image && (
@@ -603,7 +585,13 @@ export function ContentEditor({
                         "Remove this photo from the draft? The original file will be kept.",
                       )
                     )
-                      patch({ image: "", alt: "", caption: "" });
+                      patch({
+                        image: "",
+                        alt: "",
+                        caption: "",
+                        focus: undefined,
+                        portraitZoom: undefined,
+                      });
                   }}
                 >
                   Remove photo
