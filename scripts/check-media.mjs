@@ -1,10 +1,11 @@
-// Optional release gate. Only reads public image metadata. Never logs provider responses.
+// Only check configured production releases, never local or Preview builds.
+// This reads at most one public image record. Do not log provider responses.
 const { VERCEL_ENV, MEDIA_SCOPE, MEDIA_CLOUD } = process.env;
+if (VERCEL_ENV !== "production") process.exit(0);
 const key = process.env.MEDIA_KEY?.trim();
 const secret = process.env.MEDIA_SECRET?.trim();
 try {
   if (
-    VERCEL_ENV !== "production" ||
     MEDIA_SCOPE !== VERCEL_ENV ||
     MEDIA_CLOUD !== "jn5vu2qo" ||
     !key ||
