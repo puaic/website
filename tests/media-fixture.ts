@@ -42,7 +42,13 @@ export async function isolateMedia() {
     if (!url.startsWith("https://api.cloudinary.com/"))
       return original(input, init);
     assert(url.startsWith("https://api.cloudinary.com/v1_1/" + cloud + "/"));
-    if (url.endsWith("/resources/search")) {
+    if (url.includes("/resources/search?")) {
+      assert.equal(init?.method, "GET");
+      assert(
+        new URL(url).searchParams
+          .get("expression")
+          ?.includes("asset_folder:puaic/*"),
+      );
       assert(new Headers(init?.headers).has("authorization"));
       return Response.json({
         resources: [

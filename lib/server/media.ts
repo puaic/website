@@ -14,12 +14,12 @@ import type { Actor } from "./security";
 import { audit } from "./store";
 export function provider() {
   const scope = environment(),
-    cloud = process.env.MEDIA_CLOUD,
+    cloud = process.env.MEDIA_CLOUD?.trim(),
     key = process.env.MEDIA_KEY?.trim(),
     secret = process.env.MEDIA_SECRET?.trim();
   if (
     scope === "unknown" ||
-    process.env.MEDIA_SCOPE !== scope ||
+    process.env.MEDIA_SCOPE?.trim() !== scope ||
     !cloud ||
     !key ||
     !secret ||
