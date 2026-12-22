@@ -1,5 +1,11 @@
 "use client";
 import { useState, useRef, useEffect } from "react";
+import {
+  checkSource,
+  decodePhoto,
+  preparePhoto,
+  photoTypes,
+} from "./preparePhoto";
 import { socialPortrait } from "@/lib/cloudinary";
 import { Media } from "../Interactive";
 import { useRouter } from "next/navigation";
@@ -63,18 +69,17 @@ export function ImageUpload({
     if (!source) return;
     let cancelled = false,
       decoded: ImageBitmap | undefined;
-    createImageBitmap(source)
+    decodePhoto(source)
       .then((img) => {
-        if (cancelled || img.width * img.height > 16000000) {
+        if (cancelled) {
           img.close();
-          if (!cancelled) fail("Choose a smaller image.");
           return;
         }
         decoded = img;
         setBitmap(img);
       })
-      .catch(() => {
-        if (!cancelled) fail("Cannot read this image.");
+      .catch((error) => {
+        if (!cancelled) fail(error.message);
       });
     return () => {
       cancelled = true;
@@ -86,7 +91,7 @@ export function ImageUpload({
     if (!c || !bitmap) return;
     const w = Math.min(bitmap.width, bitmap.height * 0.8) / zoom,
       h = w / 0.8;
-    c.width = Math.min(1000, Math.round(w));
+    c.width = Math.max(1, Math.min(1000, Math.round(w)));
     c.height = Math.round(c.width / 0.8);
     c.getContext("2d")?.drawImage(
       bitmap,
@@ -111,20 +116,17 @@ export function ImageUpload({
     fail("");
     say("");
     setRetry([]);
-    if (
-      files.length > (onBatch ? 6 : 1) ||
-      files.some(
-        (f) =>
-          !["image/jpeg", "image/png", "image/webp"].includes(f.type) ||
-          !f.size ||
-          f.size > 3000000,
-      )
-    )
+    if (files.length > (onBatch ? 6 : 1))
       return fail(
-        "Choose " +
-          (onBatch ? "up to six images" : "one image") +
-          " (JPEG, PNG or WebP, 3 MB each).",
+        onBatch ? "Choose up to six photos at once." : "Choose one photo.",
       );
+    try {
+      files.forEach(checkSource);
+    } catch (error) {
+      return fail(
+        error instanceof Error ? error.message : "Choose a valid image.",
+      );
+    }
     if (crop && !cropped) {
       setBitmap(undefined);
       setSource(files[0]);
@@ -135,8 +137,17 @@ export function ImageUpload({
     const done: UploadedImage[] = [];
     try {
       for (const f of files) {
-        say("Uploading " + (done.length + 1) + " of " + files.length);
+        const count = done.length + 1 + " of " + files.length;
         setProgress(0);
+        say("Preparing photo " + count + "…");
+        const photo = await preparePhoto(f);
+        say(
+          "Uploading " +
+            count +
+            " · " +
+            (photo.size / 1_000_000).toFixed(2) +
+            " MB",
+        );
         const description = (
           alt.trim() ||
           f.name
@@ -145,7 +156,7 @@ export function ImageUpload({
             .trim() ||
           "Club photo"
         ).slice(0, 240);
-        done.push(await send(f, description, setProgress));
+        done.push(await send(photo, description, setProgress));
       }
       say(
         library
@@ -180,7 +191,7 @@ export function ImageUpload({
               {onBatch ? "photos" : "a photo"}
               <input
                 type="file"
-                accept="image/jpeg,image/png,image/webp"
+                accept={photoTypes}
                 disabled={busy}
                 multiple={!!onBatch}
                 onChange={(e) => {
@@ -190,7 +201,8 @@ export function ImageUpload({
               />
             </label>
             <small>
-              JPEG, PNG or WebP · 3 MB each{onBatch ? " · up to 6" : ""}
+              Automatically compressed to 3 MB or less · up to 50 MB per
+              original{onBatch ? " · up to 6" : ""}
             </small>
           </div>
           {!onBatch && (
@@ -242,7 +254,7 @@ export function ImageUpload({
                       setSource(undefined);
                       setBitmap(undefined);
                       const file = new File([blob], source.name, {
-                        type: "image/webp",
+                        type: blob.type,
                       });
                       void run([file], true);
                     },

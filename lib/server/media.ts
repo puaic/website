@@ -43,16 +43,27 @@ export async function cleanImage(input: Buffer) {
       (meta.pages || 1) !== 1
     )
       throw Error();
-    return await file
-      .rotate()
-      .resize({
-        width: 2000,
-        height: 2000,
-        fit: "inside",
-        withoutEnlargement: true,
-      })
-      .webp({ quality: 86 })
-      .toBuffer();
+    // A compressed source can expand on re-encoding, especially with alpha.
+    for (const [edge, quality] of [
+      [2000, 86],
+      [1600, 80],
+      [1000, 78],
+      [720, 76],
+    ]) {
+      const result = await file
+        .clone()
+        .rotate()
+        .resize({
+          width: edge,
+          height: edge,
+          fit: "inside",
+          withoutEnlargement: true,
+        })
+        .webp({ quality })
+        .toBuffer();
+      if (result.length <= 3_000_000) return result;
+    }
+    throw Error();
   } catch {
     throw new Problem(
       "Choose a valid still JPEG, PNG or WebP under 16 megapixels.",

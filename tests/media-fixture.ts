@@ -64,6 +64,9 @@ export async function isolateMedia() {
     }
     assert(url.endsWith("/image/upload"));
     const f = init?.body as FormData;
+    const file = f.get("file") as Blob;
+    assert(file.size > 0 && file.size <= 3_000_000);
+    assert.equal(file.type, "image/webp");
     assert.equal(f.get("type"), "authenticated");
     assert.equal(f.get("asset_folder"), "puaic/development");
     const signed = [
@@ -116,6 +119,24 @@ export async function checkPortrait(page: Page) {
   await page.setViewportSize({ width: 390, height: 840 });
   await page.goto("/admin/content/people/new");
   await page.getByLabel("Full name").fill("Local media fixture");
+  const big = await sharp(randomBytes(1400 * 1200 * 3), {
+    raw: { width: 1400, height: 1200, channels: 3 },
+  })
+    .png()
+    .toBuffer();
+  assert(big.length > 3_000_000);
+  const sent = page.waitForRequest(
+    (r) => r.url().endsWith("/api/media") && r.method() === "POST",
+  );
+  await page
+    .locator('input[type="file"]')
+    .setInputFiles({ name: "large.png", mimeType: "image/png", buffer: big });
+  const req = await sent;
+  assert.equal(req.headers()["content-type"], "image/webp");
+  const sentBytes = Number(await req.headerValue("content-length"));
+  assert(sentBytes > 0 && sentBytes <= 3_000_000);
+  console.log("Photo bytes before and after compression", big.length, sentBytes);
+  await expect(page.locator(".profileSample img")).toHaveCount(1);
   await page.getByText("Crop to portrait before upload").click();
   await page
     .locator('input[type="file"]')
