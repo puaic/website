@@ -2,7 +2,7 @@ import { Spotlight, SpotlightProvider, Indicator } from "./Spotlight";
 import { feed } from "@/lib/server/spotlight";
 import { cmsEnabled } from "@/lib/server/cms";
 import Link from "@/components/FeedbackLink";
-import { ArrowDown, ArrowRight, ArrowUpRight } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { Sculpture } from "@/components/Sculpture";
 import {
   About,
@@ -85,10 +85,6 @@ export async function HomeBody({
           <Sculpture />
           <div className="heroCopy">
             <Indicator />
-            <div className="eyebrow">
-              <i />
-              {d?.category || "PUAIC"}
-            </div>
             <h1>
               <strong>
                 {d?.title || "Presidency"} {d?.subtitle || "University"}
@@ -111,12 +107,6 @@ export async function HomeBody({
               </Link>
             </div>
           </div>
-          <div className="stageBase">
-            <a className="scroll mono" href="#explore">
-              <ArrowDown size={17} /> Scroll to explore
-            </a>
-            <span aria-hidden="true">Fig. 01 &nbsp; / &nbsp; Neural knot</span>
-          </div>
         </div>
       </section>
       <Spotlight />
@@ -125,9 +115,8 @@ export async function HomeBody({
           ["/people", "People"],
           ["/research", "Research"],
           ["/gallery", "Gallery"],
-        ].map(([url, name], i) => (
+        ].map(([url, name]) => (
           <Link key={url} href={url}>
-            <small>0{i + 1}</small>
             {name}
             <ArrowUpRight aria-hidden />
           </Link>
