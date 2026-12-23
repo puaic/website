@@ -90,10 +90,9 @@ export async function HomeBody({
               {d?.category || "PUAIC"}
             </div>
             <h1>
-              {d?.title || "Presidency"}
-              <br />
-              {d?.subtitle || "University"}
-              <br />
+              <strong>
+                {d?.title || "Presidency"} {d?.subtitle || "University"}
+              </strong>
               <span>{d?.highlight || "AI Club"}</span>
             </h1>
             <p>
@@ -112,13 +111,28 @@ export async function HomeBody({
               </Link>
             </div>
           </div>
-          <a className="scroll mono" href="#explore">
-            <ArrowDown size={17} />
-            Scroll to explore
-          </a>
+          <div className="stageBase">
+            <a className="scroll mono" href="#explore">
+              <ArrowDown size={17} /> Scroll to explore
+            </a>
+            <span aria-hidden="true">Fig. 01 &nbsp; / &nbsp; Neural knot</span>
+          </div>
         </div>
       </section>
       <Spotlight />
+      <nav className="atlasIndex wrap" aria-label="Explore the club">
+        {[
+          ["/people", "People"],
+          ["/research", "Research"],
+          ["/gallery", "Gallery"],
+        ].map(([url, name], i) => (
+          <Link key={url} href={url}>
+            <small>0{i + 1}</small>
+            {name}
+            <ArrowUpRight aria-hidden />
+          </Link>
+        ))}
+      </nav>
       <div id="explore" className="wrap flow">
         {d?.blocks?.length ? (
           <section>
