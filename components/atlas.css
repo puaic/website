@@ -16,12 +16,12 @@
     radial-gradient(ellipse 60% 46% at 100% 50%, #b9ccff70, transparent) 0 720px / 100% 1440px,
     linear-gradient(115deg, var(--bg), #edf6ff 48%, #dae9ff);
   color: var(--ink);
-  --space: clamp(52px, 6vw, 110px);
+  --space: clamp(34px, 3.6vw, 58px);
   & main {
     background: none;
   }
   & .wrap {
-    width: min(89%, 1500px);
+    width: min(89%, 1280px);
   }
   & :focus-visible {
     outline: 3px solid #3656fd;
@@ -95,7 +95,7 @@
     backdrop-filter: none;
   }
   & .mast {
-    height: 76px;
+    height: 66px;
   }
   & .mast .logo {
     width: 140px;
@@ -195,8 +195,8 @@
   & .stage {
     display: flex;
     align-items: center;
-    min-height: clamp(735px, 94svh, 1100px);
-    padding: 158px 0 114px;
+    min-height: clamp(550px, 68svh, 730px);
+    padding: 112px 0 78px;
   }
   & .heroCopy {
     width: 55%;
@@ -206,7 +206,7 @@
   & .hero .eyebrow {
     display: flex;
     font: 500 12px/1.5 var(--code);
-    margin: 0 0 32px;
+    margin: 0 0 18px;
     color: #a9dafd;
     letter-spacing: 0.13em;
   }
@@ -217,7 +217,7 @@
     height: 7px;
   }
   & .hero h1 {
-    font-size: clamp(32px, 3.85vw, 66px);
+    font-size: clamp(30px, 3.2vw, 46px);
     line-height: 1.07;
     letter-spacing: -0.06em;
   }
@@ -227,7 +227,7 @@
   }
   & .hero h1 span {
     display: block;
-    font: 950 clamp(98px, 12.8vw, 218px)/0.97 var(--sans);
+    font: 950 clamp(88px, 10.4vw, 150px)/0.97 var(--sans);
     letter-spacing: -0.091em;
     text-transform: uppercase;
     padding: 0 0.1em 0.04em 0;
@@ -236,11 +236,11 @@
     background: none;
   }
   & .heroCopy p {
-    font-size: clamp(17px, 1.32vw, 22px);
+    font-size: clamp(16px, 1.2vw, 18px);
     line-height: 1.55;
     max-width: min(90%, 44ch);
     color: #c0cdec;
-    margin: 22px 0 32px;
+    margin: 16px 0 22px;
   }
   & .hero .actions {
     gap: 14px;
@@ -263,10 +263,10 @@
     mix-blend-mode: screen;
     position: absolute;
     left: auto;
-    right: -13%;
-    top: 52%;
+    right: -5%;
+    top: 54%;
     transform: translateY(-50%);
-    width: min(75%, 124svh);
+    width: min(60%, clamp(660px, 84svh, 890px));
     max-width: none;
     margin: 0;
     aspect-ratio: 9/7;
@@ -321,7 +321,7 @@
     display: grid;
     grid-template-columns: repeat(3, 1fr);
     border-bottom: 1px solid var(--line);
-    padding: 30px 0;
+    padding: 16px 0;
   }
   & .atlasIndex a {
     display: flex;
@@ -329,7 +329,7 @@
     gap: 16px;
     padding: 10px 8%;
     border-left: 1px solid var(--line);
-    font: 700 clamp(24px, 2.6vw, 44px)/1.2 var(--display);
+    font: 700 clamp(21px, 2vw, 30px)/1.2 var(--display);
     letter-spacing: -0.05em;
   }
   & .atlasIndex a:first-child {
@@ -350,15 +350,15 @@
   }
   & .inner,
   & .profilePage {
-    padding-top: clamp(114px, 10vw, 164px);
+    padding-top: clamp(94px, 7.5vw, 116px);
   }
   & .intro {
     display: grid;
     grid-template-columns: minmax(0, 1.45fr) minmax(0, 1fr);
     gap: 14px 6%;
     align-items: center;
-    padding-bottom: clamp(32px, 4vw, 72px);
-    margin-bottom: clamp(36px, 4vw, 72px);
+    padding-bottom: clamp(22px, 2.4vw, 36px);
+    margin-bottom: clamp(24px, 2.5vw, 38px);
     border-color: #abb9d1;
   }
   & .intro:before {
@@ -371,7 +371,7 @@
     align-self: end;
   }
   & .intro h1 {
-    font: 900 clamp(54px, 7.1vw, 123px)/1 var(--sans);
+    font: 900 clamp(42px, 5.1vw, 76px)/1 var(--sans);
     letter-spacing: -0.075em;
     line-height: 0.99;
   }
@@ -387,7 +387,7 @@
     position: relative;
     isolation: isolate;
     background: radial-gradient(ellipse at 55% 45%, #203c87, #050823 82%);
-    aspect-ratio: 2;
+    aspect-ratio: 2.55;
     overflow: hidden;
     border-radius: 120px 4px 120px 4px;
   }
@@ -412,7 +412,7 @@
   }
   & .title h2,
   & .between h2 {
-    font: 850 clamp(36px, 4.7vw, 82px)/1.02 var(--sans);
+    font: 850 clamp(29px, 3.4vw, 50px)/1.02 var(--sans);
   }
   & .flow li,
   & .profileBody li,
@@ -449,7 +449,7 @@
     background: #132cc0;
     overflow: hidden;
     border-radius: 0;
-    padding: clamp(28px, 5vw, 78px);
+    padding: clamp(22px, 3vw, 46px);
   }
   & .involve:before {
     background: repeating-radial-gradient(
@@ -618,7 +618,7 @@
   }
   & .eventRow h3 {
     margin-block: 7px;
-    font-size: clamp(21px, 2vw, 36px);
+    font-size: clamp(20px, 1.7vw, 27px);
   }
   & .eventRow .mono {
     font-size: 13px;
@@ -727,7 +727,7 @@
     justify-content: flex-start;
   }
   & .person .personInfo h3 {
-    font-size: clamp(21px, 1.72vw, 31px);
+    font-size: clamp(19px, 1.5vw, 24px);
     line-height: 1.15;
   }
   & .person .view {
@@ -872,7 +872,7 @@
     display: none;
   }
   & .imprint {
-    font: 700 clamp(80px, 15.2vw, 252px)/0.91 var(--display);
+    font: 700 clamp(60px, 11vw, 160px)/0.91 var(--display);
     letter-spacing: -0.085em;
     display: flex;
     align-items: center;
@@ -1005,14 +1005,14 @@
     & .page-research .intro h1,
     & .page-about .intro h1 {
       grid-column: 1 / -1;
-      font-size: clamp(70px, 8.3vw, 144px);
+      font-size: clamp(46px, 5.8vw, 86px);
     }
     & .page-research .intro p,
     & .page-about .intro p {
       grid-column: 1;
       grid-row: 3;
       align-self: center;
-      font-size: clamp(20px, 1.7vw, 30px);
+      font-size: clamp(18px, 1.4vw, 22px);
     }
     & .page-gallery .intro {
       background: var(--night);
@@ -1063,8 +1063,8 @@
       width: 116px;
     }
     & .hero .stage {
-      min-height: 640px;
-      padding: 125px 0 100px;
+      min-height: 530px;
+      padding: 104px 0 72px;
     }
     & .hero h1 strong {
       font-size: 3.85vw;
@@ -1123,7 +1123,7 @@
       display: flex;
       flex-direction: column;
       align-items: flex-start;
-      padding: 96px 0 0;
+      padding: 86px 0 0;
       min-height: 0;
     }
     & .hero .heroCopy {
@@ -1135,10 +1135,10 @@
       margin-bottom: 20px;
     }
     & .hero h1 strong {
-      font-size: clamp(25px, 7.65vw, 46px);
+      font-size: clamp(23px, 6.6vw, 38px);
     }
     & .hero h1 span {
-      font-size: clamp(72px, 22.8vw, 134px);
+      font-size: clamp(62px, 18vw, 104px);
       margin: 5px 0 0 -0.04em;
     }
     & .hero .heroCopy p {
@@ -1162,7 +1162,7 @@
       position: relative;
       inset: auto;
       transform: none;
-      width: min(114%, 530px);
+      width: min(91%, 380px);
       max-width: none;
       flex: none;
       margin: 10px 0;
@@ -1176,7 +1176,7 @@
     & .stageBase {
       position: static;
       order: 2;
-      height: 58px;
+      height: 44px;
       font-size: 9px;
       letter-spacing: 0.05em;
     }
@@ -1216,7 +1216,7 @@
       align-self: flex-start;
     }
     & .intro h1 {
-      font-size: clamp(44px, 11vw, 72px);
+      font-size: clamp(36px, 9vw, 54px);
     }
     & .intro p {
       font-size: 17px;
