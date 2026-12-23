@@ -1,16 +1,20 @@
 /* The public frame owns this palette. CMS controls retain their own theme. */
 .atlas {
-  --bg: #f5f6fa;
+  --bg: #e5f0ff;
   --ink: #0a1330;
   --muted: #485473;
   --ice: #254cc9;
   --accent: #304fee;
-  --line: #cad1df;
-  --surface: white;
-  --raised: #e9eefb;
+  --line: #b8cae4;
+  --surface: #eff6ff;
+  --paper: linear-gradient(130deg, #f2f8ff, #e5efff);
+  --raised: #dceaff;
   --night: #050823;
   color-scheme: light;
-  background: var(--bg);
+  background:
+    radial-gradient(ellipse 62% 47% at 0 50%, #b6d7ff88, transparent) 0 0 / 100% 1440px,
+    radial-gradient(ellipse 60% 46% at 100% 50%, #b9ccff70, transparent) 0 720px / 100% 1440px,
+    linear-gradient(115deg, var(--bg), #edf6ff 48%, #dae9ff);
   color: var(--ink);
   --space: clamp(52px, 6vw, 110px);
   & main {
@@ -485,7 +489,7 @@
   }
   & .study {
     padding: 32px clamp(18px, 3vw, 50px);
-    background: white;
+    background: var(--paper);
     border-top: 1px solid var(--line);
     grid-template-columns: minmax(0, 1fr) minmax(0, 2fr);
   }
@@ -526,7 +530,7 @@
   & .panel,
   & .notice:not(.demo),
   & .formPage .panel {
-    background: white;
+    background: var(--paper);
     border: 1px solid var(--line);
     border-radius: 4px;
     box-shadow: none;
@@ -559,7 +563,7 @@
     background: white;
   }
   & :is(input:not([type="radio"], [type="checkbox"]), textarea, select) {
-    background: white;
+    background: var(--surface);
     color: #0b1735;
     border: 1px solid #8292b7;
     border-radius: 5px;
@@ -577,7 +581,7 @@
     margin-block: 18px;
     padding: 0 24px 0 0;
     border: 1px solid var(--line);
-    background: white;
+    background: var(--paper);
     overflow: hidden;
     align-items: center;
   }
@@ -668,7 +672,7 @@
   & .spotlight .signalHead button {
     color: #203b7c;
     border-color: #859acb;
-    background: white;
+    background: var(--surface);
   }
   & .roster {
     margin-top: 60px;
@@ -695,7 +699,7 @@
     margin: 0;
     text-align: left;
     color: var(--ink);
-    background: white;
+    background: var(--paper);
     border-radius: 3px;
     border: 1px solid #cdd5e5;
     box-shadow: none;
@@ -717,7 +721,7 @@
     color: white;
   }
   & .person .personInfo {
-    background: white;
+    background: var(--surface);
     padding: clamp(16px, 1.5vw, 26px);
     align-items: flex-start;
     justify-content: flex-start;
@@ -765,7 +769,7 @@
   & .identity .frame {
     order: 0;
     margin: 0;
-    background: white;
+    background: var(--surface);
     border: 0;
     box-shadow: 10px 10px #274ce2;
   }
@@ -794,7 +798,7 @@
     border-top: 1px solid #bbc7e3;
   }
   & .profileBody .skill {
-    background: white;
+    background: var(--surface);
     padding: 18px;
   }
   & .photos {
