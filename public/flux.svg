@@ -1,0 +1,36 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1600 900" preserveAspectRatio="none" fill="none">
+<defs>
+  <linearGradient id="ink">
+    <stop stop-color="#754dff"/>
+    <stop offset=".28" stop-color="#3548ff"/>
+    <stop offset=".62" stop-color="#78ceff"/>
+    <stop offset=".79" stop-color="#465bff"/>
+    <stop offset="1" stop-color="#8884ff"/>
+  </linearGradient>
+  <path id="wave" d="M-150 730C220 270 430 1210 846 648S1380 678 1730 -70"/>
+  <g id="strata">
+    <use href="#wave" transform="translate(0 0) skewY(0)"/>
+    <use href="#wave" transform="translate(0 6) skewY(-0.42)"/>
+    <use href="#wave" transform="translate(0 12) skewY(-0.84)"/>
+    <use href="#wave" transform="translate(0 18) skewY(-1.26)"/>
+    <use href="#wave" transform="translate(0 24) skewY(-1.68)"/>
+    <use href="#wave" transform="translate(0 30) skewY(-2.1)"/>
+    <use href="#wave" transform="translate(0 36) skewY(-2.52)"/>
+    <use href="#wave" transform="translate(0 42) skewY(-2.94)"/>
+    <use href="#wave" transform="translate(0 48) skewY(-3.36)"/>
+    <use href="#wave" transform="translate(0 54) skewY(-3.78)"/>
+    <use href="#wave" transform="translate(0 60) skewY(-4.2)"/>
+    <use href="#wave" transform="translate(0 66) skewY(-4.62)"/>
+    <use href="#wave" transform="translate(0 72) skewY(-5.04)"/>
+    <use href="#wave" transform="translate(0 78) skewY(-5.46)"/>
+    <use href="#wave" transform="translate(0 84) skewY(-5.88)"/>
+    <use href="#wave" transform="translate(0 90) skewY(-6.3)"/>
+  </g>
+</defs>
+<g stroke="url(#ink)" stroke-width="1.2">
+  <use href="#strata"/>
+  <use href="#strata" transform="translate(0 96) skewY(-6.72)"/>
+  <use href="#strata" transform="translate(0 192) skewY(-13.3)"/>
+  <use href="#strata" transform="translate(0 288) skewY(-19.6)"/>
+</g>
+</svg>

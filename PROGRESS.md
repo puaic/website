@@ -1,14 +1,12 @@
 # PUAIC progress
 
-- Task: Public visual redesign on redesign/public-atlas, based on main ff84997.
-- Completed: new homepage and navigation, original animated knot and poster fallback,
-  page layouts, portraits, event views, gallery viewer, forms and footer.
-- Files: components/{HomeBody,Interactive,Sections,SiteFrame}.tsx, components/atlas.css,
-  components/network.ts, public/neural*.webp. Admin, CMS, APIs and data unchanged.
-- Passed: lint, typecheck, 8 unit tests, production build, 5 dev browser checks.
-  All 12 local production cases passed across runs after fixing portrait sizing.
-  Responsive checks span 320–1920px including 900px. No live submissions.
-- Related work: PR #13 (portrait focus) and #14 (refinement) remain separate.
-- Release: preview only. Approval required before production merge or deployment.
-- Last verified base: ff84997. Next: push the UI commit and verify its Vercel Preview.
-- No known technical blockers.
+- Task: Bolder public design with native smooth scrolling, branch redesign/public-atlas.
+- Completed: heavier type, dark masthead, larger neural artwork, SVG contours,
+  full-width navigation strip and scroll-linked motion with reduced-motion support.
+- Files: components/atlas.css and public/flux.svg. Mobile pause control stays in bounds.
+- Passed: lint, typecheck, unit tests, build, 3 dev and 5 local production Chrome
+  checks, plus pause and overflow checks at eight widths from 320 to 1920px.
+- No changes to admin, backend, data or public URLs.
+- PR #15 https://github.com/puaic/website/pull/15. Previous verified preview 383d2fb.
+- Follow the Vercel check on the PR head for the current preview.
+- No technical blockers. Remaining: visual approval before merge or production.
