@@ -383,7 +383,7 @@
   }
   & .atlasPlate {
     grid-column: 2;
-    grid-row: 1/4;
+    grid-row: 1/3;
     position: relative;
     isolation: isolate;
     background: radial-gradient(ellipse at 55% 45%, #203c87, #050823 82%);
@@ -997,7 +997,7 @@
     }
     & .page-research .atlasPlate,
     & .page-about .atlasPlate {
-      grid-row: 3;
+      grid-row: 2;
       aspect-ratio: 4;
       border-radius: 0;
       background: transparent;
@@ -1010,7 +1010,7 @@
     & .page-research .intro p,
     & .page-about .intro p {
       grid-column: 1;
-      grid-row: 3;
+      grid-row: 2;
       align-self: center;
       font-size: clamp(18px, 1.4vw, 22px);
     }
@@ -1376,6 +1376,11 @@
     & .atlasIndex a:hover svg {
       transform: translate(3px, -3px);
     }
+  }
+  & .eyebrow,
+  & .intro .eyebrow,
+  & .hero .eyebrow {
+    display: none;
   }
 }
 @keyframes atlas-drift {
