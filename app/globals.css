@@ -13,23 +13,45 @@
   pointer-events: none;
   height: 3px;
   background: var(--ice);
-  overflow: hidden;
+}
+.routeProgress::after {
+  content: "";
+  position: fixed;
+  top: calc(env(safe-area-inset-top, 0px) + 5.5rem);
+  left: 50%;
+  margin-left: -24px;
+  width: 48px;
+  height: 48px;
+  background: url("/icon.png") center / contain no-repeat;
+  filter: drop-shadow(0 3px 6px #07143738);
+  animation: logoAppear 100ms ease-out 220ms backwards;
+}
+@keyframes logoAppear {
+  from { opacity: 0; }
+  to { opacity: 1; }
 }
 @media (prefers-reduced-motion: no-preference) {
+  .routeProgress::after {
+    animation: logoAppear 100ms ease-out 220ms backwards,
+      logoTurn 1.45s cubic-bezier(.55, 0, .25, 1) 220ms infinite;
+  }
+  @keyframes logoTurn {
+    80%, 100% { transform: rotate(1turn); }
+  }
   .routeProgress {
     background: #354bfa40;
   }
   .routeProgress::before {
     content: "";
     display: block;
-    width: 48%;
     height: 100%;
-    background: linear-gradient(90deg, transparent, var(--accent), #84edff);
+    background: linear-gradient(90deg, transparent, var(--accent), #84edff) no-repeat;
+    background-size: 48% 100%;
     animation: routeTravel 1s ease-in-out infinite;
   }
   @keyframes routeTravel {
-    from { transform: translateX(-100%); }
-    to { transform: translateX(210%); }
+    from { background-position: -93% 0; }
+    to { background-position: 193% 0; }
   }
   .topics > div:first-child {
     scroll-behavior: smooth;

@@ -1,6 +1,6 @@
 import { Intro } from "@/components/Sections";
 import { Verify } from "./Verify";
-import Link from "next/link";
+import Link from "@/components/FeedbackLink";
 export const metadata = {
   title: "Verify Membership",
   robots: { index: false, follow: false },
