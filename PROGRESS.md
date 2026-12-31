@@ -1,8 +1,8 @@
 ﻿# PUAIC progress
 
-- Task: Show the supplied PUAIC icon only while the homepage loads.
-- Branch: feat/logo-loader, PR #21. Production currently c63e93a.
-- Completed: homepage Suspense fallback uses /icon.png, appears after 220 ms, spins unless reduced motion is requested. Other page navigation uses the existing progress bar.
-- Files: app/(site)/page.tsx, app/globals.css, tests/feedback.spec.ts. The earlier global logo change in this branch has been removed.
-- Checks: lint, typecheck, nine unit tests and build passed. Chrome feedback test passed against dev and production servers. Home fallback present in streamed HTML at 390, 900 and 1440 px with no overflow. /verify has no home fallback.
-- Remaining: push revised PR #21, verify checks and production deployment. No backend or data changes.
+- Task: Remove only the homepage logo loading animation and its empty loading panel.
+- Branch: fix/remove-home-loader, based on origin/main 2aa34cc1f40ebf666b1326df55c99f6617bcb6a6.
+- Changed: app/(site)/page.tsx no longer wraps Home content in a loading fallback; app/globals.css removes the loader styles; tests/feedback.spec.ts asserts its absence. Other route progress remains unchanged.
+- Checks passed: lint, typecheck, nine unit tests, build, six dev browser tests, two production-server browser tests. Chrome at 390 and 1440 px shows the Home hero without loader, overflow or console errors.
+- Remaining: review staged diff, commit and push feature branch, verify GitHub/Vercel checks. No backend, data or production deployment changes.
+- Separate photo gloss PR #22 remains independent: https://github.com/puaic/website/pull/22.

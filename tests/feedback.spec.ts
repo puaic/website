@@ -15,7 +15,8 @@ test("smooth anchor, immediate press and real navigation progress", async ({
     await route.continue();
   });
   const homeResponse = await page.goto("/");
-  expect(await homeResponse?.text()).toContain("homeLoadingIcon");
+  expect(await homeResponse?.text()).not.toContain("homeLoadingIcon");
+  await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
   const root = page.locator("html");
   await expect(root).toHaveCSS("scroll-behavior", "smooth");
   await page.evaluate(() =>
