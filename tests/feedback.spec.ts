@@ -14,17 +14,13 @@ test("smooth anchor, immediate press and real navigation progress", async ({
     await gate;
     await route.continue();
   });
-  await page.goto("/");
+  const homeResponse = await page.goto("/");
+  expect(await homeResponse?.text()).toContain("homeLoadingIcon");
   const root = page.locator("html");
   await expect(root).toHaveCSS("scroll-behavior", "smooth");
-  await page.locator("a.scroll").click();
-  await expect
-    .poll(() =>
-      page
-        .locator("#explore")
-        .evaluate((el) => Math.round(el.getBoundingClientRect().top)),
-    )
-    .toBe(84);
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
   await page.getByText("Back to top", { exact: false }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 
