@@ -24,7 +24,12 @@ export function Verify({ self }: { self: boolean }) {
           );
           return;
         }
-        const { member } = await res.json();
+        const data = await res.json();
+        if (self) {
+          notice(data.verified ? "Active PUAIC membership verified." : "No active public membership could be verified.");
+          return;
+        }
+        const { member } = data;
         set(member);
         notice(member ? "" : "No public membership could be verified.");
       } catch {
