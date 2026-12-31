@@ -1,9 +1,9 @@
 ﻿# PUAIC progress
 
 - Task: Membership management and public verification on feature/member-verification.
-- Completed: additive migration 006, transactional approval, private directory, CSV import with preview, member management, QR cards, /verify, university self-check.
-- Local TLS lab migrated and tested approval concurrency, duplicate prevention, CSV, status, card and QR, authorization and university self-check.
-- Passed lint, typecheck, unit tests, build, responsive dev and production-mode browser checks.
-- Browser verified 390, 900 and 1440px with no horizontal overflow.
-- Preview TiDB identity verified but new tables are absent. No preview migration credential available here. No production migration or data change.
-- Next: push branch, check Vercel Preview, then arrange isolated Preview migration and real Google verification before production approval.
+- Pushed 2ade211 with migration 006, transactional approval, private directory, CSV import and export, QR cards, /verify and university self-check.
+- Local TLS lab passed concurrency, duplicates, authorization, CSV, card and status tests. Lint, typecheck, unit tests and build passed. Chrome checks passed at mobile, tablet and desktop widths.
+- PR #17 is open. Vercel Preview is blocked because commit author golammonayem lacks Vercel team project access. The puaic Hobby account cannot build this author's commit. A CLI deployment attempt returned the same TEAM_ACCESS_REQUIRED result.
+- Preview TiDB scope was verified. Migration 006 and restricted grants are still pending there. No production migration or data change.
+- Vercel link created local .vercel metadata and .env.local. Keep both ignored. Do not commit credentials.
+- Next: resolve Vercel access without paid changes, apply Preview migration with separate authorized credentials, verify real Google login and database-backed flow, then seek production approval.
