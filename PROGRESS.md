@@ -1,9 +1,10 @@
 ﻿# PUAIC progress
 
-- Task: Membership management and public verification on feature/member-verification.
-- Pushed 2ade211 with migration 006, transactional approval, private directory, CSV import and export, QR cards, /verify and university self-check.
-- Local TLS lab passed concurrency, duplicates, authorization, CSV, card and status tests. Lint, typecheck, unit tests and build passed. Chrome checks passed at mobile, tablet and desktop widths.
-- PR #17 is open. Vercel Preview is blocked because commit author golammonayem lacks Vercel team project access. The puaic Hobby account cannot build this author's commit. A CLI deployment attempt returned the same TEAM_ACCESS_REQUIRED result.
-- Preview TiDB scope was verified. Migration 006 and restricted grants are still pending there. No production migration or data change.
-- Vercel link created local .vercel metadata and .env.local. Keep both ignored. Do not commit credentials.
-- Next: resolve Vercel access without paid changes, apply Preview migration with separate authorized credentials, verify real Google login and database-backed flow, then seek production approval.
+- Current task: Replace the public favicon with the user-supplied PUAIC icon and release to production.
+- Branch: feat/puaic-favicon from main a786e29020bc8616db7f039e0a6a10ef60699dcc.
+- Changes: app/favicon.ico and app/icon.png use the supplied icon; app/layout.tsx no longer selects the wordmark as favicon.
+- Checks: lint, typecheck, 8 unit tests and build passed. Local production server served Home, /favicon.ico and /icon.png with HTTP 200; page head links to both new icons.
+- Previous release: membership feature and migration 006 are live; Vercel deployment dpl_Gou1XkSincroSBg2WE2EZ7AJmYHQ is READY.
+- Remaining: commit and push this branch, merge the production-approved PR, verify Vercel production SHA and icon URLs.
+- Known limits: real university Google membership sign-in remains user verification. Local temporary recovery lab cleanup was blocked by execution policy; encrypted backup is retained outside repo.
+- Latest commit: a786e29 on main. No favicon deployment yet.
