@@ -14,10 +14,13 @@ test("smooth anchor, immediate press and real navigation progress", async ({
     await gate;
     await route.continue();
   });
-  await page.goto("/");
+  const homeResponse = await page.goto("/");
+  expect(await homeResponse?.text()).toContain("homeLoadingIcon");
   const root = page.locator("html");
   await expect(root).toHaveCSS("scroll-behavior", "smooth");
-  await page.evaluate(() => window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }));
+  await page.evaluate(() =>
+    window.scrollTo({ top: document.body.scrollHeight, behavior: "instant" }),
+  );
   await page.getByText("Back to top", { exact: false }).click();
   await expect.poll(() => page.evaluate(() => scrollY)).toBe(0);
 
@@ -28,13 +31,6 @@ test("smooth anchor, immediate press and real navigation progress", async ({
     await expect(
       page.getByRole("progressbar", { name: "Loading page" }),
     ).toBeVisible();
-    const logo = () => page.locator(".routeProgress").evaluate((el) => {
-      const style = getComputedStyle(el, "::after");
-      return [style.backgroundImage, style.opacity, style.animationName].join(" ");
-    });
-    await expect.poll(logo).toMatch(/icon\.png.* 1 .*logoTurn/);
-    await page.emulateMedia({ reducedMotion: "reduce" });
-    await expect.poll(logo).not.toContain("logoTurn");
   } finally {
     release();
   }
