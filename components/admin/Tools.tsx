@@ -6,6 +6,7 @@ import { rows, db } from "@/lib/server/db";
 import { DeskForm } from "./DeskForm";
 import { dateLabel, pageIndex, type Query } from "./Publishing";
 import { MediaLibrary } from "./MediaLibrary";
+import { Members } from "./Members";
 export async function Tools({
   actor,
   path,
@@ -183,6 +184,21 @@ export async function Tools({
   );
   return (
     <>
+      {member && (
+        <div id="member-start">
+          <Members
+            pending={items
+              .slice(0, 25)
+              .filter((r) => ["new", "read", "waitlisted"].includes(r.status))
+              .map((r) => ({
+                code: r.id,
+                revision: r.revision,
+                name: r.full_name,
+                campaign: r.subject,
+              }))}
+          />
+        </div>
+      )}
       {member ? <h2>Membership applications</h2> : <h1>Contact inbox</h1>}
       {!items.length && <p>No submissions on this page.</p>}
       {items.slice(0, 25).map((r) => (

@@ -98,7 +98,12 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
     };
   }, []);
   function item(name: string) {
-    const url = name === "Home" ? "/" : "/" + name.toLowerCase();
+    const url =
+      name === "Home"
+        ? "/"
+        : name === "Verify Membership"
+          ? "/verify"
+          : "/" + name.toLowerCase();
     return (
       <Link
         key={url}
@@ -152,13 +157,17 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
               ref={trigger}
               onClick={() => drop(!expanded)}
               className={
-                more.some((n) => path === "/" + n.toLowerCase()) ? "active" : ""
+                path === "/verify" ||
+                more.some((n) => path === "/" + n.toLowerCase())
+                  ? "active"
+                  : ""
               }
             >
               More <ChevronDown size={15} />
             </button>
             <div id="more" hidden={!expanded}>
               {more.filter((n) => n.trim().toLowerCase() !== "news").map(item)}
+              {item("Verify Membership")}
             </div>
           </div>
           {item("Contact")}
@@ -307,7 +316,9 @@ function Lightbox({ images }: { images: Photo[] }) {
             <ArrowLeft />
           </button>
           <span aria-live="polite">
-            <small>{i + 1} / {images.length}</small>
+            <small>
+              {i + 1} / {images.length}
+            </small>
             {images[i].caption || images[i].alt}
           </span>
           <button className="icon" aria-label="Next" onClick={() => cycle(1)}>

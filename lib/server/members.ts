@@ -1,0 +1,396 @@
+import "server-only";
+import { randomUUID, createHash } from "node:crypto";
+import { z } from "zod";
+import { Problem, rows, transaction, verifiedTarget, type SQL } from "./db";
+import { audit } from "./store";
+import { requireFresh, siteOrigin, type Actor } from "./security";
+import {
+  parseRoster,
+  person,
+  publicMember,
+  states,
+  student,
+  university,
+  type Member,
+} from "../members";
+
+const ref = z.object({
+  code: z.string().min(1).max(40),
+  revision: z.number().int().positive(),
+});
+const batch = z.array(ref).min(1).max(25);
+const request = z.discriminatedUnion("action", [
+  z.object({
+    action: z.literal("list"),
+    directory: z.boolean(),
+    q: z.string().trim().max(160),
+    filter: z.enum([...states, "all"]),
+    page: z.number().int().min(0).max(4000),
+    format: z.enum(["csv", "xlsx"]).optional(),
+  }),
+  z.object({ action: z.literal("save"), target: ref.optional(), data: person }),
+  z.object({
+    action: z.literal("status"),
+    targets: batch,
+    status: z.enum(states),
+  }),
+  z.object({ action: z.literal("approve"), targets: batch }),
+  z.object({ action: z.literal("card"), target: ref }),
+  z.object({
+    action: z.literal("import"),
+    csv: z.string().max(48000),
+    directory: z.boolean(),
+    confirm: z.string().length(64).optional(),
+  }),
+]);
+const fields =
+  "code,full_name,email,student_id,department,term,member_role,status,consent,revision";
+function requireRow<T>(row: T | undefined): T {
+  if (!row) throw new Problem("Record changed. Refresh and try again.", 409);
+  return row;
+}
+export async function convert(c: SQL, id: string) {
+  const [app] = await rows<{
+    email: string;
+    full_name: string;
+    subject: string;
+    member_code: string | null;
+  }>(
+    c,
+    "SELECT email,full_name,subject,member_code FROM cms_inbox WHERE id=? AND kind='membership' FOR UPDATE",
+    [id],
+  );
+  requireRow(app);
+  const [linked] = await rows<{ member_code: string }>(
+    c,
+    "SELECT member_code FROM member_applications WHERE application_id=?",
+    [id],
+  );
+  if (linked) return linked.member_code;
+  const [prior] = await rows<{ code: string }>(
+    c,
+    "SELECT code FROM club_members WHERE email=? FOR UPDATE",
+    [app.email],
+  );
+  const code = prior?.code || app.member_code || "PU-" + randomUUID();
+  if (!prior)
+    await c.execute(
+      "INSERT INTO club_members(code,qr_token,email,full_name,term) VALUES(?,?,?,?,?)",
+      [code, randomUUID(), app.email, app.full_name, app.subject],
+    );
+  await c.execute("INSERT INTO member_applications VALUES(?,?)", [id, code]);
+  return code;
+}
+export async function manage(actor: Actor, input: unknown) {
+  if (actor.role !== "owner") throw new Problem("Access denied.", 403);
+  const parsed = request.safeParse(input);
+  if (!parsed.success)
+    throw new Problem("Check the member fields and selection.");
+  const a = parsed.data;
+  if ((a.action === "list" && a.format) || a.action === "card")
+    requireFresh(actor);
+  await verifiedTarget();
+  return transaction(async (c) => {
+    if (a.action === "list") {
+      const table = a.directory ? "private_students" : "club_members";
+      const search = a.q.replace(/[!%_]/g, "!$&") + "%";
+      const args = a.q
+        ? [
+            search,
+            search.toLowerCase(),
+            search.toUpperCase(),
+            ...(a.directory
+              ? []
+              : [search.toLowerCase().replace(/^pu-/, "PU-")]),
+          ]
+        : [];
+      const where = a.q
+        ? " AND (full_name LIKE ? ESCAPE '!' OR email LIKE ? ESCAPE '!' OR student_id LIKE ? ESCAPE '!'" +
+          (a.directory ? "" : " OR code LIKE ? ESCAPE '!'") +
+          ")"
+        : "";
+      const filter = !a.directory && a.filter !== "all" ? " AND status=?" : "";
+      if (filter) args.push(a.filter);
+      const size = a.format ? 1000 : 25;
+      const data = await rows<Member>(
+        c,
+        "SELECT " +
+          (a.directory
+            ? "student_id,email,full_name,department,revision"
+            : fields) +
+          " FROM " +
+          table +
+          " WHERE 1=1" +
+          where +
+          filter +
+          " ORDER BY full_name," +
+          (a.directory ? "student_id" : "code") +
+          " LIMIT " +
+          (size + 1) +
+          " OFFSET " +
+          (a.format ? 0 : a.page * size),
+        args,
+      );
+      await audit(
+        c,
+        actor,
+        (a.directory ? "directory." : "members.") + (a.format || "list"),
+        String(data.length),
+      );
+      if (a.format && data.length > size)
+        throw new Problem("Narrow the search to 1,000 records or fewer.");
+      const items = data
+        .slice(0, size)
+        .map((m) => (a.directory ? m : { ...m, consent: !!m.consent }));
+      if (a.format) {
+        const keys = a.directory
+          ? (["student_id", "email", "full_name", "department"] as const)
+          : ([
+              "code",
+              "full_name",
+              "email",
+              "student_id",
+              "department",
+              "term",
+              "member_role",
+              "status",
+              "consent",
+            ] as const);
+        return {
+          format: a.format,
+          grid: [
+            [...keys],
+            ...items.map((m) => keys.map((k) => String(m[k] ?? ""))),
+          ],
+        };
+      }
+      return { items, more: data.length > size };
+    }
+    if (a.action === "approve") {
+      for (const t of a.targets) {
+        const [app] = await rows(
+          c,
+          "SELECT id FROM cms_inbox WHERE id=? AND revision=? AND kind='membership' AND status IN ('new','read','waitlisted') FOR UPDATE",
+          [t.code, t.revision],
+        );
+        requireRow(app);
+        const code = await convert(c, t.code);
+        await c.execute(
+          "UPDATE cms_inbox SET status='approved',member_code=COALESCE(member_code,?),revision=revision+1 WHERE id=?",
+          [code, t.code],
+        );
+        await audit(c, actor, "membership.approved", t.code);
+      }
+      return { message: "Approved " + a.targets.length + " applications." };
+    }
+    if (a.action === "import") {
+      let data;
+      try {
+        data = parseRoster(a.csv, a.directory);
+      } catch (e) {
+        throw new Problem((e as Error).message);
+      }
+      const table = a.directory ? "private_students" : "club_members";
+      const plan = [];
+      const placeholders = data.map(() => "?").join(",");
+      const existing = await rows<Member>(
+        c,
+        "SELECT full_name,department," +
+          (a.directory
+            ? "student_id,email,revision"
+            : "student_id,email,revision,code,term,member_role") +
+          " FROM " +
+          table +
+          " WHERE student_id IN (" +
+          placeholders +
+          ") OR email IN (" +
+          placeholders +
+          ") FOR UPDATE",
+        [...data.map((r) => r.student_id), ...data.map((r) => r.email)],
+      );
+      for (const row of data) {
+        const matches = existing.filter(
+          (m) =>
+            m.student_id === row.student_id ||
+            m.email.toLowerCase() === row.email,
+        );
+        const old = matches[0];
+        if (
+          matches.length > 1 ||
+          (old &&
+            (old.email.toLowerCase() !== row.email ||
+              old.student_id !== row.student_id))
+        )
+          throw new Problem(
+            "Conflicting email or student ID on line " +
+              (plan.length + 2) +
+              ". Edit the existing record first.",
+            409,
+          );
+        const unchanged =
+          old &&
+          old.full_name === row.full_name &&
+          old.department === row.department &&
+          (a.directory ||
+            (old.term === row.term && old.member_role === row.member_role));
+        plan.push({ row, old, unchanged });
+      }
+      const digest = createHash("sha256")
+        .update(JSON.stringify([a.directory, plan]))
+        .digest("hex");
+      const created = plan.filter((p) => !p.old).length;
+      const skipped = plan.filter((p) => p.unchanged).length;
+      const summary =
+        created +
+        " new, " +
+        (plan.length - created - skipped) +
+        " updates" +
+        (skipped ? ", " + skipped + " unchanged" : "");
+      if (!a.confirm) {
+        await audit(c, actor, "members.preview", summary);
+        return {
+          digest,
+          summary,
+          preview: plan.map(({ row, old, unchanged }) => ({
+            ...row,
+            change: unchanged ? "Unchanged" : old ? "Update" : "Create",
+          })),
+        };
+      }
+      if (a.confirm !== digest)
+        throw new Problem("Preview again. Records changed.", 409);
+      for (const { row: r, old, unchanged } of plan) {
+        if (unchanged) continue;
+        const id = old?.code || "PU-" + randomUUID();
+        if (a.directory) {
+          if (old)
+            await c.execute(
+              "UPDATE private_students SET full_name=?,department=?,revision=revision+1 WHERE student_id=?",
+              [r.full_name, r.department, r.student_id],
+            );
+          else
+            await c.execute(
+              "INSERT INTO private_students(student_id,email,full_name,department) VALUES(?,?,?,?)",
+              [r.student_id, r.email, r.full_name, r.department],
+            );
+        } else if (old)
+          await c.execute(
+            "UPDATE club_members SET full_name=?,department=?,term=?,member_role=?,consent=0,revision=revision+1 WHERE code=?",
+            [r.full_name, r.department, r.term, r.member_role, id],
+          );
+        else
+          await c.execute(
+            "INSERT INTO club_members(code,qr_token,student_id,email,full_name,department,term,member_role) VALUES(?,?,?,?,?,?,?,?)",
+            [
+              id,
+              randomUUID(),
+              r.student_id,
+              r.email,
+              r.full_name,
+              r.department,
+              r.term,
+              r.member_role,
+            ],
+          );
+      }
+      await audit(
+        c,
+        actor,
+        a.directory ? "directory.import" : "members.import",
+        summary,
+      );
+      return { message: "Imported " + summary + "." };
+    }
+    if (a.action === "save" && !a.target) {
+      const m = a.data,
+        code = "PU-" + randomUUID();
+      await c.execute(
+        "INSERT INTO club_members(code,qr_token,full_name,email,student_id,department,term,member_role,consent) VALUES(?,?,?,?,?,?,?,?,?)",
+        [
+          code,
+          randomUUID(),
+          m.full_name,
+          m.email,
+          m.student_id,
+          m.department,
+          m.term,
+          m.member_role,
+          m.consent,
+        ],
+      );
+      await audit(c, actor, "member.create", code);
+      return { message: "Member created." };
+    }
+    for (const t of a.action === "status" ? a.targets : [a.target!]) {
+      const [m] = await rows<Member & { qr_token: string }>(
+        c,
+        "SELECT " +
+          fields +
+          ",qr_token FROM club_members WHERE code=? AND revision=? FOR UPDATE",
+        [t.code, t.revision],
+      );
+      requireRow(m);
+      if (a.action === "card") {
+        if (!m.consent || m.status !== "active" || !siteOrigin())
+          throw new Problem("Active membership and recorded consent required.");
+        await audit(c, actor, "member.card", m.code);
+        return {
+          card: {
+            ...publicMember(m),
+            code: m.code,
+            url: siteOrigin() + "/verify#" + m.qr_token,
+          },
+        };
+      }
+      if (a.action === "status") {
+        await c.execute(
+          "UPDATE club_members SET status=?,revision=revision+1 WHERE code=?",
+          [a.status, m.code],
+        );
+        await audit(c, actor, "member." + a.status, m.code);
+      } else {
+        const r = a.data;
+        await c.execute(
+          "UPDATE club_members SET full_name=?,email=?,student_id=?,department=?,term=?,member_role=?,consent=?,revision=revision+1 WHERE code=?",
+          [
+            r.full_name,
+            r.email,
+            r.student_id,
+            r.department,
+            r.term,
+            r.member_role,
+            r.consent,
+            m.code,
+          ],
+        );
+        await audit(c, actor, "member.edit", m.code);
+      }
+    }
+    return { message: "Membership updated." };
+  });
+}
+export async function checkMember(c: SQL, value: string, email?: string) {
+  const self = email !== undefined;
+  const term = value.trim();
+  if (self && (!university(email) || !student.safeParse(term).success))
+    return null;
+  if (
+    !self &&
+    !/^(?:PU-)?[a-f0-9]{8}-(?:[a-f0-9]{4}-){3}[a-f0-9]{12}$/i.test(term)
+  )
+    return null;
+  const [m] = await rows<Member>(
+    c,
+    "SELECT full_name,student_id,department,term,member_role,status,consent FROM club_members WHERE consent=1 AND status<>'archived' AND " +
+      (self
+        ? "student_id=? AND email=?"
+        : term.toUpperCase().startsWith("PU-")
+          ? "code=?"
+          : "qr_token=?") +
+      " LIMIT 1",
+    self
+      ? [term.toUpperCase(), email]
+      : [term.toLowerCase().replace(/^pu-/, "PU-")],
+  );
+  return m ? publicMember(m) : null;
+}
