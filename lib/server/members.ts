@@ -394,3 +394,13 @@ export async function checkMember(c: SQL, value: string, email?: string) {
   );
   return m ? publicMember(m) : null;
 }
+export async function checkStudentPublic(c: SQL, value: string) {
+  const id = student.safeParse(value);
+  if (!id.success) return false;
+  const [record] = await rows<{ active: number }>(
+    c,
+    "SELECT 1 AS active FROM club_members WHERE student_id=? AND status='active' AND consent=1 LIMIT 1",
+    [id.data],
+  );
+  return !!record;
+}

@@ -1,10 +1,9 @@
 ﻿# PUAIC progress
 
-- Current task: Correct student membership verification and explain onboarding.
-- Branch: fix/student-membership-verification from main e83ff789334090431a54169594b149f25716159b.
-- Changes: accept verified @student.presidency.edu.bd Google identities for student self-check; keep Membership ID/QR public check separate. Update /verify, membership campaign form and admin member guidance. No database migration.
-- Checks: lint, typecheck, 9 unit tests and build passed. Local production server /verify checked in Chrome at 1440px and 390px (HTTP 200, correct domain, application link, no overflow); /membership at 390px reports applications closed and shows onboarding guidance.
-- Integration limit: no isolated test database is currently running; updated membership integration fixture is not executed. Real university Google login requires a student account and is not verified.
-- Previous release: favicon PR #18 merged into main at e83ff78; Vercel Production READY.
-- Remaining: review diff, commit/push branch, verify Vercel Preview, then seek separate production approval. Current production still has the old student-domain wording and check.
-- Existing production data, CMS, media and admin access remain unchanged. Temporary local recovery lab cleanup remains blocked by execution policy; encrypted backup is retained outside repo.
+- Current task: Sign-in-free Student ID membership status check, production release.
+- Branch: fix/id-only-verification from main c0e5b73a9782656d25d34ad350459c6300e05238.
+- Changes: /verify has public Student ID status check and existing Membership ID/QR card check. API returns boolean only for active, consented Student IDs, with no-store/noindex and stricter rate limit. No name, email or other member data in ID response. No database migration.
+- Checks: lint, 9 unit tests, typecheck, build passed. Local npm start /verify checked in Chrome at 1440px and 390px: HTTP 200, ID form present, no Google button or horizontal overflow.
+- Integration limit: no isolated test DB is running; extended membership integration assertions are not executed. Do not run test writes against production data.
+- Previous production: PR #19 merged at c0e5b73; production deployed. Current branch not yet pushed/deployed.
+- Remaining: review diff, commit, push, merge with user authorization and verify production SHA/live page.
