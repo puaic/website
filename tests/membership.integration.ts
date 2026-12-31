@@ -25,7 +25,7 @@ test("isolated membership lifecycle", async (t) => {
   const cmd = (input: unknown) => manage(actor, input);
   const key = randomUUID(),
     sid = key.slice(0, 8).toUpperCase(),
-    email = sid.toLowerCase() + "@pu.edu.bd";
+    email = sid.toLowerCase() + "@student.presidency.edu.bd";
   await pool.execute(
     "INSERT INTO cms_documents(id,kind,version_no,updated_at,updated_by) VALUES(?,'campaign',1,UTC_TIMESTAMP(),?)",
     [key, actor.id],
@@ -75,7 +75,10 @@ test("isolated membership lifecycle", async (t) => {
     cmd({ action: "save", data: { ...data, email: "duplicate" + email } }),
   );
   assert.equal(await checkMember(pool, sid), null);
-  assert.equal(await checkMember(pool, sid, "other@pu.edu.bd"), null);
+  assert.equal(
+    await checkMember(pool, sid, "other@student.presidency.edu.bd"),
+    null,
+  );
   const pub = await checkMember(pool, sid, email);
   assert.deepEqual(pub, {
     name: "Test Person",

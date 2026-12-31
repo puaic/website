@@ -61,6 +61,12 @@ export function MessageForm({
         Email
         <input type="email" name="email" required maxLength={254} />
       </label>
+      {campaign && (
+        <p>
+          Students: use your @student.presidency.edu.bd address to check your
+          membership later with university sign-in.
+        </p>
+      )}
       {!campaign && (
         <label>
           Subject

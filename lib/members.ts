@@ -5,8 +5,12 @@ export const student = z
   .trim()
   .toUpperCase()
   .regex(/^[A-Z0-9][A-Z0-9-]{3,39}$/);
+export const studentEmailDomain = "student.presidency.edu.bd";
 export const university = (email: string) =>
-  /^[^@\s]+@pu\.edu\.bd$/i.test(email);
+  /^[^@\s]+@student\.presidency\.edu\.bd$/i.test(email);
+export const universityHosted = (email: string, host: unknown) =>
+  university(email) &&
+  (host === studentEmailDomain || host === "presidency.edu.bd");
 export const states = ["active", "inactive", "archived"] as const;
 const line = (max: number) =>
   z

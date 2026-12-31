@@ -5,7 +5,7 @@ import { googleAllowed, allow } from "./policy";
 import { configured, lookup } from "./security";
 import { audit } from "./store";
 import { db, rows, verifiedTarget } from "./db";
-import { university } from "../members";
+import { universityHosted } from "../members";
 
 export const { handlers, auth, signIn, signOut } = NextAuth({
   providers: [Google({ checks: ["state", "pkce", "nonce"] })],
@@ -17,8 +17,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         token.studentOnly = !allow(profile?.email);
         token.university =
           profile?.email_verified === true &&
-          profile.hd === "pu.edu.bd" &&
-          university(profile.email || "");
+          universityHosted(profile.email || "", profile.hd);
         token.signedAt = Date.now();
         token.freshAt =
           typeof profile?.auth_time === "number" ? profile.auth_time * 1000 : 0;
@@ -32,8 +31,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         return (
           account?.provider === "google" &&
           profile?.email_verified === true &&
-          profile.hd === "pu.edu.bd" &&
-          university(profile.email || "")
+          universityHosted(profile.email || "", profile.hd)
         );
       }
       if (!googleAllowed(account?.provider, profile)) return false;

@@ -243,6 +243,11 @@ export function Membership({ open = false }: { open?: boolean } = {}) {
           <small>Application status</small>
           <h2>{open ? "Applications open" : "Applications closed"}</h2>
           <p>
+            {open
+              ? "Apply with the form below. An organizer reviews each application before membership is issued."
+              : "The application form appears here when a new intake opens. Organizers can also add an approved member directly."}
+          </p>
+          <p>
             Event registration is separate. Check each event for its own
             eligibility and registration window.
           </p>

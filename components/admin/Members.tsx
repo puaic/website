@@ -165,7 +165,8 @@ export function Members({
         ) : (
           <p>
             Club members · Approval creates a private record. Record consent
-            before issuing a card.
+            before issuing a card. For student self-check, add the Student ID
+            and matching university email to the member record.
           </p>
         )}
         {editing !== undefined && (
