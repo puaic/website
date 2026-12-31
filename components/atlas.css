@@ -822,6 +822,26 @@
     grid-column: 1/-1;
     aspect-ratio: 2;
   }
+  & :is(.photos button:first-child, .project .visual, .eventRow .eventCover):has(img)::before,
+  & :is(.photos button:first-child, .project .visual, .eventRow .eventCover):has(img)::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    pointer-events: none;
+  }
+  & :is(.photos button:first-child, .project .visual, .eventRow .eventCover):has(img)::before {
+    background: linear-gradient(155deg, #ffffff24, transparent 32%, #ffffff0a 88%);
+  }
+  & :is(.photos button:first-child, .project .visual, .eventRow .eventCover):has(img)::after {
+    display: block;
+    mix-blend-mode: normal;
+    background: linear-gradient(110deg, transparent 35%, #ffffff00 41%, #ffffff52 50%, #ffffff00 59%, transparent 65%);
+    transform: translateX(-120%) skewX(-14deg);
+  }
+  & .photos button:first-child .photoExpand {
+    z-index: 2;
+  }
   & .photoExpand {
     position: absolute;
     right: 14px;
@@ -1384,6 +1404,16 @@
     }
     & .atlasIndex a:hover svg {
       transform: translate(3px, -3px);
+    }
+  }
+  @media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+    & :is(.photos button:first-child, .project .visual, .eventRow .eventCover):has(img)::after {
+      transition: transform 0.95s ease-in-out;
+    }
+    & .photos button:first-child:is(:hover, :focus-visible)::after,
+    & .project:is(:hover, :focus-within) .visual:has(img)::after,
+    & .eventRow:is(:hover, :focus-visible) .eventCover:has(img)::after {
+      transform: translateX(120%) skewX(-14deg);
     }
   }
   & .eyebrow,

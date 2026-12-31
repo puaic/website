@@ -1,8 +1,8 @@
 ﻿# PUAIC progress
 
-- Task: Show the supplied PUAIC icon only while the homepage loads.
-- Branch: feat/logo-loader, PR #21. Production currently c63e93a.
-- Completed: homepage Suspense fallback uses /icon.png, appears after 220 ms, spins unless reduced motion is requested. Other page navigation uses the existing progress bar.
-- Files: app/(site)/page.tsx, app/globals.css, tests/feedback.spec.ts. The earlier global logo change in this branch has been removed.
-- Checks: lint, typecheck, nine unit tests and build passed. Chrome feedback test passed against dev and production servers. Home fallback present in streamed HTML at 390, 900 and 1440 px with no overflow. /verify has no home fallback.
-- Remaining: push revised PR #21, verify checks and production deployment. No backend or data changes.
+- Task: Add restrained dynamic gloss to selected public photographs; implementation complete, release verification pending.
+- Branch: feat/public-photo-gloss (based on origin/main). No backend or data changes.
+- Changed: components/atlas.css adds a soft static reflection and hover/focus sheen to featured gallery photos, project images and event covers. Touch and reduced-motion views keep the static reflection. AGENTS.md has the Next.js generated punctuation normalization.
+- Checks passed: lint, typecheck, nine unit tests, final build, five site browser tests. Chrome at 390 and 1440 px found no overflow or page errors on Home, Gallery, Projects and Events in dev and local production servers. Reduced motion disables the transition; the production CSS has the expected gloss blend mode.
+- Remaining: review staged diff; commit, push, and verify Vercel Preview. Local Gallery has no published photos, so its featured-photo effect was verified by markup and CSS selectors only.
+- Latest deployed production: main 2aa34cc1f40ebf666b1326df55c99f6617bcb6a6 at https://puaic-website.vercel.app. This task has not changed production.
