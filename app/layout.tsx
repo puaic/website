@@ -12,7 +12,6 @@ export const metadata: Metadata = {
   },
   description:
     "Explore artificial intelligence with students at Presidency University, Dhaka. Find workshops, hackathons and projects.",
-  icons: { icon: "/brand/wordmark.png" },
   openGraph: {
     title: "Presidency University AI Club",
     images: ["/brand/wordmark.png"],
