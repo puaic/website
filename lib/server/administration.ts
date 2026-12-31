@@ -5,6 +5,7 @@ import { Problem, rows, verifiedTarget, transaction } from "./db";
 import { requireFresh, type Actor } from "./security";
 import { allow } from "./policy";
 import { audit } from "./store";
+import { convert } from "./members";
 export async function access(actor: Actor, input: unknown) {
   if (actor.role !== "owner") throw new Problem("Access denied.", 403);
   requireFresh(actor);
@@ -103,7 +104,7 @@ export async function moderate(actor: Actor, input: unknown) {
       [
         a.status,
         a.notes,
-        a.status === "approved" ? "PU-" + randomUUID() : null,
+        a.status === "approved" ? await convert(c,a.id) : null,
         a.id,
       ],
     );

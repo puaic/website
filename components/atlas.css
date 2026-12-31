@@ -536,6 +536,15 @@
     box-shadow: none;
     color: var(--ink);
   }
+  & .verifyPanels {
+    align-items: stretch;
+    gap: 24px;
+    overflow-wrap: anywhere;
+    & label { display: grid; gap: 8px; margin-block: 16px; }
+    & input { width: 100%; min-width: 0; padding: 12px; }
+    & button { margin-top: 12px; }
+    @media (max-width: 760px) { grid-template-columns: minmax(0, 1fr); }
+  }
   & .panel {
     padding: clamp(18px, 3vw, 46px);
     border-top: 3px solid #2e4eea;

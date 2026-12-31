@@ -69,6 +69,9 @@ async function run() {
       cms_versions: "SELECT, INSERT",
       cms_routes: "SELECT, INSERT",
       cms_inbox: "SELECT, INSERT, UPDATE",
+      club_members: "SELECT, INSERT, UPDATE",
+      member_applications: "SELECT, INSERT",
+      private_students: "SELECT, INSERT, UPDATE",
       cms_attendance: "SELECT, INSERT, UPDATE",
       cms_media: "SELECT, INSERT",
     };

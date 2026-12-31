@@ -1,34 +1,52 @@
 # Presidency University AI Club website
 
-## Scope and architecture
+Follow explicit task instructions first. Review-only work never triggers a commit or push.
 
-- Follow explicit user instructions for the current task first. Review-only requests never trigger a commit or push.
-- Use Next.js App Router, strict TypeScript and npm with the committed lockfile. The public layout lives in app/(site). Keep public content server-rendered and use client components for interaction. Preserve legacy redirects in next.config.ts.
-- Keep the official source under assets/brand untouched. The web wordmark is cropped only for whitespace. Do not deform or recolor it. Use the midnight, ice blue and electric blue design tokens in app/layout.css, local DM Sans and Space Grotesk, and responsive rules in app/mobile.css. Maintain visible focus, keyboard controls, restrained motion and static Canvas fallback. Check tablet layouts around 900px.
-- Keep records in lib/content.ts, lib/people.ts and lib/events.ts until the database service replaces them. Use UTC internally and Asia/Dhaka for display. Never invent achievements, dates or people. Preserve credit to Fardin Hasan Mayen, historical documents and original photography. Do not use archive portraits as the current roster.
-- Only publish confirmed media with alt text. Never expose personal records or private assets via public/. Avoid duplicate assets, dependencies and dead code. Before major cleanup, inspect the tree and preserve local changes in a recoverable Git checkpoint. Verify references, builds and legacy routes before removing replaced files.
+## Token and Usage Efficiency
 
-## Security and future stages
+- Start each task by reading AGENTS.md and PROGRESS.md, then check branch and working tree. Preserve others' work.
+- Inspect only relevant files. Avoid full scans, unjustified rereads, unnecessary web searches, browser sessions and screenshots.
+- Reuse components, utilities and architecture. Prefer targeted edits. Avoid unrelated changes, unnecessary dependencies, duplicate assets and dead code.
+- Run targeted tests during development and essential checks before deployment. Do not repeat successful commands or tests unless relevant inputs changed.
+- Keep plans, updates and reports concise. Use multiple agents only when explicitly requested.
 
-- Keep lib/demo.ts and the original design studio development-only. Unconfigured production administration and submission routes must return 404. Never persist design-preview input, show a false registration success, add a default password or use client-side authorization. Do not log, commit or print secrets or participant data. Keep .env.example placeholder-only.
-- Stage 2 needs server-side Auth.js OAuth, an administrator allowlist, least-privilege roles, CSRF and rate limits, audit logs, TLS TiDB transactions and versioned form schemas. Verify the last seat and uniqueness inside a transaction. Require a committed record before confirmation. Protect exports and prevent CSV formula injection. Membership and event eligibility are separate.
-- Stage 3 needs signed Cloudinary uploads with permission, file type and size checks. Keep provider secrets server-side. Do not silently activate integrations or production data during UI work.
+## Task Continuity
 
-## Required implementation workflow
+- Resume from the last verified milestone in PROGRESS.md. Reconcile with Git and skip completed work.
+- After meaningful milestones, replace stale details rather than append history. Prefer under 60 lines covering task, branch, completed changes, relevant files, successful checks, remaining work, blockers, latest commit and deployment status.
 
-1. Inspect the current branch, working tree and repository instructions first. Preserve other people's work. Review modified files, unused imports and dependencies, security boundaries and internal links.
-2. Run npm run lint, npm run typecheck, npm test and npm run build. Run npm run dev and npm run test:browser with local Chrome. For production checks run npm start on a separate port and set TEST_URL and PRODUCTION_CHECK=1 for npm run test:browser. Inspect console errors, forms, image fallbacks, mobile and desktop navigation and responsive changes visually. Fix failures before publishing.
-3. Unless the user specifies otherwise, automatically commit and push completed, verified implementation changes to the active development branch. Verify origin push URL is https://github.com/puaic/website.git, local user.email is puaic@pu.edu.bd, and the effective author matches before every commit. Never modify global Git configuration. Stage only relevant files, inspect git diff --cached and --check, scan for secrets and use meaningful conventional commit messages. Verify the resulting author. Set upstream if necessary. Never force push, overwrite history, merge into main or deploy production without explicit authorization.
-4. Check GitHub status checks and deployment records against the exact commit. Use the existing Vercel integration. Avoid duplicate deployments. Fix and recheck application failures, report external configuration blockers and do not claim an unverified preview.
-5. Finish in concise Bengali with changes, cleanup, checks, commit, branch, push, Vercel status, preview URLs and remaining work.
+## Architecture and content
+
+- Next.js App Router, strict TypeScript, npm with committed lockfile. Server-render public content in app/(site), use client components for interaction and retain next.config.ts redirects.
+- Preserve assets/brand originals and logo colors/proportions. Crop only web wordmark whitespace. Use app/layout.css midnight, ice and electric blue tokens, local DM Sans and Space Grotesk, app/mobile.css, visible focus, keyboard controls, restrained motion and static Canvas fallback. Check 900px tablets.
+- Retain lib/{content,people,events}.ts records until replaced by database services. Use UTC internally, Asia/Dhaka for display. Never invent facts, dates or people. Preserve Fardin Hasan Mayen's credit, historical documents and original photos. Archive portraits are not current members.
+- Publish only confirmed media with alt text. Before major cleanup, inspect affected paths and checkpoint local work recoverably. Verify references, builds and legacy routes before removal.
+
+## Project Protection
+
+- Preserve production data, functionality, caching and performance optimizations. Never sacrifice correctness for token savings or weaken security.
+- UI-only tasks must not change backend, TiDB, Cloudinary, authentication or APIs, or activate integrations or production data.
+- Never expose, log, print or commit credentials or participant data. Keep private assets and personal records out of public/. Keep .env.example placeholder-only.
+- Keep lib/demo.ts and original design studio development-only. Never persist design-preview input. Unconfigured production admin/submission routes return 404. No default passwords or client-side authorization.
+- Require server-side Auth.js OAuth, admin allowlist, least privilege, CSRF protection, rate limits, audit logs, TLS TiDB transactions and versioned forms. Check capacity and uniqueness transactionally. Confirm only committed registrations. Separate membership and event eligibility. Protect exports against unauthorized access and CSV formula injection.
+- Sign Cloudinary uploads server-side. Check permissions, type and size. Keep provider secrets server-side.
+
+## Implementation and release
+
+1. Review diffs, unused imports/dependencies, security boundaries and internal links. For application releases run npm run lint, npm run typecheck, npm test and npm run build.
+2. Use local Chrome with npm run dev and npm run test:browser. Test npm start separately on another port with TEST_URL and PRODUCTION_CHECK=1. Check console, forms, image fallbacks, navigation and responsive visuals on mobile and desktop. Fix failures before publishing.
+3. Unless instructed otherwise, commit and push verified implementation changes to the active development branch. Before each commit verify origin push URL https://github.com/puaic/website.git, the active GitHub account has push access, and both local user.email and effective author match the user-approved GitHub identity. Never change global Git config.
+4. Stage only relevant files. Review git diff --cached, run git diff --cached --check and scan for secrets. Use conventional commits, verify resulting author and set upstream if needed. No force push, history rewrite, main merge or production deployment without explicit authorization.
+5. Verify GitHub checks and existing Vercel deployments against the exact SHA. Avoid duplicate deployments. Fix and recheck failures, flag external blockers and never claim an unverified preview.
+6. Report briefly in Bengali on changes, cleanup, checks, branch, commit, push, Vercel status, preview links and remaining work as applicable.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
 ## This is NOT the Next.js you know
 
-This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+This version has breaking changes Ã¢â‚¬â€ APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
 
-This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+This block is written and re-added by `next dev` Ã¢â‚¬â€ verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
 
 <!-- END:nextjs-agent-rules -->
 

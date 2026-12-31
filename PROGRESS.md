@@ -1,9 +1,9 @@
-# PUAIC progress
+﻿# PUAIC progress
 
-- Task: Remove decorative micro labels from public website.
-- Branch: style/remove-decorative-labels, based on approved redesign.
-- Completed: home hero tagline, figure caption, scroll prompt, link numbers and public eyebrow labels removed. About and Research intro grids adjusted.
-- Files: components/HomeBody.tsx, components/atlas.css.
-- Checks passed: lint, typecheck, unit tests, build, 2 dev browser checks, desktop and mobile visual checks on Home and About.
-- Remaining: production-mode browser check, commit, PR, deployment verification.
-- Production currently at main a96e68e. Preserve local AGENTS.md changes.
+- Task: Membership management and public verification on feature/member-verification.
+- Pushed 2ade211 with migration 006, transactional approval, private directory, CSV import and export, QR cards, /verify and university self-check.
+- Local TLS lab passed concurrency, duplicates, authorization, CSV, card and status tests. Lint, typecheck, unit tests and build passed. Chrome checks passed at mobile, tablet and desktop widths.
+- PR #17 is open. Vercel Preview is blocked because commit author golammonayem lacks Vercel team project access. The puaic Hobby account cannot build this author's commit. A CLI deployment attempt returned the same TEAM_ACCESS_REQUIRED result.
+- Preview TiDB scope was verified. Migration 006 and restricted grants are still pending there. No production migration or data change.
+- Vercel link created local .vercel metadata and .env.local. Keep both ignored. Do not commit credentials.
+- Next: resolve Vercel access without paid changes, apply Preview migration with separate authorized credentials, verify real Google login and database-backed flow, then seek production approval.

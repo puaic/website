@@ -37,7 +37,11 @@ export async function spreadsheet(list: Participant[], format: "xlsx" | "csv") {
         ...Array.from(columns.keys(), (id) => values.get(id) || ""),
       ];
     }),
-  ].map((row) => row.map(safeCell));
+  ];
+  return exportGrid(data, format);
+}
+export async function exportGrid(grid: string[][], format: "xlsx" | "csv") {
+  const data = grid.map((row) => row.map(safeCell));
   if (format === "csv")
     return (
       "\uFEFF" +
