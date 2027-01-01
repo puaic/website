@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import Link from "@/components/FeedbackLink";
 import { db, rows } from "@/lib/server/db";
 import { provider } from "@/lib/server/media";
@@ -30,8 +31,8 @@ export async function MediaLibrary({ page }: { page: number }) {
   );
   return (
     <>
-      <h1>Media library</h1>
-      <p>Published and draft references · original assets are retained.</p>
+      <h1><T>{"Media library"}</T></h1>
+      <p><T>{"Published and draft references · original assets are retained."}</T></p>
       <MediaTools available={!!provider()} />
       {list.map((f) => (
         <div className="deskRow" key={f.src}>
@@ -52,8 +53,8 @@ export async function MediaLibrary({ page }: { page: number }) {
           </div>
         </div>
       ))}
-      {page > 0 && <Link href={"?page=" + (page - 1)}>Previous</Link>}{" "}
-      {files.length > 25 && <Link href={"?page=" + (page + 1)}>Next</Link>}
+      {page > 0 && <Link href={"?page=" + (page - 1)}><T>{"Previous"}</T></Link>}{" "}
+      {files.length > 25 && <Link href={"?page=" + (page + 1)}><T>{"Next"}</T></Link>}
     </>
   );
 }

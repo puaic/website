@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import {
   BookOpen,
   ChevronRight,
@@ -30,14 +31,13 @@ function Rows({ items, edit = false }: { items: Row[]; edit?: boolean }) {
             <Icon size={20} />
           </span>
           <span>
-            <strong>{title}</strong>
-            <small>{description}</small>
+            <strong><T>{title}</T></strong>
+            <small><T>{description}</T></small>
           </span>
           {edit ? (
             <span className="editLabel">
               <Pencil size={15} />
-              Edit
-            </span>
+              <T>{"Edit"}</T></span>
           ) : (
             <ChevronRight size={18} />
           )}
@@ -49,8 +49,8 @@ function Rows({ items, edit = false }: { items: Row[]; edit?: boolean }) {
 export function WebsiteContent({ owner }: { owner: boolean }) {
   return (
     <>
-      <h1>Website Content</h1>
-      <p>Edit a section, preview the saved draft and publish when ready.</p>
+      <h1><T>{"Website Content"}</T></h1>
+      <p><T>{"Edit a section, preview the saved draft and publish when ready."}</T></p>
       <Rows
         edit
         items={[
@@ -83,7 +83,7 @@ export function WebsiteContent({ owner }: { owner: boolean }) {
         ]}
       />
       <details className="manageMore">
-        <summary>Other pages</summary>
+        <summary><T>{"Other pages"}</T></summary>
         <Rows
           edit
           items={[
@@ -126,7 +126,7 @@ export function SettingsPage({ owner }: { owner: boolean }) {
     );
   return (
     <>
-      <h1>Settings</h1>
+      <h1><T>{"Settings"}</T></h1>
       <Rows
         items={[
           ...(owner
@@ -149,7 +149,7 @@ export function SettingsPage({ owner }: { owner: boolean }) {
         ]}
       />
       <details className="manageMore">
-        <summary>Advanced Settings</summary>
+        <summary><T>{"Advanced Settings"}</T></summary>
         <Rows items={advanced} />
       </details>
     </>
@@ -169,7 +169,7 @@ function Photos({ items }: { items: Publication[] }) {
             {p ? (
               <Picture src={p.value} alt={p.text || d.title} sizes="240px" />
             ) : (
-              <span className="emptyPhoto">No photo selected</span>
+              <span className="emptyPhoto"><T>{"No photo selected"}</T></span>
             )}
             <strong>{d.title}</strong>
             <small>
@@ -218,12 +218,11 @@ export async function GalleryGrid({
       <Photos items={items} />
       {included.length > page * 12 && (
         <>
-          <h2>Event photos</h2>
+          <h2><T>{"Event photos"}</T></h2>
           <Photos items={included.slice(page * 12, (page + 1) * 12)} />
           {included.length > (page + 1) * 12 && (
             <Link className="textLink" href={url + (page + 1)}>
-              More event albums
-            </Link>
+              <T>{"More event albums"}</T></Link>
           )}
         </>
       )}

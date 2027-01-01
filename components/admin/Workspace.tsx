@@ -8,6 +8,7 @@ import { Sidebar } from "./Sidebar";
 import { Publishing, ContentPreview, type Query } from "./Publishing";
 import { Tools } from "./Tools";
 import { AdminActivity } from "./AdminActivity";
+import { LanguageSwitch, T } from "@/components/Language";
 import { cmsEnabled } from "@/lib/server/cms";
 import Link, { ActionButton } from "@/components/FeedbackLink";
 import { notFound } from "next/navigation";
@@ -77,21 +78,19 @@ export async function Workspace({
     return (
       <main className="operations sign">
         <section>
+          <LanguageSwitch className="adminLanguage" />
           <Logo />
           <p className="eyebrow">
-            <LockKeyhole size={16} /> Private workspace
-          </p>
-          <h1>Event administration</h1>
+            <LockKeyhole size={16} /> <T>{"Private workspace"}</T></p>
+          <h1><T>{"Event administration"}</T></h1>
           <p>
-            Sign in with your authorized university Google account. Access is
-            limited to approved organizers. Admin sessions expire after one hour of inactivity.
-          </p>
+            <T>{"Sign in with your authorized university Google account. Access is limited to approved organizers. Admin sessions expire after one hour of inactivity."}</T></p>
           <form action={login.bind(null, path === "events/new")}>
             <ActionButton className="btn">
-              Continue with Google <ArrowUpRight size={18} />
+              <T>{"Continue with Google"}</T><ArrowUpRight size={18} />
             </ActionButton>
           </form>
-          <Link href="/">Back to PUAIC</Link>
+          <Link href="/"><T>{"Back to PUAIC"}</T></Link>
         </section>
       </main>
     );
@@ -146,8 +145,7 @@ export async function Workspace({
         <div className="envFlag draftBar">
           CMS CONTENT PREVIEW · Event · registration disabled{" "}
           <Link href={"/admin/events/" + editableEvent.slug + "/edit"}>
-            Back to editor
-          </Link>
+            <T>{"Back to editor"}</T></Link>
         </div>
         <SiteFrame site={site}>
           <EventDetail
@@ -190,17 +188,17 @@ export async function Workspace({
       <div className="opTop">
         <Logo />
         {cms && <Sidebar role={actor.role} />}
+        <LanguageSwitch className="adminLanguage" />
         <Link className="viewSite" href="/events">
-          Public calendar <ArrowUpRight size={16} />
+          <T>{"Public calendar"}</T><ArrowUpRight size={16} />
         </Link>
         <form action={renew.bind(null, path)}>
-          <ActionButton>Reauthenticate</ActionButton>
+          <ActionButton><T>{"Reauthenticate"}</T></ActionButton>
         </form>
         <form action={logout}>
           <ActionButton>
             <LogOut size={17} />
-            Sign out
-          </ActionButton>
+            <T>{"Sign out"}</T></ActionButton>
         </form>
       </div>
       <div className={cms ? "deskLayout" : undefined}>
@@ -210,7 +208,7 @@ export async function Workspace({
           ) : tool ? (
             path === "inbox/membership" && actor.role === "owner" ? (
               <>
-                <h1>Membership</h1>
+                <h1><T>{"Membership"}</T></h1>
                 <Publishing
                   path="content/campaign"
                   actor={actor}
@@ -235,21 +233,18 @@ export async function Workspace({
                     )}
                   </p>
                   <h1>
-                    {
-                      {
+                    <T>{{
                         preview: "Content preview",
                         overview: "Event overview",
                         edit: "Edit event",
                         new: "Create an event",
                         registrations: "Participants",
-                      }[mode]
-                    }
+                      }[mode]}</T>
                   </h1>
                 </div>
                 {mode === "overview" && edit ? (
                   <Link href="/admin/events/new" className="btn">
-                    <Plus size={18} /> New event
-                  </Link>
+                    <Plus size={18} /> <T>{"New event"}</T></Link>
                 ) : event && event.stage === "published" ? (
                   <ShareTools slug={event.slug} />
                 ) : null}
@@ -274,8 +269,7 @@ export async function Workspace({
                     <DeskForm action="attendance">
                       <input name="slug" type="hidden" value={event.slug} />
                       <label>
-                        Check in approved participant
-                        <input
+                        <T>{"Check in approved participant"}</T><input
                           name="reference"
                           required
                           maxLength={24}
@@ -306,11 +300,11 @@ export async function Workspace({
                         revision, then save as a draft to restore it.
                       </p>
                       <details>
-                        <summary>Event and form history</summary>
+                        <summary><T>{"Event and form history"}</T></summary>
                         {history.map((h) => (
                           <p key={h.snapshot}>
                             <Link href={"?restore=" + h.snapshot}>
-                              Load revision {h.snapshot} as draft ·{" "}
+                              <T>{"Load revision"}</T>{h.snapshot} as draft ·{" "}
                               {new Date(h.created_at).toLocaleString("en-GB", {
                                 timeZone: "Asia/Dhaka",
                               })}
@@ -328,14 +322,13 @@ export async function Workspace({
                   )}
                   {cms && event && (
                     <div className="opBox">
-                      <h2>Post-event photos & recap</h2>
+                      <h2><T>{"Post-event photos & recap"}</T></h2>
                       <p>
                         Published recap photos also appear in Gallery. Removing
                         an event from public view keeps its registrations.
                       </p>
                       <Link href={"/admin/content/event?slug=" + event.slug}>
-                        Edit recap & photos
-                      </Link>
+                        <T>{"Edit recap & photos"}</T></Link>
                     </div>
                   )}
                   <Editor
@@ -373,8 +366,8 @@ async function Waitlist({ slug, page }: { slug: string; page: number }) {
           })}
         </p>
       ))}
-      {page > 0 && <Link href={"?wait=" + (page - 1)}>Previous</Link>}{" "}
-      {list.length > 25 && <Link href={"?wait=" + (page + 1)}>Next</Link>}
+      {page > 0 && <Link href={"?wait=" + (page - 1)}><T>{"Previous"}</T></Link>}{" "}
+      {list.length > 25 && <Link href={"?wait=" + (page + 1)}><T>{"Next"}</T></Link>}
     </details>
   );
 }
@@ -407,17 +400,17 @@ async function Overview({
           <div key={label}>
             <Icon size={21} />
             <strong>{n}</strong>
-            <span>{label}</span>
+            <span><T>{label}</T></span>
           </div>
         ))}
       </div>
       <div className="opSub">
-        <h2>Event calendar</h2>
+        <h2><T>{"Event calendar"}</T></h2>
         <span>Asia / Dhaka</span>
       </div>
       {!events.length ? (
         <div className="opBox">
-          <h3>No events yet</h3>
+          <h3><T>{"No events yet"}</T></h3>
           <p>
             New events begin as drafts. Publish an event to make its
             registration schedule visible.
@@ -457,7 +450,7 @@ async function Overview({
             <div className="opLinks">
               {roles[role].includes("edit") && (
                 <Link href={"/admin/events/" + e.slug + "/edit"}>
-                  {e.options?.removed ? "Restore or edit" : "Edit"}
+                  <T>{e.options?.removed ? "Restore or edit" : "Edit"}</T>
                 </Link>
               )}
               {roles[role].includes("review") && (

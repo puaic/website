@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { useState } from "react";
 import { defaults, summary, type Preferences } from "@/lib/spotlight";
 import { Spotlight, SpotlightProvider } from "../Spotlight";
@@ -36,7 +37,7 @@ export function SpotlightSettings({
     : null;
   return (
     <section>
-      <h2>Homepage Event Spotlight</h2>
+      <h2><T>{"Homepage Event Spotlight"}</T></h2>
       {(
         [
           ["enabled", "Enable spotlight"],
@@ -60,8 +61,7 @@ export function SpotlightSettings({
         </label>
       ))}
       <label>
-        Seat information
-        <select
+        <T>{"Seat information"}</T><select
           value={p.seats}
           onChange={(e) =>
             patch({ seats: e.target.value as Preferences["seats"] })
@@ -91,22 +91,20 @@ export function SpotlightSettings({
       {p.empty && (
         <>
           <label>
-            Empty headline
-            <input
+            <T>{"Empty headline"}</T><input
               value={p.headline}
               onChange={(e) => patch({ headline: e.target.value })}
             />
           </label>
           <label>
-            Empty text
-            <textarea
+            <T>{"Empty text"}</T><textarea
               value={p.description}
               onChange={(e) => patch({ description: e.target.value })}
             />
           </label>
         </>
       )}
-      <h3>Priority order</h3>
+      <h3><T>{"Priority order"}</T></h3>
       <p>
         Pin active events below. Set each poster in the event editor. Hidden
         events stay hidden.
@@ -123,24 +121,21 @@ export function SpotlightSettings({
               patch({ order });
             }}
           >
-            Move up
-          </button>
+            <T>{"Move up"}</T></button>
           <button
             onClick={() => patch({ order: p.order.filter((v) => v !== id) })}
           >
-            Unpin
-          </button>
+            <T>{"Unpin"}</T></button>
         </div>
       ))}
       <label>
-        Pin an event
-        <select
+        <T>{"Pin an event"}</T><select
           value=""
           onChange={(e) =>
             e.target.value && patch({ order: [...p.order, e.target.value] })
           }
         >
-          <option value="">Choose an event</option>
+          <option value=""><T>{"Choose an event"}</T></option>
           {events
             .filter((e) => !p.order.includes(e.slug))
             .map((e) => (
@@ -151,16 +146,14 @@ export function SpotlightSettings({
         </select>
       </label>
       <button onClick={() => onChange(defaults)}>
-        Restore spotlight defaults
-      </button>
+        <T>{"Restore spotlight defaults"}</T></button>
       {sample && (
         <details>
           <summary>
             Simulate event · private, illustrative times and seats
           </summary>
           <label>
-            Event
-            <select
+            <T>{"Event"}</T><select
               value={selected.slug}
               onChange={(e) => choose(e.target.value)}
             >
@@ -172,8 +165,7 @@ export function SpotlightSettings({
             </select>
           </label>
           <label>
-            Simulation
-            <select value={state} onChange={(e) => set(e.target.value)}>
+            <T>{"Simulation"}</T><select value={state} onChange={(e) => set(e.target.value)}>
               {["before", "open", "limited", "full", "closed", "live"].map(
                 (s) => (
                   <option key={s}>{s}</option>

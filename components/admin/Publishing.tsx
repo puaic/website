@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { GalleryGrid, WebsiteContent } from "./Management";
 import { provider } from "@/lib/server/media";
 import { loadEvent, listEvents } from "@/lib/server/store";
@@ -47,7 +48,7 @@ export async function ContentPreview({
   if (!doc || doc.deleted || isRetiredContent(doc.kind, doc.data.slug)) notFound();
   editable(actor, doc.kind);
   const current = await published();
-  if (current.offline) return <p role="alert">Content preview unavailable.</p>;
+  if (current.offline) return <p role="alert"><T>{"Content preview unavailable."}</T></p>;
   const site = overlay(current, doc),
     team = roster(site),
     p = team.profiles.find((i) => i.id === id);
@@ -59,8 +60,7 @@ export async function ContentPreview({
         CMS CONTENT PREVIEW · {doc.data.title} · v{doc.version} · Links open
         published pages{" "}
         <Link href={"/admin/content/" + doc.kind + "/" + id}>
-          Back to editor
-        </Link>
+          <T>{"Back to editor"}</T></Link>
       </div>
       <SiteFrame site={site}>
         {event ? (
@@ -125,7 +125,7 @@ export async function Publishing({
         : undefined,
       section === "committee" ? profileDrafts() : undefined,
     ]);
-    if (site?.offline) return <p role="alert">Content store unavailable</p>;
+    if (site?.offline) return <p role="alert"><T>{"Content store unavailable"}</T></p>;
     const parent =
       section === "event"
         ? await loadEvent(doc?.data.slug || String(query.slug || ""), false)
@@ -200,31 +200,31 @@ export async function Publishing({
       <div className="opTitle">
         <div>
           {section === "campaign" ? (
-            <h2>Membership campaigns</h2>
+            <h2><T>{"Membership campaigns"}</T></h2>
           ) : (
             <h1>
-              {kind.success
+              <T>{kind.success
                 ? modules[kind.data]
                 : section === "trash"
                   ? "Recycle bin"
-                  : "All content"}
+                  : "All content"}</T>
             </h1>
           )}
         </div>
         {kind.success && !["settings", "intro", "home"].includes(section) && (
           <Link className="btn" href={"/admin/content/" + section + "/new"}>
-            {section === "gallery"
+            <T>{section === "gallery"
               ? "Add photos"
               : section === "campaign"
                 ? "New campaign"
-                : "Create draft"}
+                : "Create draft"}</T>
           </Link>
         )}
       </div>
       {section === "committee" && (
         <div className="opButtons">
-          <Link href="/admin/content/people">Edit names & photos</Link>
-          <Link href="/admin/content/people/new">Add person</Link>
+          <Link href="/admin/content/people"><T>{"Edit names & photos"}</T></Link>
+          <Link href="/admin/content/people/new"><T>{"Add person"}</T></Link>
         </div>
       )}
       {section === "projects" && (
@@ -232,8 +232,7 @@ export async function Publishing({
           className="textLink"
           href={"/admin/content/intro/intro-" + section}
         >
-          Edit page introduction
-        </Link>
+          <T>{"Edit page introduction"}</T></Link>
       )}
       {section !== "campaign" && (
         <form className="opButtons">
@@ -245,16 +244,16 @@ export async function Publishing({
           />
           {section === "gallery" && (
             <select name="source" aria-label="Album type" defaultValue={source}>
-              <option value="all">All albums</option>
-              <option value="gallery">Standalone albums</option>
-              <option value="events">Event albums</option>
+              <option value="all"><T>{"All albums"}</T></option>
+              <option value="gallery"><T>{"Standalone albums"}</T></option>
+              <option value="events"><T>{"Event albums"}</T></option>
             </select>
           )}
-          <button>Search</button>
+          <button><T>{"Search"}</T></button>
         </form>
       )}
       {!result.items.length && section !== "gallery" && (
-        <p>No matching records.</p>
+        <p><T>{"No matching records."}</T></p>
       )}
       {section === "gallery" ? (
         <GalleryGrid
@@ -276,13 +275,12 @@ export async function Publishing({
           )
           .map((i) => (
             <div className="deskRow" key={i.id}>
-              <span>{modules[i.kind as Kind]}</span>
+              <span><T>{modules[i.kind as Kind]}</T></span>
               <strong>{i.data.title}</strong>
               <div>
                 <div className="opButtons">
                   <Link href={"/admin/content/" + i.kind + "/" + i.id}>
-                    Edit
-                  </Link>
+                    <T>{"Edit"}</T></Link>
                   {!i.deleted &&
                     !["home", "settings", "intro"].includes(i.kind) && (
                       <Link
@@ -290,8 +288,7 @@ export async function Publishing({
                           "/admin/content/" + i.kind + "/" + i.id + "?remove=1"
                         }
                       >
-                        Remove
-                      </Link>
+                        <T>{"Remove"}</T></Link>
                     )}
                 </div>
                 <small>
@@ -309,9 +306,9 @@ export async function Publishing({
           ))
       )}
       <nav className="opButtons">
-        {page > 0 && <Link href={url + (page - 1)}>Previous</Link>}
+        {page > 0 && <Link href={url + (page - 1)}><T>{"Previous"}</T></Link>}
         {result.more && (section !== "gallery" || source !== "events") && (
-          <Link href={url + (page + 1)}>Next</Link>
+          <Link href={url + (page + 1)}><T>{"Next"}</T></Link>
         )}
       </nav>
     </>

@@ -774,3 +774,36 @@
     padding-top: 16px;
   }
 }
+
+
+/* Admin workspace: clear boundaries and a compact, task-oriented roster. */
+.operations:has(.deskLayout) { background: #0b1221; }
+.operations .opTop { background: #111c30; border-color: #31435e; }
+.deskDesktop, .deskNav dialog { background: #101a2c; border-color: #31435e; }
+.operations .deskNav nav a { font-weight: 600; padding: 12px; }
+.operations .deskNav nav a[aria-current] { background: #254478; box-shadow: inset 3px 0 #7dd7ff; }
+.deskLayout .opBody { max-width: 1320px; }
+.deskLayout > .opBody > h1 { margin-bottom: 18px; color: #f3f7ff; }
+.deskLayout .opBox { border-color: #344762; background: #142035; border-radius: 12px; box-shadow: 0 5px 18px #05091233; }
+.operations button:not(.btn) { border-color: #41567a; }
+.operations button.memberPrimary { background: #2a55df; color: white; border-color: #6b92ff; }
+.operations .deskReview { border: 1px solid #38536e; border-left: 3px solid #8bd5ff; border-radius: 8px; background: #15283c; max-width: 100%; font-size: 14px; }
+.memberHead { display: flex; justify-content: space-between; gap: 10px; align-items: center; flex-wrap: wrap; margin-bottom: 12px; }
+.memberHead h2 { margin: 0; }
+.memberList { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 12px; align-items: stretch; }
+.memberList > :not(.memberRow) { grid-column: 1/-1; }
+.memberList > .memberRow { margin: 0; padding: 14px; min-width: 0; background: #101a2b; }
+.memberList .memberRow p { margin: 6px 0; }
+.memberList .opButtons { gap: 8px; margin: 10px 0 0; }
+.memberState { display: inline-flex; border: 1px solid #7890ad; border-radius: 100px; padding: 1px 9px; color: #d5e2f5; }
+.memberState.active { color: #9de9be; border-color: #3b8062; background: #153e32; }
+.memberState.inactive, .memberState.archived { color: #f5bab7; border-color: #965457; background: #4b2730; }
+.memberDesk details > summary { padding: 12px 14px; background: #20314b; border: 1px solid #476084; border-radius: 8px; cursor: pointer; }
+.operations .adminLanguage { min-width: 50px; font-family: "Hind Siliguri", sans-serif; font-weight: 700; }
+html[lang="bn"] .operations :is(h1,h2,h3,p,label,span,button,a,small,summary,select,option,input,textarea) { font-family: "Hind Siliguri", var(--sans); letter-spacing: 0; }
+@media(max-width:1100px) { .memberList { grid-template-columns: minmax(0,1fr); } }
+@media(max-width:720px) { .operations .opTop { height:auto; min-height:64px; padding:8px 12px; } }
+
+.eventBannerPanel { padding: 14px; border: 1px solid #49658c; border-radius: 9px; background: #101c30; margin-bottom: 19px; }
+.eventBannerPanel label:first-child { margin-top: 0; font-weight: 700; }
+.eventBannerPanel small { color: #bacbea; font-weight: 400; line-height: 1.5; }

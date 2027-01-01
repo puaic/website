@@ -2,6 +2,7 @@
 import Link from "@/components/FeedbackLink";
 import { usePathname } from "next/navigation";
 import { useRef } from "react";
+import { T, useLanguage } from "@/components/Language";
 import {
   CalendarDays,
   Users,
@@ -41,10 +42,11 @@ const sections = [
 ] as const;
 export function Sidebar({ role }: { role: Role }) {
   const drawer = useRef<HTMLDialogElement>(null);
+  const {t} = useLanguage();
   const path = usePathname().replace(/^\/admin\/?/, "");
   const active = sections.find((s) => s[3].test(path));
   const nav = (
-    <nav aria-label="Administration">
+    <nav aria-label={t("Administration")}>
       {sections.map(([label, Icon, url]) => {
         if (role === "reviewer" && url !== "events") return null;
         if (
@@ -62,7 +64,7 @@ export function Sidebar({ role }: { role: Role }) {
             aria-current={active?.[2] === url ? "page" : undefined}
           >
             <Icon size={19} aria-hidden />
-            {label}
+            <T>{label}</T>
           </Link>
         );
       })}
@@ -76,11 +78,10 @@ export function Sidebar({ role }: { role: Role }) {
         aria-haspopup="dialog"
         onClick={() => drawer.current?.showModal()}
       >
-        <Menu size={18} /> Menu
-      </button>
+        <Menu size={18} /> <T>{"Menu"}</T></button>
       <dialog
         ref={drawer}
-        aria-label="Admin menu"
+        aria-label={t("Admin menu")}
         onClick={(e) => {
           if (
             e.target === drawer.current &&
@@ -91,8 +92,7 @@ export function Sidebar({ role }: { role: Role }) {
       >
         <button onClick={() => drawer.current?.close()}>
           <X size={18} />
-          Close menu
-        </button>
+          <T>{"Close menu"}</T></button>
         {nav}
       </dialog>
     </aside>

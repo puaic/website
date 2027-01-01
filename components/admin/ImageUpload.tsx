@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { useState, useRef, useEffect } from "react";
 import {
   checkSource,
@@ -187,7 +188,7 @@ export function ImageUpload({
             }}
           >
             <label>
-              <UploadCloud size={18} /> Choose or drop{" "}
+              <UploadCloud size={18} /> <T>{"Choose or drop"}</T>{" "}
               {onBatch ? "photos" : "a photo"}
               <input
                 type="file"
@@ -217,8 +218,7 @@ export function ImageUpload({
                     setBitmap(undefined);
                   }}
                 />{" "}
-                Crop to portrait before upload
-              </span>
+                <T>{"Crop to portrait before upload"}</T></span>
             </label>
           )}
           {source && (
@@ -263,14 +263,12 @@ export function ImageUpload({
                   )
                 }
               >
-                Apply crop
-              </button>
+                <T>{"Apply crop"}</T></button>
             </div>
           )}
           {library && (
             <label>
-              Photo description (optional)
-              <input
+              <T>{"Photo description (optional)"}</T><input
                 maxLength={240}
                 value={alt}
                 onChange={(e) => label(e.target.value)}
@@ -282,14 +280,12 @@ export function ImageUpload({
           )}
           {!!retry.length && (
             <button type="button" onClick={() => run(retry)}>
-              Retry failed uploads
-            </button>
+              <T>{"Retry failed uploads"}</T></button>
           )}
         </>
       ) : (
         <p role="status">
-          Uploads are disabled here. You can still choose saved photos.
-        </p>
+          <T>{"Uploads are disabled here. You can still choose saved photos."}</T></p>
       )}
       {!library && <Library onChoose={select} multiple={!!onBatch} />}
       {status && <p role="status">{status}</p>}
@@ -344,13 +340,11 @@ function Library({
         }}
       >
         <Images size={16} />
-        Choose saved photos
-      </button>
+        <T>{"Choose saved photos"}</T></button>
       <dialog className="mediaDialog" ref={ref} aria-label="Saved photos">
         <div className="opButtons">
           <button type="button" onClick={() => ref.current?.close()}>
-            Close
-          </button>
+            <T>{"Close"}</T></button>
           <input
             placeholder="Search photos"
             aria-label="Search photos"
@@ -364,8 +358,7 @@ function Library({
             onChange={(e) => search(e.target.value)}
           />
           <button type="button" disabled={pending} onClick={() => load(0)}>
-            Search
-          </button>
+            <T>{"Search"}</T></button>
         </div>
         {pending
           ? "Loading photos…"
@@ -404,15 +397,13 @@ function Library({
             disabled={pending || !page}
             onClick={() => load(page - 1)}
           >
-            Previous
-          </button>
+            <T>{"Previous"}</T></button>
           <button
             type="button"
             disabled={pending || !more}
             onClick={() => load(page + 1)}
           >
-            Next
-          </button>
+            <T>{"Next"}</T></button>
           {multiple && (
             <button
               type="button"
@@ -446,8 +437,7 @@ export function PhotoPreview({ src, alt }: { src: string; alt: string }) {
       </button>
       <dialog ref={modal} className="mediaDialog" aria-label="Photo preview">
         <button type="button" onClick={() => modal.current?.close()}>
-          Close
-        </button>
+          <T>{"Close"}</T></button>
         <div className="photoLarge">
           <Media src={url} alt={alt} sizes="90vw" />
         </div>

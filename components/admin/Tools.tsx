@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { SettingsPage } from "./Management";
 import { notFound } from "next/navigation";
 import Link from "@/components/FeedbackLink";
@@ -27,8 +28,7 @@ export async function Tools({
             (page - 1)
           }
         >
-          Previous
-        </Link>
+          <T>{"Previous"}</T></Link>
       )}
       {n > 25 && (
         <Link
@@ -37,8 +37,7 @@ export async function Tools({
             (page + 1)
           }
         >
-          Next
-        </Link>
+          <T>{"Next"}</T></Link>
       )}
     </nav>
   );
@@ -90,7 +89,7 @@ export async function Tools({
     );
     return (
       <>
-        <h1>Activity log</h1>
+        <h1><T>{"Activity log"}</T></h1>
         {log.slice(0, 25).map((r, i) => (
           <div className="deskRow" key={i}>
             <span>{dateLabel(r.created_at)}</span>
@@ -115,7 +114,7 @@ export async function Tools({
     );
     return (
       <>
-        <h1>Administrators</h1>
+        <h1><T>{"Administrators"}</T></h1>
         <p>
           Owners control access, publishing and exports. Editors manage content
           and events. Reviewers manage participants. A verified Google address
@@ -132,7 +131,7 @@ export async function Tools({
           { id: "new", email: "", enabled: 1, role_name: "reviewer" },
         ].map((r) =>
           r.id === actor.id ? (
-            <p key={r.id}>Your owner account is protected.</p>
+            <p key={r.id}><T>{"Your owner account is protected."}</T></p>
           ) : (
             <DeskForm key={r.id} action="access">
               <label>
@@ -146,8 +145,7 @@ export async function Tools({
                 />
               </label>
               <label>
-                Role
-                <select name="role" defaultValue={r.role_name}>
+                <T>{"Role"}</T><select name="role" defaultValue={r.role_name}>
                   {["reviewer", "editor", "owner"].map((v) => (
                     <option key={v}>{v}</option>
                   ))}
@@ -159,8 +157,7 @@ export async function Tools({
                   type="checkbox"
                   defaultChecked={!!r.enabled}
                 />{" "}
-                Active
-              </label>
+                <T>{"Active"}</T></label>
             </DeskForm>
           ),
         )}
@@ -194,10 +191,7 @@ export async function Tools({
       {member && (
         <div id="member-start">
           <p className="deskReview" role="status">
-            Club member import and export are available during your signed-in
-            Admin session. Private directory exports and access changes require
-            additional verification.
-          </p>
+            <T>{"Import, export and QR cards are available while signed in."}</T></p>
           <Members
             pending={items
               .slice(0, 25)
@@ -211,8 +205,8 @@ export async function Tools({
           />
         </div>
       )}
-      {member ? <h2>Membership applications</h2> : <h1>Contact inbox</h1>}
-      {!items.length && <p>No submissions on this page.</p>}
+      {member ? <h2><T>{"Membership applications"}</T></h2> : <h1><T>{"Contact inbox"}</T></h1>}
+      {!items.length && <p><T>{"No submissions on this page."}</T></p>}
       {items.slice(0, 25).map((r) => (
         <details className="opBox" key={r.id + "-" + r.revision}>
           <summary>
@@ -234,8 +228,7 @@ export async function Tools({
             <input type="hidden" name="id" value={r.id} />
             <input type="hidden" name="revision" value={r.revision} />
             <label>
-              Status
-              <select name="status" defaultValue={r.status}>
+              <T>{"Status"}</T><select name="status" defaultValue={r.status}>
                 {[
                   "new",
                   "read",
@@ -247,8 +240,7 @@ export async function Tools({
               </select>
             </label>
             <label>
-              Private notes
-              <textarea name="notes" defaultValue={r.notes} maxLength={2000} />
+              <T>{"Private notes"}</T><textarea name="notes" defaultValue={r.notes} maxLength={2000} />
             </label>
           </DeskForm>
         </details>
