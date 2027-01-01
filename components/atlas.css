@@ -862,32 +862,28 @@
   }
   & footer {
     background: var(--night);
-    padding-top: clamp(36px, 5vw, 85px);
+    padding-top: clamp(20px, 2.5vw, 28px);
     overflow: hidden;
   }
-  & footer:before {
+  & footer:before,
+  & footer:after {
     display: none;
   }
-  & .imprint {
-    font: 700 clamp(60px, 11vw, 160px)/0.91 var(--display);
-    letter-spacing: -0.085em;
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 32px;
+  & .footerBrand {
+    font: 700 clamp(28px, 3vw, 38px)/1.05 var(--display);
+    letter-spacing: -0.055em;
     color: #edf2ff;
   }
-  & .imprint span {
-    font:
-      normal 0.79em/1 Arial,
-      sans-serif;
-    color: #90f0e3;
-    letter-spacing: 0;
-  }
   & .foot {
-    padding-block: 42px;
-    grid-template-columns: 2fr 1fr 1fr 1fr;
+    padding-block: 0 16px;
+    grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
+    gap: 18px clamp(14px, 2vw, 28px);
+  }
+  & .foot h2 {
+    margin-top: 2px;
+  }
+  & .foot > div {
+    gap: 3px;
   }
   & .foot strong {
     color: #a2e8ef;
@@ -901,8 +897,11 @@
     text-decoration: underline;
     text-underline-offset: 4px;
   }
+  & footer .bottom {
+    padding-block: 5px;
+  }
   & .bottom a {
-    padding-block: 10px;
+    padding-block: 4px;
   }
   @media (min-width: 981px) {
     & .roster:not(.group1) .personGrid .person:nth-child(n),
@@ -1260,7 +1259,7 @@
     }
     & .foot {
       grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 22px 12px;
+      gap: 16px 12px;
     }
     & .foot > div:first-child {
       grid-column: 1/-1;
@@ -1283,8 +1282,16 @@
       display: grid;
       align-content: start;
     }
+    & .foot {
+      gap: 12px;
+      padding-bottom: 12px;
+    }
+    & .foot > div:first-child :is(p, address, a:not(.logo)) {
+      font-size: 13px;
+      line-height: 1.4;
+    }
     & .foot > div:not(:first-child) {
-      gap: 6px;
+      gap: 2px;
     }
     & .field:has(.live) {
       background-image: url(/neural-small.webp);

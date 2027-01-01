@@ -36,12 +36,9 @@ export function SiteFrame({
       </main>
       <footer>
         <div className="wrap">
-          <div className="imprint" aria-hidden="true">
-            PUAIC<span>✳</span>
-          </div>
           <div className="foot">
             <div>
-              <Logo />
+              <div className="footerBrand" aria-hidden="true">PUAIC</div>
               <h2>{settings?.title || "Presidency University AI Club"}</h2>
               <p>
                 {settings?.footer ||

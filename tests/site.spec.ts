@@ -197,3 +197,22 @@ test("hero automatically animates without a pause button and respects reduced mo
     expect(await frame()).toBe(still);
   }
 });
+
+test("compact footer retains club links and developer credit", async ({ page }) => {
+  await page.goto("/");
+  for (const width of [1440, 900, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const footer = page.locator("footer");
+    await expect(footer.locator(".imprint, .logo")).toHaveCount(0);
+    const brand = footer.locator(".footerBrand");
+    await expect(brand).toBeVisible();
+    expect(await brand.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(38);
+    await expect(footer.getByRole("link", { name: "Developer" })).toHaveAttribute("href", "https://www.golammonayem.com/");
+    for (const name of ["About", "People", "Projects", "Gallery", "Contact", "Back to top"])
+      await expect(footer.getByRole("link", { name })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width === 1440) {
+      expect((await footer.boundingBox())!.height).toBeLessThan(325);
+    }
+  }
+});
