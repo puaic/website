@@ -3,6 +3,7 @@ import { useState, useEffect, useCallback } from "react";
 import type { publicMember } from "@/lib/members";
 export function Verify({ self }: { self: boolean }) {
   const [result, set] = useState<ReturnType<typeof publicMember>>(null),
+    [studentResult, setStudentResult] = useState<{ name: string; role: string } | null>(null),
     [message, notice] = useState(""),
     [busy, wait] = useState(false);
   const lookup = useCallback(
@@ -26,6 +27,7 @@ export function Verify({ self }: { self: boolean }) {
         }
         const data = await res.json();
         if (self) {
+          setStudentResult(data.verified && data.member ? { name: data.member.name, role: data.member.role } : null);
           notice(data.verified ? "Active PUAIC membership verified." : "No active public membership could be verified.");
           return;
         }
@@ -68,6 +70,7 @@ export function Verify({ self }: { self: boolean }) {
             disabled={busy}
             onChange={() => {
               set(null);
+              setStudentResult(null);
               notice("");
             }}
           />
@@ -76,8 +79,14 @@ export function Verify({ self }: { self: boolean }) {
           Verify membership
         </button>
       </form>
-      <div role="status">
+      <div role="status" className={studentResult ? "verificationResult panel" : undefined}>
         <p>{message}</p>
+        {studentResult && (
+          <div>
+            <h3>{studentResult.name}</h3>
+            <p>{studentResult.role}</p>
+          </div>
+        )}
         {result && (
           <>
             <h3>{result.name}</h3>

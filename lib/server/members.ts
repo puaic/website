@@ -394,13 +394,17 @@ export async function checkMember(c: SQL, value: string, email?: string) {
   );
   return m ? publicMember(m) : null;
 }
-export async function checkStudentPublic(c: SQL, value: string) {
+export async function studentPublicDetails(c: SQL, value: string) {
   const id = student.safeParse(value);
-  if (!id.success) return false;
-  const [record] = await rows<{ active: number }>(
+  if (!id.success) return null;
+  const [record] = await rows<{ full_name: string; member_role: string }>(
     c,
-    "SELECT 1 AS active FROM club_members WHERE student_id=? AND status='active' AND consent=1 LIMIT 1",
+    "SELECT full_name,member_role FROM club_members WHERE student_id=? AND status='active' AND consent=1 LIMIT 1",
     [id.data],
   );
-  return !!record;
+  return record ? { name: record.full_name, role: record.member_role } : null;
+}
+
+export async function checkStudentPublic(c: SQL, value: string) {
+  return !!(await studentPublicDetails(c, value));
 }

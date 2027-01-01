@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db, rows, verifiedTarget } from "../lib/server/db";
-import { manage, checkMember, checkStudentPublic } from "../lib/server/members";
+import { manage, checkMember, checkStudentPublic, studentPublicDetails } from "../lib/server/members";
 import { moderate } from "../lib/server/administration";
 import { parseRoster, columns } from "../lib/members";
 import { exportGrid } from "../lib/server/export";
@@ -62,6 +62,7 @@ test("isolated membership lifecycle", async (t) => {
   const { code, revision } = records[0];
   assert.equal(await checkMember(pool, code), null);
   assert.equal(await checkStudentPublic(pool, sid), false);
+  assert.equal(await studentPublicDetails(pool, sid), null);
   const data = {
     full_name: "Test Person",
     student_id: sid,
@@ -82,6 +83,7 @@ test("isolated membership lifecycle", async (t) => {
   );
   const pub = await checkMember(pool, sid, email);
   assert.equal(await checkStudentPublic(pool, sid), true);
+  assert.deepEqual(await studentPublicDetails(pool, sid), { name: "Test Person", role: "Member" });
   assert.deepEqual(pub, {
     name: "Test Person",
     department: "Computing",
