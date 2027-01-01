@@ -23,7 +23,12 @@ import {
 } from "lucide-react";
 import { Logo } from "../Interactive";
 import { currentAdmin, signIn, signOut } from "@/lib/server/auth";
-import { limit, sameOrigin } from "@/lib/server/security";
+import {
+  adminReturn,
+  googleSessionAgeClaims,
+  limit,
+  sameOrigin,
+} from "@/lib/server/security";
 import { loadEvent, statistics } from "@/lib/server/store";
 import { db, rows } from "@/lib/server/db";
 import { roles } from "@/lib/registration";
@@ -35,24 +40,28 @@ async function login(newEvent: boolean) {
   const h = await headers();
   sameOrigin(h);
   await limit(h, "login", 20);
-  await signIn("google", {
-    redirectTo: newEvent ? "/admin/events/new" : "/admin",
-  });
+  await signIn(
+    "google",
+    {
+      redirectTo: newEvent ? "/admin/events/new" : "/admin",
+    },
+    { claims: googleSessionAgeClaims },
+  );
 }
 async function logout() {
   "use server";
   sameOrigin(await headers());
   await signOut({ redirectTo: "/admin" });
 }
-async function renew() {
+async function renew(path: string) {
   "use server";
   const h = await headers();
   sameOrigin(h);
   await limit(h, "reauth", 10);
   await signIn(
     "google",
-    { redirectTo: "/admin" },
-    { max_age: "0", prompt: "select_account" },
+    { redirectTo: adminReturn(path) },
+    { claims: googleSessionAgeClaims, prompt: "select_account" },
   );
 }
 export async function Workspace({
@@ -182,7 +191,7 @@ export async function Workspace({
         <Link className="viewSite" href="/events">
           Public calendar <ArrowUpRight size={16} />
         </Link>
-        <form action={renew}>
+        <form action={renew.bind(null, path)}>
           <ActionButton>Reauthenticate</ActionButton>
         </form>
         <form action={logout}>
