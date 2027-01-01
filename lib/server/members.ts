@@ -3,6 +3,7 @@ import { randomUUID, createHash, createHmac } from "node:crypto";
 import { z } from "zod";
 import { Problem, rows, transaction, verifiedTarget, type SQL } from "./db";
 import { audit } from "./store";
+import { approvedApplicationGrid, type ApplicationExportRow } from "../membership-requests";
 import { requireFresh, siteOrigin, type Actor } from "./security";
 import {
   parseRoster,
@@ -24,6 +25,7 @@ const ref = z.object({
 });
 const batch = z.array(ref).min(1).max(25);
 const request = z.discriminatedUnion("action", [
+  z.object({ action: z.literal("exportApprovedApplications"), format: z.enum(["csv", "xlsx"]) }),
   z.object({
     action: z.literal("list"),
     directory: z.boolean(),
@@ -150,6 +152,13 @@ export async function manage(actor: Actor, input: unknown) {
     requireFresh(actor);
   await verifiedTarget();
   return transaction(async (c) => {
+    if (a.action === "exportApprovedApplications") {
+      const data = await rows<ApplicationExportRow>(c,
+        "SELECT i.full_name,i.student_id,i.phone,i.email,i.subject,i.created_at,i.status,COALESCE(a.member_code,i.member_code) AS member_code,i.message FROM cms_inbox i LEFT JOIN member_applications a ON a.application_id=i.id WHERE i.kind='membership' AND i.status='approved' ORDER BY i.created_at DESC,i.id LIMIT 5001");
+      if (data.length > 5000) throw new Problem("Too many approved applications for one download. Contact the club administrator.");
+      await audit(c,actor,"members.approvedApplications."+a.format,String(data.length));
+      return {format:a.format,grid:approvedApplicationGrid(data)};
+    }
     if (a.action === "list") {
       const table = a.directory ? "private_students" : "club_members";
       const search = a.q.replace(/[!%_]/g, "!$&") + "%";

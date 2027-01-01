@@ -2,6 +2,9 @@ import { normalizeCopy } from "./bangla";
 
 // Admin chrome only. User-authored content, identifiers and form values stay unchanged.
 const pairs = `
+Download approved applications|অনুমোদিত আবেদন ডাউনলোড
+Only approved requests · all campaigns|শুধু অনুমোদিত আবেদন · সব ক্যাম্পেইন
+Unable to download approved applications.|অনুমোদিত আবেদন ডাউনলোড করা যায়নি।
 Membership requests|সদস্যপদের আবেদন
 Total applications|মোট আবেদন
 Pending review|পর্যালোচনার অপেক্ষায়

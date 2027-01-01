@@ -20,3 +20,17 @@ export function requestFilter(value: unknown): RequestFilter {
 export function filteredRequestStatuses(filter: RequestFilter): RequestStatus[] {
   return filter === "all" ? [...requestStatuses] : filter === "pending" ? ["new","read"] : [filter];
 }
+
+export type ApplicationExportRow = {
+  full_name: string; student_id: string | null; phone: string | null; email: string | null;
+  subject: string; created_at: Date; status: string; member_code: string | null; message: string;
+};
+export function approvedApplicationGrid(rows: ApplicationExportRow[]): string[][] {
+  return [
+    ["Full name","Student ID","Phone","Email","Campaign","Submitted (UTC)","Status","Membership ID","Application answers"],
+    ...rows.filter(r=>r.status==="approved").map(r=>[
+      r.full_name,r.student_id??"",r.phone??"",r.email??"",r.subject,
+      r.created_at.toISOString(),r.status,r.member_code??"",r.message,
+    ]),
+  ];
+}

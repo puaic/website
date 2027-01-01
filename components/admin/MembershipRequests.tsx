@@ -2,6 +2,7 @@ import { T } from "@/components/Language";
 import Link from "@/components/FeedbackLink";
 import type { RequestCounts, RequestFilter, RequestStatus } from "@/lib/membership-requests";
 import { membershipRequestCounts } from "@/lib/membership-requests";
+import { ApprovedApplicationExport } from "./ApprovedApplicationExport";
 
 const labels: Record<RequestStatus, string> = {new:"New",read:"Read",approved:"Approved",waitlisted:"Waitlisted",rejected:"Rejected",archived:"Archived"};
 export function RequestStatusBadge({status}:{status:string}) {
@@ -25,6 +26,7 @@ export function MembershipRequestSummary({counts,filter="all",preview=false}:{co
       const className="requestMetric request-"+c.tone;
       return preview?<div className={className} key={c.key}>{inner}</div>:<Link className={className} aria-current={filter===c.key?"true":undefined} href={"?requestStatus="+c.key+"#membership-applications"} key={c.key}>{inner}</Link>;
     })}</div>
+    <ApprovedApplicationExport preview={preview}/>
   </section>;
 }
 export function PreviewMembershipRequests() {

@@ -21,6 +21,8 @@ test("Membership request overview and status badges fit phones and desktop",asyn
  await page.goto("/admin/membership-requests-preview");
  const panel=page.locator(".membershipRequestSummary");
  await expect(panel.locator(".requestMetric")).toHaveCount(6);
+ await expect(panel.getByRole("button",{name:"CSV",exact:true})).toBeDisabled();
+ await expect(panel.getByRole("button",{name:"Excel",exact:true})).toBeDisabled();
  await expect(panel.locator(".requestMetric.request-total strong")).toHaveText("17");
  await expect(panel.locator(".requestMetric.request-new strong")).toHaveText("5");
  await expect(page.locator(".requestNavBadge")).toHaveText("5");

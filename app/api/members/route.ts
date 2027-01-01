@@ -27,7 +27,7 @@ export async function POST(req: Request) {
         headers: {
           ...headers,
           "Content-Disposition":
-            'attachment; filename="roster.' + result.format + '"',
+            'attachment; filename="' + (data.action === "exportApprovedApplications" ? "approved-membership-applications." : "roster.") + result.format + '"',
           "Content-Type":
             result.format === "csv"
               ? "text/csv; charset=utf-8"
