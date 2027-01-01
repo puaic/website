@@ -25,14 +25,14 @@ for (const mobile of [false, true]) {
         return { name: css.animationName, duration: css.animationDuration,
           repeat: css.animationIterationCount, pointer: css.pointerEvents };
       });
-      expect(state).toEqual({ name: "portrait-sheen", duration: "7s", repeat: "infinite", pointer: "none" });
+      expect(state).toEqual({ name: "portrait-sheen", duration: "4s", repeat: "infinite", pointer: "none" });
       const sweep = await portrait.evaluate(n => {
         const animation = n.getAnimations({ subtree: true }).find(a => a instanceof CSSAnimation && a.animationName === "portrait-sheen");
         if (!animation) return null;
         animation.pause();
         animation.currentTime = 0;
         const start = getComputedStyle(n, "::after").transform;
-        animation.currentTime = 950;
+        animation.currentTime = 600;
         const mid = getComputedStyle(n, "::after").transform;
         return { start, mid };
       });
