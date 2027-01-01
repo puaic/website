@@ -22,10 +22,12 @@ export function PageBody({
   page,
   preview = false,
   previewSuccess = false,
+  previewDuplicate = false,
 }: {
   site: SiteData;
   preview?: boolean;
   previewSuccess?: boolean;
+  previewDuplicate?: boolean;
   page: keyof typeof pages;
 }) {
   const d = site.items.find(
@@ -94,6 +96,7 @@ export function PageBody({
                   questions={i.data.questions}
                   preview={preview}
                   previewSuccess={preview && previewSuccess}
+                  previewDuplicate={preview && previewDuplicate}
                 />
               </div>
             </section>

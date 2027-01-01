@@ -1,6 +1,9 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+You have already submitted an application.|আপনি ইতিমধ্যে আবেদন জমা দিয়েছেন।
+This Student ID has an existing application for this campaign. There is no need to submit again.|এই ক্যাম্পেইনে আপনার Student ID দিয়ে আগেই আবেদন করা হয়েছে। পুনরায় জমা দেওয়ার প্রয়োজন নেই।
+If you entered your Student ID incorrectly, you can correct it below.|Student ID ভুল হলে নিচে সংশোধন করতে পারবেন।
 Application submitted successfully!|আবেদন সফলভাবে জমা হয়েছে!
 Thank you for applying to PUAIC. We’re excited to have you take this first step.|PUAIC-তে আবেদন করার জন্য ধন্যবাদ। এই প্রথম পদক্ষেপে আপনাকে স্বাগত।
 What happens next?|এরপর কী হবে?

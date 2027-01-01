@@ -2078,3 +2078,10 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
 .atlas .membershipSuccessNext{margin:18px 0 0;padding:14px;text-align:left;border-top:1px solid #bfd9c7;font-size:14px}
 .atlas .membershipSuccessNext strong{color:#145d3b}
 .atlas .membershipSuccess:focus-visible{outline:2px solid #197245;outline-offset:3px}
+
+/* Duplicate application is an informational warning, not another success. */
+.atlas .membershipDuplicate{display:flex;align-items:flex-start;gap:12px;padding:16px;border-radius:10px;border:1px solid #edcb87;background:#fff7e5;color:#7d4b08;margin-bottom:18px}
+.atlas .membershipDuplicateIcon{display:grid;place-items:center;width:32px;height:32px;flex:0 0 32px;border-radius:50%;background:#fbe1ad;color:#8e4d00;font-weight:800;font-size:21px}
+.atlas .membershipDuplicate h3{color:#7d4b08;margin:0 0 6px;font-size:18px;line-height:1.35}
+.atlas .membershipDuplicate p{margin:5px 0;font-size:14px;line-height:1.5;color:#70490e}
+.atlas .membershipDuplicate:focus-visible{outline:2px solid #b97515;outline-offset:3px}
