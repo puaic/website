@@ -41,6 +41,14 @@ const image = z
 const date = z.union([z.literal(""), z.iso.datetime()]);
 const schema = z
   .object({
+    clubStats: z.object({
+      enabled: z.boolean(),
+      committee: z.number().int().min(0).max(1000000),
+      members: z.number().int().min(0).max(1000000),
+      events: z.number().int().min(0).max(1000000),
+      membersPlus: z.boolean(),
+      eventsPlus: z.boolean(),
+    }).strict().optional(),
     spotlight: z
       .object({
         enabled: z.boolean(),
@@ -157,6 +165,7 @@ export function validateContent(kind: Kind, input: unknown) {
       "Check " + result.error.issues[0].path.join(".") + " and try again.",
     );
   const d = result.data;
+  if (d.clubStats && kind !== "home") throw new Problem("Club statistics belong to the homepage.");
   if (Buffer.byteLength(JSON.stringify(d)) > 48000)
     throw new Problem("This item is too large.");
   if (d.start && d.end && d.start >= d.end)

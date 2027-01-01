@@ -18,6 +18,8 @@ import { Feed, Blocks } from "./Editorial";
 import { roster } from "@/lib/roster";
 import type { SiteData } from "@/lib/server/cms";
 import { publicEvents } from "@/lib/public-event";
+import { HomeStats } from "./HomeStats";
+import { clubStatistics } from "@/lib/club-stats";
 export async function HomeBody({
   site,
   events,
@@ -31,6 +33,7 @@ export async function HomeBody({
     d = site.items.find((i) => i.kind === "home")?.data;
   const content: Record<string, React.ReactNode> = {
     about: <About />,
+    "club-stats": !site.offline && clubStatistics(d?.clubStats).enabled && <HomeStats stats={clubStatistics(d?.clubStats)} />,
     areas: <Areas />,
     events: (
       <Showcase
@@ -63,11 +66,12 @@ export async function HomeBody({
     ),
     membership: <Involve />,
   };
-  const order = d?.sections?.split(",").map((k) => k.trim()) || [
+  const chapters = d?.sections?.split(",").map((k) => k.trim()) || [
     "about",
     "events",
     "membership",
   ];
+  const order = chapters.includes("events") ? chapters.flatMap(k=>k==="events"?["club-stats",k]:[k]) : [...chapters,"club-stats"];
   return (
     <SpotlightProvider
       initial={{ ...feed(items, d?.spotlight, undefined, site.items), offline: site.offline }}
