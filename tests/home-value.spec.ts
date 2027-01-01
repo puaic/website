@@ -1,6 +1,7 @@
 import {test,expect} from "@playwright/test";
 test("Home replaces mission panels with three useful student pathways",async({page})=>{
  await page.goto("/");const section=page.locator("#about .homeValue");await expect(section).toBeVisible();
+ await expect(section.getByRole("link",{name:"About the club"})).toHaveCount(0);
  const cards=section.locator(".homeValueCard");await expect(cards).toHaveCount(3);
  for(const [i,href] of ["/events","/projects","/membership"].entries())await expect(cards.nth(i)).toHaveAttribute("href",href);
  await expect(section.getByText("Our mission",{exact:true})).toHaveCount(0);

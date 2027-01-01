@@ -93,7 +93,7 @@ export function About() {
     [Handshake,"Find your team","Meet peers, share ideas and organize events.","Join the club","/membership"],
   ] as const;
   return <div className="homeValue">
-    <div className="homeValueHead"><div><h2><T>Learn. Build. Belong.</T></h2><p><T>Find your next step at PUAIC.</T></p></div><Go href="/about"><T>About the club</T></Go></div>
+    <div className="homeValueHead"><div><h2><T>Learn. Build. Belong.</T></h2><p><T>Find your next step at PUAIC.</T></p></div></div>
     <div className="homeValueGrid">{paths.map(([Icon,title,copy,action,url],i)=><Link key={url} href={url} className="homeValueCard" data-tone={i}>
       <span className="homeValueIcon"><Icon size={24} aria-hidden/></span>
       <div><h3><T>{title}</T></h3><p><T>{copy}</T></p><span className="homeValueAction"><T>{action}</T><ArrowUpRight size={16} aria-hidden/></span></div>
