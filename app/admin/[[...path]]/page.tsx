@@ -81,13 +81,13 @@ export default async function AdminPreview({
     const site={...baseline,items:[...baseline.items,{id:"demo-membership",kind:"campaign" as const,data:{title:"Membership Campaign - preview",slug:"demo-membership",...demoCampaignWindow(),summary:"Design preview only"}}]};
     return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><HomeBody site={site} preview/></SiteFrame></>;
   }
-  if (requested === "membership-preview") {
+  if (requested === "membership-preview" || requested === "membership-success-preview") {
     const {PageBody} = await import("@/components/PageBody");
     const {SiteFrame} = await import("@/components/SiteFrame");
     const {published} = await import("@/lib/server/cms");
     const baseline=await published();
     const site={...baseline,items:[...baseline.items,{id:"demo-membership",kind:"campaign" as const,data:{title:"Membership Campaign - preview",slug:"demo-membership",...demoCampaignWindow(),summary:"Join the club to learn AI, build projects and collaborate with fellow students.",questions:"Why would you like to join PUAIC?\nWhich AI topics interest you?"}}]};
-    return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><PageBody site={site} page="membership" preview/></SiteFrame></>;
+    return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><PageBody site={site} page="membership" preview previewSuccess={requested === "membership-success-preview"}/></SiteFrame></>;
   }
   if (requested === "simple-preview") return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW - no live data or write access.</p><PreviewAdminDashboard /></div></div></main></LanguageProvider></>;
   const path = requested || "dashboard";

@@ -1,37 +1,41 @@
 "use client";
 import { T } from "@/components/Language";
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
 export function MessageForm({
   campaign,
   questions = "",
   preview = false,
+  previewSuccess = false,
 }: {
   campaign?: string;
   questions?: string;
   preview?: boolean;
+  previewSuccess?: boolean;
 }) {
   const [busy, set] = useState(false),
-    [done, finish] = useState(false),
+    [done, finish] = useState(preview && previewSuccess),
     [message, notify] = useState("");
+  const successRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (done && !preview && campaign) successRef.current?.focus();
+  }, [done, preview, campaign]);
   if (done)
-    return (
-      <div role="status">
-        <p>
-          <T>{campaign
-            ? "Application received for committee review."
-            : "Message saved in the club inbox."}</T>
-        </p>
-        {campaign && (
-          <p><T>
-            After approval, check your membership using your Student ID on the</T><T>{" "}</T>
-            <Link className="textLink" href="/verify"><T>
-              membership verification page
-            </T></Link><T>
-            . No automatic email is sent.
-          </T></p>
-        )}
+    return campaign ? (
+      <div className="membershipSuccess" role="status" tabIndex={-1} ref={successRef}>
+        <span className="membershipSuccessIcon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round"><path d="m5 12 4 4L19 6"/></svg>
+        </span>
+        <h3><T>Application submitted successfully!</T></h3>
+        <p><T>Thank you for applying to PUAIC. We’re excited to have you take this first step.</T></p>
+        <div className="membershipSuccessNext">
+          <strong><T>What happens next?</T></strong>
+          <p><T>Your application has been received and is awaiting committee review.</T></p>
+          <p><T>{"After approval, check your membership using your Student ID on the"}</T>{" "}<Link className="textLink" href="/verify"><T>membership verification page</T></Link><T>. No automatic email is sent.</T></p>
+        </div>
       </div>
+    ) : (
+      <div role="status"><p><T>Message saved in the club inbox.</T></p></div>
     );
   return (
     <form

@@ -1,6 +1,10 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+Application submitted successfully!|আবেদন সফলভাবে জমা হয়েছে!
+Thank you for applying to PUAIC. We’re excited to have you take this first step.|PUAIC-তে আবেদন করার জন্য ধন্যবাদ। এই প্রথম পদক্ষেপে আপনাকে স্বাগত।
+What happens next?|এরপর কী হবে?
+Your application has been received and is awaiting committee review.|আপনার আবেদন গৃহীত হয়েছে এবং কমিটির পর্যালোচনার অপেক্ষায় আছে।
 Open interactive map|ইন্টারঅ্যাক্টিভ ম্যাপ খুলুন
 Back to static map|স্থির ম্যাপে ফিরে যান
 Campus location|ক্যাম্পাসের অবস্থান

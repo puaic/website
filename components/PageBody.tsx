@@ -21,9 +21,11 @@ export function PageBody({
   site,
   page,
   preview = false,
+  previewSuccess = false,
 }: {
   site: SiteData;
   preview?: boolean;
+  previewSuccess?: boolean;
   page: keyof typeof pages;
 }) {
   const d = site.items.find(
@@ -91,6 +93,7 @@ export function PageBody({
                   campaign={i.id}
                   questions={i.data.questions}
                   preview={preview}
+                  previewSuccess={preview && previewSuccess}
                 />
               </div>
             </section>
