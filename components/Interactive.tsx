@@ -6,7 +6,6 @@ import Link from "@/components/FeedbackLink";
 import { usePathname } from "next/navigation";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import {
-  ArrowUpRight,
   ChevronDown,
   Menu,
   X,
@@ -200,21 +199,16 @@ export function Topics() {
           <button
             key={name}
             aria-pressed={index === i}
-            onClick={(e) => {
-              set(i);
-              if (innerWidth <= 600) {
-                const button = e.currentTarget, strip = button.parentElement;
-                if (strip) strip.scrollTo({ left: strip.scrollLeft + button.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth-button.clientWidth)/2, behavior: "instant" });
-              }
-            }}
+            aria-controls="topic-detail"
+            onClick={() => set(i)}
           >
             <span aria-hidden="true"><T>{i + 1}</T></span>
             <T>{name}</T>
-            <ArrowUpRight size={18} />
           </button>
         ))}
       </div>
-      <article aria-live="polite">
+      <article id="topic-detail" aria-live="polite">
+        <div className="topicContent" key={index}>
         <div className="topicVisual" style={{ "--topic-accent": color } as CSSProperties}>
           <TopicArtwork index={index} />
           <div className="topicSteps">
@@ -223,6 +217,7 @@ export function Topics() {
         </div>
         <h3><T>{topics[index][1]}</T></h3>
         <p><T>{topics[index][2]}</T></p>
+        </div>
       </article>
     </div>
   );

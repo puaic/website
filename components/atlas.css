@@ -2018,3 +2018,26 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
 @media(prefers-reduced-motion:reduce){.atlas .homeValueCard{transition:none}}
 
 @media(max-width:480px){.atlas .homeValueHead{gap:6px}.atlas .homeValueHead h2{font-size:24px}.atlas .homeValueCard{padding:11px;gap:10px}.atlas .homeValueCard>div{gap:4px}.atlas .homeValueIcon{width:35px;height:35px;flex-basis:35px}.atlas .homeValueAction{padding-top:2px}}
+
+/* Topic choices stay on this page and immediately update the adjacent panel. */
+.atlas .topics>div:first-child{display:flex;flex-direction:column;gap:7px;min-width:0}
+.atlas .topics button{border:1px solid #c0cee5;border-radius:8px;background:#f8faff;color:#173660;padding:11px 13px;gap:12px;cursor:pointer;transition:background .14s,border-color .14s,color .14s}
+.atlas .topics button span{display:grid;place-items:center;width:30px;height:30px;flex:none;background:#e6edfc;color:#254cc9;border-radius:6px;font-size:16px}
+.atlas .topics button:hover{border-color:#6c89c7;background:#eaf0fe}
+.atlas .topics button[aria-pressed="true"]{color:white;background:#203c81;border-color:#203c81;box-shadow:none}
+.atlas .topics button[aria-pressed="true"] span{color:#fff;background:#4563a7}
+.atlas .topics button:focus-visible{outline:2px solid #254cc9;outline-offset:3px}
+.atlas .topics article .topicContent{animation:topicReveal .18s ease-out both}
+@keyframes topicReveal{from{opacity:.65;transform:translateY(3px)}to{opacity:1;transform:translateY(0)}}
+@media(max-width:600px){.atlas .topics>div:first-child{flex-direction:row;gap:7px;padding-bottom:4px}.atlas .topics button{padding:8px 11px;font-size:14px;gap:8px}.atlas .topics button span{width:25px;height:25px;font-size:14px}}
+@media(prefers-reduced-motion:reduce){.atlas .topics button{transition:none}.atlas .topics article .topicContent{animation:none}}
+
+/* All options remain visible on phones; no clipped horizontal tabs. */
+@media(max-width:600px){
+  .atlas .topics{gap:12px;margin-top:16px}
+  .atlas .topics>div:first-child{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px;overflow:visible;scroll-snap-type:none;padding-bottom:0}
+  .atlas .topics button{width:100%;min-width:0;min-height:44px;white-space:normal;display:flex;line-height:1.15;padding:8px 7px;font-size:13px;gap:6px}
+  .atlas .topics button span{width:22px;height:23px;flex:0 0 22px;font-size:13px}
+  .atlas .topics button:last-child{grid-column:1/-1;justify-content:center}
+  .atlas .topics article{border-radius:10px;overflow:hidden}
+}
