@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { db, rows, verifiedTarget } from "../lib/server/db";
-import { manage, studentPublicDetails } from "../lib/server/members";
+import { manage, studentPublicDetails, checkMember } from "../lib/server/members";
 import { exportGrid } from "../lib/server/export";
 
 // Only synthetic test rows, and only against the isolated preview database.
@@ -33,6 +33,15 @@ test("approved roster export, missing phone and existing-ID re-import are safe",
   assert.deepEqual(await studentPublicDetails(pool,sid), {name:"Synthetic Approved Member",role:"Panel Member"});
   const list = await manage(actor,{action:"list",directory:false,q:sid,page:0,filter:"all"});
   assert.equal(list.items?.[0]?.phone,null);
+  const member = list.items![0]!;
+  const cardRequest = {action:"card",target:{code:member.code,revision:member.revision}};
+  await assert.rejects(manage({...actor,role:"reviewer"},cardRequest), /Access denied/);
+  const card = (await manage(actor,cardRequest)).card!;
+  assert.equal(card.code,member.code);
+  assert.match(card.url,/^https:\/\/qa-puaic\.invalid\/verify#/);
+  assert.deepEqual(await checkMember(pool,card.url.split("#")[1]),await checkMember(pool,member.code));
+  assert.equal("phone" in card,false);
+  assert.equal("email" in card,false);
   const exportRequest = {action:"list",directory:false,q:sid,page:0,filter:"all",format:"csv",importReady:true};
   await assert.rejects(manage({...actor,role:"reviewer"},exportRequest), /Access denied/);
   await assert.rejects(manage(actor,{...exportRequest,directory:true}), /sign-in/);
@@ -52,6 +61,9 @@ test("approved roster export, missing phone and existing-ID re-import are safe",
   assert.equal(updated.items?.[0]?.code,list.items?.[0]?.code);
   assert.equal(updated.items?.[0]?.consent,list.items?.[0]?.consent);
   assert.deepEqual(await studentPublicDetails(pool,other), {name:"Synthetic New Approved",role:"Panel Member"});
+  const second = (await manage(actor,{action:"list",directory:false,q:other,page:0,filter:"all"})).items![0]!;
+  await manage(actor,{action:"status",targets:[{code:second.code,revision:second.revision}],status:"inactive"});
+  await assert.rejects(manage(actor,{action:"card",target:{code:second.code,revision:second.revision+1}}),/Active membership and recorded consent required/);
   const conflict = await manage(actor,{...input,csv:header + "\n" + sid + ",Wrong Name,+880000000001,Panel Member",fillMissingPhone:true});
   assert.match(conflict.summary || "",/1 conflicting identities/);
   await manage(actor,{...input,csv:header + "\n" + sid + ",Wrong Name,+880000000001,Panel Member",fillMissingPhone:true,confirm:conflict.digest});
