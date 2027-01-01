@@ -1,10 +1,10 @@
+import { siteShareImage } from "@/lib/share-preview";
 import { Suspense } from "react";
 import ProfileLoading from "@/components/ProfileLoading";
 import { notFound, permanentRedirect } from "next/navigation";
 import { ProfileView } from "@/components/ProfileView";
 import { profilePath } from "@/lib/people";
 import { origin } from "@/lib/content";
-import { socialPortrait } from "@/lib/cloudinary";
 import { roster } from "@/lib/roster";
 import { publicSite, alias } from "@/lib/server/cms";
 type Props = { params: Promise<{ slug: string }> };
@@ -48,12 +48,7 @@ export async function generateMetadata(props: Props) {
       title,
       description,
       url,
-      images: [
-        {
-          url: socialPortrait(p.portrait),
-          alt: p.portrait ? p.fullName : "PUAIC",
-        },
-      ],
+      images: [siteShareImage],
     },
   };
 }

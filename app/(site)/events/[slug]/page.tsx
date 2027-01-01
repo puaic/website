@@ -1,3 +1,4 @@
+import { siteShareImage } from "@/lib/share-preview";
 import { publicSite } from "@/lib/server/cms";
 import { EventDetail } from "@/components/EventDetail";
 import { getEvent } from "@/lib/public-event";
@@ -13,7 +14,7 @@ export async function generateMetadata({ params }: Props) {
       title: e.title,
       description: e.description,
       url: "/events/" + e.slug,
-      images: [e.image || "/brand/wordmark.png"],
+      images: [siteShareImage],
     },
   };
 }

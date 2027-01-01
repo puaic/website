@@ -1,3 +1,4 @@
+import { siteShareImage } from "@/lib/share-preview";
 import { PressFeedback } from "@/components/FeedbackLink";
 import type { Metadata } from "next";
 import "@fontsource-variable/space-grotesk";
@@ -17,8 +18,12 @@ export const metadata: Metadata = {
     "Explore artificial intelligence with students at Presidency University, Dhaka. Find workshops, hackathons and projects.",
   openGraph: {
     title: "Presidency University AI Club",
-    images: ["/brand/wordmark.png"],
+    description: "Explore artificial intelligence with students at Presidency University, Dhaka. Find workshops, hackathons and projects.",
+    siteName: "Presidency University AI Club",
+    type: "website",
+    images: [siteShareImage],
   },
+  twitter: { card: "summary_large_image", images: [siteShareImage.url] },
 };
 export default function Layout({ children }: { children: React.ReactNode }) {
   return (
