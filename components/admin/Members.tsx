@@ -216,8 +216,8 @@ export function Members({
                 name="consent"
                 defaultChecked={editing?.consent}
               />
-              Member has explicitly consented to public verification of name,
-              masked ID, department, term, role and active status.
+              Member has explicitly consented to public verification of their name,
+              designation and active status by Student ID, and name, masked ID, department, term, role and status by membership card.
             </label>
             <p>
               To renew, update the term. Reactivate inactive records separately.

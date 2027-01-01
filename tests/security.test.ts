@@ -74,3 +74,21 @@ test("Excel and CSV output treat untrusted cells as text", async () => {
       Buffer.from(xlsx).subarray(0, 2).toString() === "PK",
   );
 });
+
+
+test("student ID result is consent-gated and contains only name and designation", async () => {
+  const { studentPublicDetails } = await import("../lib/server/members");
+  let calls = 0;
+  const fixture = { execute: async (query: string, data: string[]) => {
+    calls++;
+    assert.match(query, /status='active' AND consent=1/);
+    assert.match(query, /SELECT full_name,member_role FROM/);
+    assert.equal(data[0], "12345678");
+    return [[{full_name: "Synthetic Person", member_role: "President", email: "not-public@example.invalid"}], []];
+  } } as unknown as import("../lib/server/db").SQL;
+  assert.equal(await studentPublicDetails(fixture, "invalid!"), null);
+  assert.equal(calls, 0);
+  assert.deepEqual(await studentPublicDetails(fixture, " 12345678 "), {name: "Synthetic Person", role: "President"});
+  const empty = {execute: async () => [[], []]} as unknown as import("../lib/server/db").SQL;
+  assert.equal(await studentPublicDetails(empty, "12345678"), null);
+});

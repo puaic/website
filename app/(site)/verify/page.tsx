@@ -15,21 +15,19 @@ export default async function Page() {
       />
       <div className="split verifyPanels">
         <section className="panel">
+          <h2>Check by Student ID</h2>
+          <p>
+            No sign-in is needed. For active members who have consented to public verification, this shows their name and club designation. Email and contact details are never shown.
+          </p>
+          <Verify self />
+        </section>
+        <section className="panel">
           <h2>Check a membership card</h2>
           <p>
             Enter the Membership ID printed on a card, or open its QR link.
-            Use the Student ID form for an ID-only status check.
+            Use the Student ID form to check a member’s name and club designation.
           </p>
           <Verify self={false} />
-        </section>
-        <section className="panel">
-          <h2>Check by Student ID</h2>
-          <p>
-            No sign-in is needed. This check only confirms whether the ID has
-            an active, publicly verifiable PUAIC membership. Personal details
-            are not shown.
-          </p>
-          <Verify self />
         </section>
       </div>
       <p>

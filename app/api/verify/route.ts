@@ -1,6 +1,6 @@
 import { db, fail, Problem, verifiedTarget } from "@/lib/server/db";
 import { bodyOf, configured, limit } from "@/lib/server/security";
-import { checkMember, checkStudentPublic } from "@/lib/server/members";
+import { checkMember, studentPublicDetails } from "@/lib/server/members";
 import { z } from "zod";
 export async function POST(req: Request) {
   if (!configured() || process.env.CMS_ENABLED !== "1")
@@ -14,9 +14,9 @@ export async function POST(req: Request) {
     await limit(req.headers, "verify", 20);
     if (input.data.self) {
       await limit(req.headers, "student-check", 8);
-      const verified = await checkStudentPublic(db(), input.data.value);
+      const member = await studentPublicDetails(db(), input.data.value);
       return Response.json(
-        { verified },
+        { verified: !!member, member },
         { headers: { "Cache-Control": "private, no-store", "X-Robots-Tag": "noindex" } },
       );
     }
