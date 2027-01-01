@@ -141,12 +141,11 @@ export async function manage(actor: Actor, input: unknown) {
     throw new Problem("Check the member fields and selection.");
   const a = parsed.data;
   // Club roster operations use the same authenticated owner session as manual
-  // member creation and approval. Private university directory and membership
-  // credentials retain separate step-up authentication.
+  // member creation, approval and consented public-verification cards.
+  // The private university directory retains separate step-up authentication.
   if (
     (a.action === "list" && a.directory && a.format) ||
-    (a.action === "import" && a.directory && a.confirm) ||
-    a.action === "card"
+    (a.action === "import" && a.directory && a.confirm)
   )
     requireFresh(actor);
   await verifiedTarget();
