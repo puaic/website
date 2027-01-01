@@ -111,7 +111,18 @@
     color: white;
   }
   & .mast nav {
-    gap: clamp(16px, 2.1vw, 37px);
+    gap: clamp(12px, 1.9vw, 34px);
+  }
+  & .mast nav .more {
+    margin-left: 0;
+  }
+  & .mast nav.open .more {
+    margin-left: 0;
+  }
+  & .mast nav:not(.open) #more {
+    left: auto;
+    right: 0;
+    min-width: 216px;
   }
   & .mast nav :is([aria-current], .active, a:not(.btn):hover) {
     color: #9cefff;
@@ -126,6 +137,11 @@
     min-height: 44px;
     background: #3a50ed;
     margin-left: 1vw;
+  }
+  & .mast .more > .btn {
+    padding-inline: 18px;
+    min-width: 100px;
+    justify-content: center;
   }
   & .mast .btn:hover {
     background: var(--accent);
@@ -933,11 +949,13 @@
       grid-column: span 3;
     }
     & .mast nav {
-      flex: 1;
-      margin-left: clamp(28px, 6vw, 140px);
+      flex: 0 1 auto;
+      justify-content: flex-end;
+      margin-left: auto;
+      gap: clamp(12px, 1.75vw, 28px);
     }
     & .mast nav .btn {
-      margin-left: auto;
+      margin-left: 0;
     }
     & #events {
       display: grid;
@@ -1499,4 +1517,38 @@ body:has(.atlasViewer[open]) {
   .atlas .homeFlow > #gallery .article .banner {
     max-height: 230px;
   }
+}
+
+.atlas .membershipBenefits {
+  align-items: start;
+  scroll-margin-top: 90px;
+}
+.atlas .benefitList {
+  list-style: none;
+  padding: 0;
+  margin: 18px 0 0;
+  display: grid;
+  gap: 12px;
+}
+.atlas .benefitList li {
+  display: flex;
+  align-items: flex-start;
+  gap: 12px;
+  padding: 12px;
+  margin: 0;
+  background: #f7faff;
+  border: 1px solid #c5d5eb;
+  border-radius: 8px;
+}
+.atlas .benefitList li svg {
+  width: 22px;
+  height: 22px;
+  flex: none;
+  color: #254cc9;
+}
+.atlas .benefitList li p {
+  margin: 4px 0 0;
+}
+.atlas #membership-application {
+  scroll-margin-top: 90px;
 }

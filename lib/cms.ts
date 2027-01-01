@@ -96,6 +96,11 @@ export const sections = [
   "news",
   "membership",
 ];
+// Retired website sections remain in storage for archival recovery only.
+export const isRetiredPage = (page: string) => ["research", "history"].includes(page.toLowerCase());
+export const isRetiredContent = (kind: Kind, slug: string) =>
+  kind === "research" || (kind === "intro" && isRetiredPage(slug));
+export const publicSections = sections.filter(k => k !== "news" && !isRetiredPage(k));
 export function visible(data: Content, now = Date.now()) {
   return (
     (!data.start || Date.parse(data.start) <= now) &&

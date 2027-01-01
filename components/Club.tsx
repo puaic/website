@@ -95,7 +95,6 @@ export function AboutPage() {
             AI education, research and practical innovation. Students learn to
             test ideas, work in teams and communicate what they find.
           </p>
-          <Go href="/history">Club history · Established 2026</Go>
         </div>
       </section>
       <section>
@@ -233,12 +232,17 @@ export function ResearchPage() {
 export function Membership({ open = false }: { open?: boolean } = {}) {
   return (
     <div className="flow">
-      <section className="split">
-        <Title
-          label="Why join PUAIC"
-          title="Learn by working together"
-          copy="Practice explaining a model to a teammate, take part in a technical challenge or help coordinate a workshop. Each activity is a way to develop technical, communication and leadership skills."
-        />
+      <section className="split membershipBenefits" id="benefits">
+        <div>
+          <h2>Make AI part of your university experience</h2>
+          <p>Join students who are curious about AI, from beginners to experienced builders. Learn by doing, meet teammates and take your ideas beyond the classroom.</p>
+          <ul className="benefitList">
+            <li><BookOpen /><div><strong>Build practical AI skills</strong><p>Learn through workshops, coding practice and hands-on experiments.</p></div></li>
+            <li><Code2 /><div><strong>Create projects together</strong><p>Find collaborators, share ideas and build a portfolio of your own work.</p></div></li>
+            <li><Trophy /><div><strong>Challenge yourself</strong><p>Explore competitions and hackathons with other students.</p></div></li>
+            <li><Handshake /><div><strong>Grow your network and leadership</strong><p>Learn from peers and faculty, and help organize club activities.</p></div></li>
+          </ul>
+        </div>
         <div className="panel">
           <small>Application status</small>
           <h2>{open ? "Applications open" : "Applications closed"}</h2>
@@ -251,6 +255,7 @@ export function Membership({ open = false }: { open?: boolean } = {}) {
             Event registration is separate. Check each event for its own
             eligibility and registration window.
           </p>
+          {open && <Go href="#membership-application">Apply for membership</Go>}
           <Go href="/events">Explore available events</Go>
         </div>
       </section>

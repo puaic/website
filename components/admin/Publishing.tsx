@@ -4,7 +4,7 @@ import { loadEvent, listEvents } from "@/lib/server/store";
 import { EventDetail } from "../EventDetail";
 import Link from "@/components/FeedbackLink";
 import { notFound, redirect } from "next/navigation";
-import { modules, type Kind } from "@/lib/cms";
+import { modules, isRetiredContent, type Kind } from "@/lib/cms";
 import {
   catalog,
   entry,
@@ -44,7 +44,7 @@ export async function ContentPreview({
   id: string;
 }) {
   const doc = keySchema.safeParse(id).success && (await entry(id));
-  if (!doc || doc.deleted) notFound();
+  if (!doc || doc.deleted || isRetiredContent(doc.kind, doc.data.slug)) notFound();
   editable(actor, doc.kind);
   const current = await published();
   if (current.offline) return <p role="alert">Content preview unavailable.</p>;
@@ -96,7 +96,7 @@ export async function Publishing({
   query: Query;
 }) {
   const [, section = "all", id, extra] = path.split("/");
-  if (extra || actor.role === "reviewer") notFound();
+  if (extra || actor.role === "reviewer" || section === "research" || section === "history") notFound();
   if (section === "all")
     return <WebsiteContent owner={actor.role === "owner"} />;
   const kind = kindSchema.safeParse(section);
@@ -109,7 +109,7 @@ export async function Publishing({
         : keySchema.safeParse(id).success
           ? await entry(id)
           : undefined;
-    if (id !== "new" && (!doc || doc.kind !== section)) notFound();
+    if (id !== "new" && (!doc || doc.kind !== section || isRetiredContent(doc.kind, doc.data.slug))) notFound();
     const [site, history, images, events, live, profiles] = await Promise.all([
       section === "committee" ? published() : undefined,
       doc ? versionList(id) : [],
@@ -227,7 +227,7 @@ export async function Publishing({
           <Link href="/admin/content/people/new">Add person</Link>
         </div>
       )}
-      {["projects", "research"].includes(section) && (
+      {section === "projects" && (
         <Link
           className="textLink"
           href={"/admin/content/intro/intro-" + section}
@@ -268,6 +268,7 @@ export async function Publishing({
         result.items
           .filter(
             (i) =>
+              !isRetiredContent(i.kind, i.data.slug) &&
               (section === "trash" || i.kind !== "news") &&
               !(i.kind === "intro" && i.data.slug === "news") &&
               (actor.role === "owner" ||

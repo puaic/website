@@ -1,5 +1,5 @@
 import { publicSite } from "@/lib/server/cms";
-import { publicPath } from "@/lib/cms";
+import { publicPath, isRetiredPage } from "@/lib/cms";
 import { origin, pages } from "@/lib/content";
 import { publicEvents } from "@/lib/public-event";
 export const dynamic = "force-dynamic";
@@ -10,13 +10,12 @@ export default async function sitemap() {
   return Array.from(
     new Set([
       "/",
-      ...Object.keys(pages).filter((p) => p !== "news").map((p) => "/" + p),
+      ...Object.keys(pages).filter((p) => p !== "news" && !isRetiredPage(p)).map((p) => "/" + p),
       "/events",
       ...site.items
         .filter((i) =>
           [
             "people",
-            "research",
             "projects",
             "pages",
             "gallery",

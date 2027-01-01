@@ -8,7 +8,6 @@ import {
   About,
   Areas,
   Showcase,
-  Research,
   Involve,
   Title,
   Go,
@@ -49,7 +48,6 @@ export async function HomeBody({
         <Feed site={site} kind="projects" limit={3} />
       </>
     ),
-    research: <Research />,
     gallery: site.items.some((i) => i.kind === "gallery") && (
       <>
         <div className="between">
@@ -121,8 +119,8 @@ export async function HomeBody({
       <nav className="atlasIndex wrap" aria-label="Explore the club">
         {[
           ["/people", "People"],
-          ["/research", "Research"],
           ["/gallery", "Gallery"],
+          ["/membership", "Membership"],
         ].map(([url, name]) => (
           <Link key={url} href={url}>
             {name}
@@ -138,7 +136,7 @@ export async function HomeBody({
           </section>
         ) : null}
         {order
-          .filter((k) => k !== "news")
+          .filter((k) => !["news", "history", "research"].includes(k))
           .map((k) =>
             content[k] ? (
               <section key={k} id={k} className="homeChapter">

@@ -15,7 +15,7 @@ import {
   type Block,
   modules,
   publicPath,
-  sections,
+  publicSections,
 } from "@/lib/cms";
 import { eventSlug } from "@/lib/event-slug";
 import { localTime } from "@/lib/registration";
@@ -34,7 +34,7 @@ const fields: Partial<Record<Kind, (keyof Content)[]>> = {
     "destination",
     "secondary",
   ],
-  settings: ["email", "phone", "address", "footer", "menu"],
+  settings: ["email", "phone", "address", "footer"],
   intro: ["summary", "body"],
   committee: [],
   gallery: ["category", "summary"],
@@ -251,7 +251,7 @@ export function ContentEditor({
     d.sections
       ?.split(",")
       .map((v) => v.trim())
-      .filter(Boolean) || [];
+      .filter(k => publicSections.includes(k)) || [];
   const before = live || ({} as Content);
   return (
     <div className="deskEdit">
@@ -407,7 +407,6 @@ export function ContentEditor({
               />
               <h2>Homepage order</h2>
               {parts
-                .filter((p) => p !== "news")
                 .map((p, i) => (
                   <div className="opButtons" key={p}>
                     <strong>{p}</strong>
@@ -430,8 +429,8 @@ export function ContentEditor({
                     </button>
                   </div>
                 ))}
-              {sections
-                .filter((p) => p !== "news" && !parts.includes(p))
+              {publicSections
+                .filter((p) => !parts.includes(p))
                 .map((p) => (
                   <button
                     key={p}

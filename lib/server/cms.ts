@@ -72,6 +72,8 @@ export async function catalog(
   const args: (number | string)[] = [];
   let filter =
     kind === "trash" ? "d.deleted_at IS NOT NULL" : "d.deleted_at IS NULL";
+  // Keep retired documents in storage, but out of the editor catalog.
+  filter += " AND d.kind <> 'research' AND NOT (d.kind='intro' AND JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.slug')) IN ('research','history'))";
   if (kind !== "all" && kind !== "trash") {
     filter += " AND d.kind=?";
     args.push(kind);

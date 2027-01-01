@@ -10,8 +10,6 @@ const pages = [
   "/membership",
   "/about",
   "/contact",
-  "/research",
-  "/history",
   "/credits",
   "/gallery",
   "/events/ai-horizons",
@@ -122,7 +120,9 @@ test("navigation, interests and filtering", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.locator(".skip")).toBeFocused();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(page.locator("#more")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Membership Benefits" })).toHaveCount(2);
   await page.keyboard.press("Escape");
   await expect(page.locator("#more")).toBeHidden();
   await page.getByRole("button", { name: /Computer vision/ }).click();
@@ -213,6 +213,35 @@ test("compact footer retains club links and developer credit", async ({ page }) 
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (width === 1440) {
       expect((await footer.boundingBox())!.height).toBeLessThan(325);
+    }
+  }
+});
+
+test("retired club sections are gone and Join leads to useful membership content", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('header a[href="/gallery"]')).toBeVisible();
+  await expect(page.locator('a[href="/research"], a[href="/history"], #research, #history')).toHaveCount(0);
+  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(page.locator("#more a")).toHaveCount(3);
+  await page.locator("#more").getByRole("link", { name: "Membership Benefits" }).click();
+  await expect(page).toHaveURL(/membership#benefits$/);
+  await expect(page.getByRole("heading", { name: "Make AI part of your university experience" })).toBeVisible();
+  await expect(page.locator(".benefitList li")).toHaveCount(4);
+  for (const [from, to] of [["/research", "/projects"], ["/research/example", "/projects"], ["/history", "/about"], ["/history.html", "/about"]]) {
+    const result = await request.get(from);
+    expect(new URL(result.url()).pathname).toBe(to);
+  }
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toMatch(/<loc>[^<]*\/(?:research|history)(?:\/|<)/);
+  for (const width of [320, 390, 900, 981, 1024, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width > 980) {
+      expect(await page.evaluate(() => {
+        const nav = document.querySelector("header nav")!.getBoundingClientRect();
+        const logo = document.querySelector("header .logo")!.getBoundingClientRect();
+        return nav.left >= logo.right && nav.right <= innerWidth;
+      })).toBe(true);
     }
   }
 });

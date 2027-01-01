@@ -1,11 +1,12 @@
 import { publicSite } from "@/lib/server/cms";
 import { PageBody } from "@/components/PageBody";
 import { pages } from "@/lib/content";
+import { isRetiredPage } from "@/lib/cms";
 import { notFound } from "next/navigation";
 type Props = { params: Promise<{ page: string }> };
 async function data({ params }: Props) {
   const { page } = await params;
-  if (page === "news" || !Object.hasOwn(pages, page)) notFound();
+  if (page === "news" || isRetiredPage(page) || !Object.hasOwn(pages, page)) notFound();
   const site = await publicSite(),
     d = site.items.find(
       (i) => i.kind === "intro" && i.data.slug === page,

@@ -2,7 +2,7 @@ import type { NextConfig } from "next";
 const aliases: Record<string, string> = {
   index: "/",
   vision: "/about",
-  history: "/history",
+  history: "/about",
   panelMem: "/people",
   past: "/events?view=past",
   upcoming: "/events",
@@ -47,6 +47,8 @@ const config: NextConfig = {
   },
   async redirects() {
     return [
+      { source: "/research/:path*", destination: "/projects", permanent: true },
+      { source: "/history/:path*", destination: "/about", permanent: true },
       ...Object.entries(aliases).map(([file, destination]) => ({
         source: "/" + file + ".html",
         destination,

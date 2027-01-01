@@ -63,8 +63,8 @@ export function Logo() {
     </Link>
   );
 }
-const defaultMore = ["Research", "Gallery", "History", "Membership"];
-export function Header({ more = defaultMore }: { more?: string[] } = {}) {
+const joinItems = ["Membership", "Membership Benefits", "Verify Membership"];
+export function Header() {
   const path = usePathname();
   const [open, menu] = useState(false),
     [expanded, drop] = useState(false),
@@ -103,7 +103,9 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
         ? "/"
         : name === "Verify Membership"
           ? "/verify"
-          : "/" + name.toLowerCase();
+          : name === "Membership Benefits"
+            ? "/membership#benefits"
+            : "/" + name.toLowerCase();
     return (
       <Link
         key={url}
@@ -149,7 +151,7 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
           {open ? <X /> : <Menu />}
         </button>
         <nav id="nav" aria-label="Primary" className={open ? "open" : ""}>
-          {["Home", "About", "People", "Events", "Projects"].map(item)}
+          {["Home", "About", "People", "Events", "Projects", "Gallery", "Contact"].map(item)}
           <div className="more">
             <button
               aria-expanded={expanded}
@@ -157,23 +159,17 @@ export function Header({ more = defaultMore }: { more?: string[] } = {}) {
               ref={trigger}
               onClick={() => drop(!expanded)}
               className={
-                path === "/verify" ||
-                more.some((n) => path === "/" + n.toLowerCase())
-                  ? "active"
-                  : ""
+                path === "/verify" || path === "/membership"
+                  ? "btn compact active"
+                  : "btn compact"
               }
             >
-              More <ChevronDown size={15} />
+              Join <ChevronDown size={15} />
             </button>
             <div id="more" hidden={!expanded}>
-              {more.filter((n) => n.trim().toLowerCase() !== "news").map(item)}
-              {item("Verify Membership")}
+              {joinItems.map(item)}
             </div>
           </div>
-          {item("Contact")}
-          <Link className="btn compact" href="/membership" onClick={close}>
-            Get involved <ArrowUpRight size={18} />
-          </Link>
         </nav>
       </div>
     </header>
