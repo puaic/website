@@ -1502,17 +1502,17 @@ body:has(.atlasViewer[open]) {
   mask-image: none;
   background: linear-gradient(112deg, transparent 26%, #ffffff0a 38%, #ffffff48 50%, #ffffff0a 62%, transparent 74%);
   transform: translateX(-140%);
-  animation: portrait-sheen 7s ease-in-out infinite;
+  animation: portrait-sheen 4s ease-in-out infinite;
 }
 .atlas .person:nth-child(3n + 2) .monogram.portrait::after {
-  animation-delay: -2.3s;
+  animation-delay: -0.15s;
 }
 .atlas .person:nth-child(3n) .monogram.portrait::after {
-  animation-delay: -4.6s;
+  animation-delay: -0.3s;
 }
 @keyframes portrait-sheen {
-  0%, 3% { transform: translateX(-140%); }
-  21%, 100% { transform: translateX(140%); }
+  0% { transform: translateX(-140%); }
+  32%, 100% { transform: translateX(140%); }
 }
 @media (max-width: 760px) {
   .atlas .homeFlow > .homeChapter {
