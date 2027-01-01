@@ -77,16 +77,16 @@ export function PageBody({
           page === "people" && team.term ? "Committee · " + team.term : "PUAIC"
         }
       />}</T>
-      {d && <Blocks data={page === "about" ? { ...d, image: undefined } : d} />}
-      <Content />
       {(preview || !site.offline) &&
         page === "membership" &&
         site.items
           .filter((i) => i.kind === "campaign")
           .map((i, index) => (
-            <section key={i.id} id={index === 0 ? "membership-application" : undefined}>
-              <h2><T>{i.data.title}</T></h2>
-              <p><T>{i.data.summary}</T></p>
+            <section className="membershipCampaignOpen" key={i.id} id={index === 0 ? "membership-application" : undefined}>
+              <div className="membershipCampaignIntro">
+                <h2><T>{i.data.title}</T></h2>
+                <p><T>{i.data.summary}</T></p>
+              </div>
               <MessageForm
                 campaign={i.id}
                 questions={i.data.questions}
@@ -94,6 +94,8 @@ export function PageBody({
               />
             </section>
           ))}
+      {d && <Blocks data={page === "about" ? { ...d, image: undefined } : d} />}
+      <Content />
     </div>
   );
 }

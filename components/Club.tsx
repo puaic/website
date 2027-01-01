@@ -253,7 +253,7 @@ export function ResearchPage() {
 export function Membership({ open = false }: { open?: boolean } = {}) {
   return (
     <div className="flow">
-      <section className="split membershipBenefits" id="benefits">
+      <section className={open ? "membershipBenefits membershipBenefitsOpen" : "split membershipBenefits"} id="benefits">
         <div>
           <h2><T>Make AI part of your university experience</T></h2>
           <p><T>Join students who are curious about AI, from beginners to experienced builders. Learn by doing, meet teammates and take your ideas beyond the classroom.</T></p>
@@ -264,23 +264,15 @@ export function Membership({ open = false }: { open?: boolean } = {}) {
             <li><Handshake /><div><strong><T>Grow your network and leadership</T></strong><p><T>Learn from peers and faculty, and help organize club activities.</T></p></div></li>
           </ul>
         </div>
-        <div className="panel">
+        {!open && <div className="panel">
           <small><T>Application status</T></small>
-          <h2><T>{open ? "Applications open" : "Applications closed"}</T></h2>
-          <p>
-            <T>{open
-              ? "Apply with the form below. An organizer reviews each application before membership is issued."
-              : "The application form appears here when a new intake opens. Organizers can also add an approved member directly."}</T>
-          </p>
-          <p><T>
-            Event registration is separate. Check each event for its own
-            eligibility and registration window.
-          </T></p>
-          {open && <Go href="#membership-application"><T>Apply for membership</T></Go>}
+          <h2><T>Applications closed</T></h2>
+          <p><T>The application form appears here when a new intake opens. Organizers can also add an approved member directly.</T></p>
+          <p><T>Event registration is separate. Check each event for its own eligibility and registration window.</T></p>
           <Go href="/events"><T>Explore available events</T></Go>
-        </div>
+        </div>}
       </section>
-      <section className="split">
+      <section className="split membershipInfoGrid">
         <div>
           <h2><T>Eligibility</T></h2>
           <ul>
@@ -305,7 +297,7 @@ export function Membership({ open = false }: { open?: boolean } = {}) {
           </ul>
         </div>
       </section>
-      <section className="split">
+      <section className="split membershipInfoGrid">
         <div>
           <h2><T>Member rights</T></h2>
           <p><T>
@@ -323,7 +315,7 @@ export function Membership({ open = false }: { open?: boolean } = {}) {
           </T></p>
         </div>
       </section>
-      <section>
+      <section className="membershipFaq">
         <h2><T>Frequently asked questions</T></h2>
         <details>
           <summary><T>
