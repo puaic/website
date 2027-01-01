@@ -24,6 +24,9 @@ Discover Our Projects|আমাদের প্রজেক্ট দেখু�
 Learning AI together|একসঙ্গে এআই শিখি
 Club at a glance|এক নজরে ক্লাব
 Committee members|কমিটির সদস্য
+Advisory Panel & Executive Members|উপদেষ্টা প্যানেল ও নির্বাহী সদস্য
+Club membership roster|ক্লাবের সদস্য তালিকা
+Workshops, competitions & activities|কর্মশালা, প্রতিযোগিতা ও কার্যক্রম
 Registered members|নিবন্ধিত সদস্য
 Events held|আয়োজিত ইভেন্ট
 Club-reported totals, including historical activities and members.|ক্লাবের হিসাব অনুযায়ী পূর্ববর্তী কার্যক্রম ও সদস্যসহ মোট সংখ্যা।

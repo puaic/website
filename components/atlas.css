@@ -1766,29 +1766,46 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   .atlas .topics article { padding: 15px; }
 }
 
+
 .atlas .clubStats {
   background: #0b1640;
   color: white;
-  padding: clamp(22px,4vw,54px);
+  padding: clamp(22px,3.5vw,46px);
   border-radius: 12px;
   border-left: 5px solid #385dff;
   overflow: hidden;
 }
-.atlas .clubStatsHead { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px 24px; margin-bottom:24px; }
+.atlas .clubStatsHead { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px 24px; margin-bottom:22px; }
 .atlas .clubStatsHead h2 { font-size:clamp(26px,3.2vw,44px); margin:0; }
 .atlas .clubStatsHead p { color:#c5d3f1; font-size:14px; max-width:52ch; margin:0; }
-.atlas .clubStatsGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:0; margin:0; }
-.atlas .clubStat { position:relative; min-width:0; padding:20px clamp(10px,2.8vw,34px); border-left:1px solid #3c4f77; }
-.atlas .clubStat:first-child {border-left:0;padding-left:0;}
-.atlas .clubStatIcon { color:#90e5ff; margin-bottom:12px; }
-.atlas .clubStat dt { color:#c8dbf9; font-weight:600; font-size:clamp(13px,1.6vw,18px); }
-.atlas .clubStat dd { margin:6px 0 0; }
-.atlas .clubStatNumber { font-variant-numeric:tabular-nums; letter-spacing:-.04em; font-weight:750; font-size:clamp(34px,5vw,76px); color:#92e6ff; line-height:1.12; overflow-wrap:anywhere; }
+.atlas .clubStatsGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,1.5vw,22px); margin:0; }
+.atlas .clubStat {
+  position:relative; min-width:0; display:grid;
+  grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr;
+  align-items:center; gap:14px 10px; padding:clamp(18px,2.4vw,32px);
+  background:linear-gradient(145deg,#1a2e63,#13234e);
+  border:1px solid #3b578c; border-radius:12px;
+  box-shadow:inset 0 1px 0 #688cc02b;
+}
+.atlas .clubStatIcon { grid-column:2;grid-row:1;color:#a7e7ff;margin:0;align-self:start; background:#243d70; padding:8px; width:44px;height:44px;border-radius:10px; }
+.atlas .clubStat dt { grid-column:1/-1;grid-row:2; align-self:start;color:#e3edff; font-weight:650; font-size:clamp(15px,1.6vw,19px); line-height:1.35; }
+.atlas .clubStatDetail {display:block;color:#a9bbde;font-size:12px;font-weight:500;margin-top:6px;}
+.atlas .clubStat dd { grid-column:1; grid-row:1; margin:0; min-width:0; }
+.atlas .clubStatNumber { font-variant-numeric:tabular-nums; letter-spacing:-.04em; font-weight:750; font-size:clamp(36px,4.8vw,70px); color:#a3eaff; line-height:1.12; overflow-wrap:anywhere; }
 .clubStatsAccessible { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media (max-width:600px) {
   .atlas .clubStats {padding:20px 16px;}
   .atlas .clubStatsGrid {grid-template-columns:1fr;}
-  .atlas .clubStat,.atlas .clubStat:first-child {display:grid;grid-template-columns:28px 1fr auto;gap:10px;align-items:center;padding:14px 0;border-left:0;border-top:1px solid #3c4f77;}
-  .atlas .clubStatIcon,.atlas .clubStat dd {margin:0;}
-  .atlas .clubStatNumber {font-size:34px;}
+  .atlas .clubStat {grid-template-columns:minmax(0,1fr) 38px;gap:9px 10px;padding:15px;}
+  .atlas .clubStatNumber {font-size:42px;}
+  .atlas .clubStatIcon {width:38px;height:38px;padding:7px;}
+}
+
+/* Copyright stays on its own centered line on phones, desktop flex layout unchanged. */
+@media (max-width: 760px) {
+  .atlas footer .bottom > span {
+    flex: 0 0 100%;
+    margin-inline: 0;
+    text-align: center;
+  }
 }

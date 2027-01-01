@@ -30,9 +30,9 @@ export function HomeStats({stats}:{stats:ClubStatistics}) {
   },[stats.enabled]);
   if (!stats.enabled) return null;
   const values=[
-    {label:"Committee members", value:stats.committee, plus:false, Icon:UsersRound},
-    {label:"Registered members", value:stats.members, plus:stats.membersPlus, Icon:BadgeCheck},
-    {label:"Events held", value:stats.events, plus:stats.eventsPlus, Icon:CalendarDays},
+    {label:"Committee members", detail:"Advisory Panel & Executive Members", value:stats.committee, plus:false, Icon:UsersRound},
+    {label:"Registered members", detail:"Club membership roster", value:stats.members, plus:stats.membersPlus, Icon:BadgeCheck},
+    {label:"Events held", detail:"Workshops, competitions & activities", value:stats.events, plus:stats.eventsPlus, Icon:CalendarDays},
   ];
   return <section className="clubStats" ref={ref} aria-labelledby="clubStatsTitle">
     <div className="clubStatsHead">
@@ -40,9 +40,9 @@ export function HomeStats({stats}:{stats:ClubStatistics}) {
       <p><T>Club-reported totals, including historical activities and members.</T></p>
     </div>
     <dl className="clubStatsGrid">
-      {values.map(({label,value,plus,Icon})=><div key={label} className="clubStat">
+      {values.map(({label,detail,value,plus,Icon})=><div key={label} className="clubStat">
         <Icon className="clubStatIcon" aria-hidden size={26}/>
-        <dt><T>{label}</T></dt>
+        <dt><T>{label}</T><span className="clubStatDetail"><T>{detail}</T></span></dt>
         <dd>
           <span aria-hidden="true" data-stat-target={value} className="clubStatNumber">{format.format(Math.round(value*progress))}{plus?"+":""}</span>
           <span className="clubStatsAccessible">{format.format(value)}{plus?"+":""}</span>
