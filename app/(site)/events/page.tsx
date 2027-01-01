@@ -24,6 +24,7 @@ export default async function Events({
   const { view } = await searchParams;
   const items = (await publicEvents()).filter((e) => e.published);
   return (
+    <div className="eventsAmbient">
     <div className="wrap inner">
       <Intro
         title="Events"
@@ -41,6 +42,7 @@ export default async function Events({
         </div>
       )}
       <EventBrowser key={view || "all"} items={items} past={view === "past"} />
+    </div>
     </div>
   );
 }

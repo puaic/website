@@ -1809,3 +1809,30 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
     text-align: center;
   }
 }
+
+/* Events-only neural background. One viewport-sized composited layer, no canvas or scripting. */
+.atlas .eventsAmbient {
+  position: relative;
+  isolation: isolate;
+}
+.atlas .eventsAmbient::before {
+  content: "";
+  position: fixed;
+  inset: -56px;
+  z-index: -1;
+  pointer-events: none;
+  background: url("/event-network.svg") repeat;
+  background-size: 480px 340px;
+  opacity: .29;
+  animation: events-network-drift 9s ease-in-out infinite alternate;
+}
+@keyframes events-network-drift {
+  from { transform: translate3d(-14px, 10px, 0); }
+  to { transform: translate3d(38px, -28px, 0); }
+}
+@media (max-width:600px) {
+  .atlas .eventsAmbient::before { background-size:360px 255px; opacity:.23; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .atlas .eventsAmbient::before { animation:none; transform:none; }
+}
