@@ -11,6 +11,13 @@ export const university = (email: string) =>
 export const universityHosted = (email: string, host: unknown) =>
   university(email) &&
   (host === studentEmailDomain || host === "presidency.edu.bd");
+export const phoneNumber = z
+  .string()
+  .trim()
+  .max(30)
+  .regex(/^\+?[0-9 ()-]+$/)
+  .transform((value) => value.replace(/[ ()-]/g, ""))
+  .pipe(z.string().regex(/^\+?[0-9]{7,15}$/));
 export const states = ["active", "inactive", "archived"] as const;
 const line = (max: number) =>
   z
@@ -28,7 +35,17 @@ export const person = z.object({
   member_role: line(80),
   consent: z.boolean(),
 });
-export type Member = z.infer<typeof person> & {
+export const memberEdit = person
+  .extend({
+    email: z.email().max(254).toLowerCase().nullable(),
+    phone: phoneNumber.nullable().optional(),
+  })
+  .refine((m) => !!m.email || (!!m.student_id && !!m.phone), {
+    message: "Enter student ID and phone when email is not provided.",
+  });
+export type Member = Omit<z.infer<typeof person>, "email"> & {
+  email: string | null;
+  phone?: string | null;
   code: string;
   revision: number;
   status: (typeof states)[number];
@@ -105,4 +122,131 @@ export function parseRoster(csv: string, directory: boolean) {
     }
     return row;
   });
+}
+
+export const simpleRosterColumns = "student_id,full_name,phone,designation";
+const simpleRow = z.object({
+  student_id: student,
+  full_name: line(160),
+  phone: phoneNumber,
+  designation: line(80).optional(),
+});
+
+// Quoted CSV, including Google Sheets exports. All identity values remain strings.
+function csvRecords(raw: string) {
+  const records: string[][] = [];
+  let record: string[] = [],
+    cell = "",
+    quoted = false,
+    closed = false;
+  const text = raw.replace(/^\uFEFF/, "").replaceAll("\r\n", "\n");
+  function endCell() {
+    record.push(cell.trim());
+    cell = "";
+    closed = false;
+  }
+  function endRecord() {
+    endCell();
+    if (record.some(Boolean)) records.push(record);
+    record = [];
+  }
+  for (let i = 0; i < text.length; i++) {
+    const ch = text[i];
+    if (quoted) {
+      if (ch === '"' && text[i + 1] === '"') {
+        cell += '"';
+        i++;
+      } else if (ch === '"') {
+        quoted = false;
+        closed = true;
+      } else cell += ch;
+    } else if (ch === ",") endCell();
+    else if (ch === "\n" || ch === "\r") endRecord();
+    else if (ch === '"' && !cell.trim() && !closed) {
+      cell = "";
+      quoted = true;
+    } else if (closed && /\s/.test(ch)) continue;
+    else if (closed || ch === '"')
+      throw Error("Invalid quoted CSV near row " + (records.length + 1));
+    else cell += ch;
+  }
+  if (quoted) throw Error("An opening quote has no closing quote.");
+  if (cell || record.length || closed) endRecord();
+  return records;
+}
+export function parseSimpleRoster(csv: string) {
+  const records = csvRecords(csv);
+  const headers =
+    records.shift()?.map((h) => h.toLowerCase().replace(/[ _-]/g, "")) || [];
+  if (!records.length || records.length > 100)
+    throw Error("Upload 1–100 approved rows per CSV.");
+  const aliases = [
+    ["studentid", "studentnumber", "id"],
+    ["fullname", "name", "studentname"],
+    [
+      "phone",
+      "phonenumber",
+      "whatsapp",
+      "whatsappnumber",
+      "phone/whatsapp",
+      "whatsapp/phone",
+      "phoneorwhatsapp",
+      "whatsapporphone",
+      "contactnumber",
+      "mobile",
+      "mobilenumber",
+    ],
+    ["designation", "memberrole", "clubrole"],
+  ];
+  const index = aliases.map((group) => {
+    const matches = headers
+      .map((h, i) => (group.includes(h) ? i : -1))
+      .filter((i) => i >= 0);
+    if (matches.length > 1)
+      throw Error(
+        "Ambiguous duplicate column; keep one " + group[0] + " column.",
+      );
+    return matches[0] ?? -1;
+  });
+  if (index.slice(0, 3).some((i) => i < 0))
+    throw Error(
+      "Required columns: student_id, full_name, phone. Optional: designation.",
+    );
+  const used = new Set<string>();
+  const errors: string[] = [];
+  const result = [];
+  for (const [i, row] of records.entries()) {
+    const lineNo = i + 2;
+    if (row.length !== headers.length) {
+      errors.push(`Row ${lineNo}: check commas and quotes.`);
+      continue;
+    }
+    const data = simpleRow.safeParse({
+      student_id: row[index[0]],
+      full_name: row[index[1]],
+      phone: row[index[2]],
+      designation: index[3] >= 0 ? row[index[3]] || undefined : undefined,
+    });
+    if (!data.success) {
+      errors.push(
+        `Row ${lineNo}: invalid or missing ${data.error.issues.map((x) => x.path[0]).join(", ")}.`,
+      );
+      continue;
+    }
+    if (used.has(data.data.student_id)) {
+      errors.push(`Row ${lineNo}: duplicate Student ID.`);
+      continue;
+    }
+    used.add(data.data.student_id);
+    result.push({
+      ...data.data,
+      designation: data.data.designation || "General Member",
+    });
+  }
+  if (errors.length)
+    throw Error(
+      errors.slice(0, 8).join(" ") +
+        (errors.length > 8 ? ` Plus ${errors.length - 8} more errors.` : ""),
+    );
+  return result;
 }

@@ -6,7 +6,8 @@ import { audit } from "./store";
 import { requireFresh, siteOrigin, type Actor } from "./security";
 import {
   parseRoster,
-  person,
+  memberEdit,
+  parseSimpleRoster,
   publicMember,
   states,
   student,
@@ -28,7 +29,11 @@ const request = z.discriminatedUnion("action", [
     page: z.number().int().min(0).max(4000),
     format: z.enum(["csv", "xlsx"]).optional(),
   }),
-  z.object({ action: z.literal("save"), target: ref.optional(), data: person }),
+  z.object({
+    action: z.literal("save"),
+    target: ref.optional(),
+    data: memberEdit,
+  }),
   z.object({
     action: z.literal("status"),
     targets: batch,
@@ -37,6 +42,13 @@ const request = z.discriminatedUnion("action", [
   z.object({ action: z.literal("approve"), targets: batch }),
   z.object({ action: z.literal("card"), target: ref }),
   z.object({
+    action: z.literal("importSimple"),
+    csv: z.string().max(48000),
+    term: z.string().trim().min(1).max(160),
+    consent: z.boolean(),
+    confirm: z.string().length(64).optional(),
+  }),
+  z.object({
     action: z.literal("import"),
     csv: z.string().max(48000),
     directory: z.boolean(),
@@ -44,20 +56,23 @@ const request = z.discriminatedUnion("action", [
   }),
 ]);
 const fields =
-  "code,full_name,email,student_id,department,term,member_role,status,consent,revision";
+  "code,full_name,email,student_id,phone,department,term,member_role,status,consent,revision";
 function requireRow<T>(row: T | undefined): T {
   if (!row) throw new Problem("Record changed. Refresh and try again.", 409);
   return row;
 }
 export async function convert(c: SQL, id: string) {
   const [app] = await rows<{
-    email: string;
+    email: string | null;
     full_name: string;
     subject: string;
     member_code: string | null;
+    student_id: string | null;
+    phone: string | null;
+    public_consent: number;
   }>(
     c,
-    "SELECT email,full_name,subject,member_code FROM cms_inbox WHERE id=? AND kind='membership' FOR UPDATE",
+    "SELECT email,full_name,subject,member_code,student_id,phone,public_consent FROM cms_inbox WHERE id=? AND kind='membership' FOR UPDATE",
     [id],
   );
   requireRow(app);
@@ -67,16 +82,48 @@ export async function convert(c: SQL, id: string) {
     [id],
   );
   if (linked) return linked.member_code;
-  const [prior] = await rows<{ code: string }>(
+  if (!app.email && !app.student_id)
+    throw new Problem("Application identity is missing.", 409);
+  const matches = await rows<Member>(
     c,
-    "SELECT code FROM club_members WHERE email=? FOR UPDATE",
-    [app.email],
+    "SELECT " +
+      fields +
+      " FROM club_members WHERE student_id=? OR email=? FOR UPDATE",
+    [app.student_id, app.email],
   );
+  const prior = matches[0];
+  if (
+    matches.length > 1 ||
+    (prior &&
+      app.student_id &&
+      ((prior.student_id && prior.student_id !== app.student_id) ||
+        prior.full_name.trim().toLowerCase() !==
+          app.full_name.trim().toLowerCase()))
+  )
+    throw new Problem(
+      "Student ID or name conflicts with an existing member. Verify the identity before approval.",
+      409,
+    );
   const code = prior?.code || app.member_code || "PU-" + randomUUID();
   if (!prior)
     await c.execute(
-      "INSERT INTO club_members(code,qr_token,email,full_name,term) VALUES(?,?,?,?,?)",
-      [code, randomUUID(), app.email, app.full_name, app.subject],
+      "INSERT INTO club_members(code,qr_token,email,full_name,student_id,phone,term,member_role,consent) VALUES(?,?,?,?,?,?,?,?,?)",
+      [
+        code,
+        randomUUID(),
+        app.email,
+        app.full_name,
+        app.student_id,
+        app.phone,
+        app.subject,
+        app.student_id ? "General Member" : "Member",
+        app.public_consent ? 1 : 0,
+      ],
+    );
+  else if (app.student_id && !prior.student_id)
+    await c.execute(
+      "UPDATE club_members SET student_id=?,phone=COALESCE(phone,?),consent=GREATEST(consent,?),revision=revision+1 WHERE code=?",
+      [app.student_id, app.phone, app.public_consent ? 1 : 0, code],
     );
   await c.execute("INSERT INTO member_applications VALUES(?,?)", [id, code]);
   return code;
@@ -87,7 +134,11 @@ export async function manage(actor: Actor, input: unknown) {
   if (!parsed.success)
     throw new Problem("Check the member fields and selection.");
   const a = parsed.data;
-  if ((a.action === "list" && a.format) || a.action === "card")
+  if (
+    (a.action === "list" && a.format) ||
+    a.action === "card" ||
+    (a.action === "importSimple" && a.confirm)
+  )
     requireFresh(actor);
   await verifiedTarget();
   return transaction(async (c) => {
@@ -150,6 +201,7 @@ export async function manage(actor: Actor, input: unknown) {
               "full_name",
               "email",
               "student_id",
+              "phone",
               "department",
               "term",
               "member_role",
@@ -174,14 +226,90 @@ export async function manage(actor: Actor, input: unknown) {
           [t.code, t.revision],
         );
         requireRow(app);
-        const code = await convert(c, t.code);
+        await convert(c, t.code);
         await c.execute(
-          "UPDATE cms_inbox SET status='approved',member_code=COALESCE(member_code,?),revision=revision+1 WHERE id=?",
-          [code, t.code],
+          "UPDATE cms_inbox SET status='approved',revision=revision+1 WHERE id=?",
+          [t.code],
         );
         await audit(c, actor, "membership.approved", t.code);
       }
       return { message: "Approved " + a.targets.length + " applications." };
+    }
+    if (a.action === "importSimple") {
+      let data;
+      try {
+        data = parseSimpleRoster(a.csv);
+      } catch (e) {
+        throw new Problem((e as Error).message);
+      }
+      const existing = await rows<Member>(
+        c,
+        "SELECT " +
+          fields +
+          " FROM club_members WHERE student_id IN (" +
+          data.map(() => "?").join(",") +
+          ") FOR UPDATE",
+        data.map((r) => r.student_id),
+      );
+      const plan = data.map((row) => {
+        const old = existing.find((m) => m.student_id === row.student_id);
+        if (
+          old &&
+          (old.full_name.trim().toLowerCase() !== row.full_name.toLowerCase() ||
+            (old.phone && old.phone !== row.phone))
+        )
+          throw new Problem(
+            "Existing member conflicts with Student ID " +
+              row.student_id +
+              ". Review manually before importing.",
+            409,
+          );
+        return {
+          ...row,
+          old: old
+            ? { code: old.code, revision: old.revision, status: old.status }
+            : null,
+        };
+      });
+      const summary =
+        plan.filter((r) => !r.old).length +
+        " new, " +
+        plan.filter((r) => r.old).length +
+        " existing (unchanged).";
+      const digest = createHash("sha256")
+        .update(JSON.stringify([plan, a.term, a.consent]))
+        .digest("hex");
+      if (!a.confirm) {
+        await audit(c, actor, "members.preview-approved", summary);
+        return {
+          digest,
+          summary,
+          preview: plan.map((r) => ({
+            ...r,
+            member_role: r.designation,
+            change: r.old ? "Existing (unchanged)" : "Create",
+          })),
+        };
+      }
+      if (a.confirm !== digest)
+        throw new Problem("Preview again. Records changed.", 409);
+      for (const r of plan)
+        if (!r.old)
+          await c.execute(
+            "INSERT INTO club_members(code,qr_token,email,student_id,full_name,phone,term,member_role,consent) VALUES(?,?,NULL,?,?,?,?,?,?)",
+            [
+              "PU-" + randomUUID(),
+              randomUUID(),
+              r.student_id,
+              r.full_name,
+              r.phone,
+              a.term,
+              r.designation,
+              a.consent ? 1 : 0,
+            ],
+          );
+      await audit(c, actor, "members.import-approved", summary);
+      return { message: "Imported approved roster: " + summary };
     }
     if (a.action === "import") {
       let data;
@@ -212,13 +340,13 @@ export async function manage(actor: Actor, input: unknown) {
         const matches = existing.filter(
           (m) =>
             m.student_id === row.student_id ||
-            m.email.toLowerCase() === row.email,
+            m.email?.toLowerCase() === row.email,
         );
         const old = matches[0];
         if (
           matches.length > 1 ||
           (old &&
-            (old.email.toLowerCase() !== row.email ||
+            (old.email?.toLowerCase() !== row.email ||
               old.student_id !== row.student_id))
         )
           throw new Problem(
@@ -305,7 +433,7 @@ export async function manage(actor: Actor, input: unknown) {
       const m = a.data,
         code = "PU-" + randomUUID();
       await c.execute(
-        "INSERT INTO club_members(code,qr_token,full_name,email,student_id,department,term,member_role,consent) VALUES(?,?,?,?,?,?,?,?,?)",
+        "INSERT INTO club_members(code,qr_token,full_name,email,student_id,department,term,member_role,consent,phone) VALUES(?,?,?,?,?,?,?,?,?,?)",
         [
           code,
           randomUUID(),
@@ -316,6 +444,7 @@ export async function manage(actor: Actor, input: unknown) {
           m.term,
           m.member_role,
           m.consent,
+          m.phone ?? null,
         ],
       );
       await audit(c, actor, "member.create", code);
@@ -351,7 +480,7 @@ export async function manage(actor: Actor, input: unknown) {
       } else {
         const r = a.data;
         await c.execute(
-          "UPDATE club_members SET full_name=?,email=?,student_id=?,department=?,term=?,member_role=?,consent=?,revision=revision+1 WHERE code=?",
+          "UPDATE club_members SET full_name=?,email=?,student_id=?,department=?,term=?,member_role=?,consent=?,phone=?,revision=revision+1 WHERE code=?",
           [
             r.full_name,
             r.email,
@@ -360,6 +489,7 @@ export async function manage(actor: Actor, input: unknown) {
             r.term,
             r.member_role,
             r.consent,
+            r.phone === undefined ? (m.phone ?? null) : r.phone,
             m.code,
           ],
         );

@@ -5,12 +5,16 @@ import { Problem, fail, transaction } from "@/lib/server/db";
 import { entry, revision, cmsEnabled } from "@/lib/server/cms";
 import { keySchema } from "@/lib/server/cms-schema";
 import { visible } from "@/lib/cms";
+import { phoneNumber, student } from "@/lib/members";
 const line = z.string().trim().min(1).max(160);
 const input = z.object({
   name: line,
-  email: z.email().max(254).toLowerCase(),
+  email: z.email().max(254).toLowerCase().optional(),
+  student_id: student.optional(),
+  phone: phoneNumber.optional(),
+  public_consent: z.boolean().optional(),
   subject: line.optional(),
-  message: z.string().trim().min(3).max(4000),
+  message: z.string().trim().max(4000).default(""),
   consent: z.literal(true),
   campaign: keySchema.optional(),
   answers: z.array(z.string().trim().min(1).max(500)).max(10),
@@ -25,6 +29,10 @@ export async function POST(req: Request) {
     if (!check.success)
       throw new Problem("Check the fields and privacy consent.");
     const a = check.data;
+    if (
+      a.campaign ? !a.student_id || !a.phone : !a.email || a.message.length < 3
+    )
+      throw new Problem("Check the required fields and privacy consent.");
     await limit(req.headers, "inbox", 8);
     await transaction(async (c) => {
       const id = randomUUID();
@@ -50,16 +58,19 @@ export async function POST(req: Request) {
       }
       if (!subject) throw new Problem("Add a subject.");
       await c.execute(
-        "INSERT INTO cms_inbox(id,kind,campaign,form_revision,email,full_name,subject,message,notes,created_at) VALUES(?,?,?,?,?,?,?,?,'',UTC_TIMESTAMP(3))",
+        "INSERT INTO cms_inbox(id,kind,campaign,form_revision,email,full_name,subject,message,notes,created_at,student_id,phone,public_consent) VALUES(?,?,?,?,?,?,?,?,'',UTC_TIMESTAMP(3),?,?,?)",
         [
           id,
           a.campaign ? "membership" : "contact",
           a.campaign || null,
           v,
-          a.email,
+          a.campaign ? null : a.email!,
           a.name,
           subject,
           msg,
+          a.campaign ? a.student_id! : null,
+          a.campaign ? a.phone! : null,
+          a.campaign && a.public_consent ? 1 : 0,
         ],
       );
     });
