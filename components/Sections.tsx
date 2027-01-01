@@ -3,8 +3,9 @@ import Link from "@/components/FeedbackLink";
 import {
   ArrowUpRight,
   ArrowRight,
-  Layers,
-  Orbit,
+  BookOpen,
+  Code2,
+  Handshake,
   ScanLine,
 } from "lucide-react";
 import { announcements, gallery, projects, type Project } from "@/lib/content";
@@ -86,40 +87,18 @@ export function Intro({
   );
 }
 export function About() {
-  return (
-    <div className="split about">
-      <div>
-        <Title
-          label="About PUAIC"
-          title="Learning AI together"
-          copy="PUAIC is the official AI student organization of the Department of Computer Science & Engineering at Presidency University. We bring research questions into workshops, competitions and collaborative projects."
-        />
-        <Go href="/about"><T>About the club</T></Go>
-      </div>
-      <div className="principles">
-        <div>
-          <Layers />
-          <div>
-            <h3><T>Our mission</T></h3>
-            <p><T>
-              Help students turn AI concepts into working experiments through
-              research and practical training.
-            </T></p>
-          </div>
-        </div>
-        <div>
-          <Orbit />
-          <div>
-            <h3><T>Our vision</T></h3>
-            <p><T>
-              A community where students can use artificial intelligence to
-              solve problems they see around them.
-            </T></p>
-          </div>
-        </div>
-      </div>
-    </div>
-  );
+  const paths = [
+    [BookOpen,"Learn AI by doing","Hands-on Python and machine learning workshops.","Explore events","/events"],
+    [Code2,"Build something real","Train models and solve practical problems.","See student projects","/projects"],
+    [Handshake,"Find your team","Meet peers, share ideas and organize events.","Join the club","/membership"],
+  ] as const;
+  return <div className="homeValue">
+    <div className="homeValueHead"><div><h2><T>Learn. Build. Belong.</T></h2><p><T>Find your next step at PUAIC.</T></p></div><Go href="/about"><T>About the club</T></Go></div>
+    <div className="homeValueGrid">{paths.map(([Icon,title,copy,action,url],i)=><Link key={url} href={url} className="homeValueCard" data-tone={i}>
+      <span className="homeValueIcon"><Icon size={24} aria-hidden/></span>
+      <div><h3><T>{title}</T></h3><p><T>{copy}</T></p><span className="homeValueAction"><T>{action}</T><ArrowUpRight size={16} aria-hidden/></span></div>
+    </Link>)}</div>
+  </div>;
 }
 export function Areas() {
   return (
