@@ -1,6 +1,7 @@
 import { T } from "@/components/Language";
 import { PublishedGallery } from "./PublishedGallery";
 import { MessageForm } from "./MessageForm";
+import { RegistrationDeadline } from "./RegistrationDeadline";
 import { cmsEnabled } from "@/lib/server/cms";
 import type { SiteData } from "@/lib/server/cms";
 import { roster } from "@/lib/roster";
@@ -83,15 +84,15 @@ export function PageBody({
           .filter((i) => i.kind === "campaign")
           .map((i, index) => (
             <section className="membershipCampaignOpen" key={i.id} id={index === 0 ? "membership-application" : undefined}>
-              <div className="membershipCampaignIntro">
-                <h2><T>{i.data.title}</T></h2>
-                <p><T>{i.data.summary}</T></p>
+              <RegistrationDeadline title={i.data.title} end={i.data.end}/>
+              <div className="membershipApplicationBody">
+                <div className="membershipCampaignIntro"><p><T>{i.data.summary}</T></p></div>
+                <MessageForm
+                  campaign={i.id}
+                  questions={i.data.questions}
+                  preview={preview}
+                />
               </div>
-              <MessageForm
-                campaign={i.id}
-                questions={i.data.questions}
-                preview={preview}
-              />
             </section>
           ))}
       {d && <Blocks data={page === "about" ? { ...d, image: undefined } : d} />}

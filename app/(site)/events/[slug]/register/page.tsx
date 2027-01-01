@@ -3,6 +3,7 @@ import { getEvent } from "@/lib/public-event";
 import { availability, date } from "@/lib/events";
 import { Go } from "@/components/Sections";
 import { Registration } from "@/components/Registration";
+import { RegistrationDeadline } from "@/components/RegistrationDeadline";
 export const metadata = {
   title: "Event registration",
   robots: { index: false },
@@ -24,6 +25,7 @@ export default async function Register({
       <T>{e.form && (availability(e) === "Registration open" || waiting) ? (
         <Registration
           fields={e.form.fields}
+          deadlineBanner={e.deadline ? <RegistrationDeadline title={e.title} end={e.deadline} event/> : undefined}
           target={
             e.slug === "demo-workshop"
               ? undefined

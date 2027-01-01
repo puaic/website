@@ -137,14 +137,16 @@ export function Indicator() {
   );
 }
 const pad = (n: number) => String(n).padStart(2, "0");
-function Dial({
+export function Dial({
   target,
   now,
   label,
+  showClosed = false,
 }: {
   target: number;
   now: number;
   label: string;
+  showClosed?: boolean;
 }) {
   const [time, set] = useState({
     base: now,
@@ -168,7 +170,7 @@ function Dial({
     };
   }, [target, now]);
   const left = time.base === now ? time.left : Math.ceil((target - now) / 1000);
-  if (left <= 0) return null;
+  if (left <= 0) return showClosed ? <p className="membershipClosed"><T>Applications closed</T></p> : null;
   return (
     <div className="spotClock">
       <svg viewBox="0 0 100 100" aria-hidden="true">
