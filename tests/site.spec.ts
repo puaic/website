@@ -178,23 +178,22 @@ test("production boundaries or local-only form", async ({ page, request }) => {
   await page.getByText("Preview form").click();
   await expect(page.getByLabel("New question")).toBeVisible();
 });
-test("hero animates, pauses and respects reduced motion", async ({ page }) => {
-  await page.goto("/");
-  await page.waitForSelector("canvas.live");
-  const frame = () =>
-    page
-      .locator("canvas")
-      .evaluate((el) => (el as HTMLCanvasElement).toDataURL().slice(-25000));
-  await page.waitForTimeout(200);
-  const first = await frame();
-  await page.waitForTimeout(140);
-  expect(await frame()).toBe(first);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.mouse.move(920, 340);
-  await page.waitForTimeout(320);
-  expect(await frame()).not.toBe(first);
-  await page.getByLabel("Pause animation").click();
-  const paused = await frame();
-  await page.waitForTimeout(180);
-  expect(await frame()).toBe(paused);
+test("hero automatically animates without a pause button and respects reduced motion", async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.waitForSelector("canvas.live");
+    await expect(page.locator(".sculpture button")).toHaveCount(0);
+    expect(await page.locator(".hero").evaluate(el => getComputedStyle(el, "::before").backgroundImage)).not.toContain("flux.svg");
+    const canvas = page.locator(".sculpture canvas");
+    const frame = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+    const first = await frame();
+    await expect.poll(frame).not.toBe(first);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForTimeout(200);
+    const still = await frame();
+    await page.waitForTimeout(200);
+    expect(await frame()).toBe(still);
+  }
 });

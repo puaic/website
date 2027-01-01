@@ -173,9 +173,7 @@
       var(--night);
   }
   & .hero:before {
-    background:
-      url(/flux.svg) center / 100% 100% no-repeat,
-      radial-gradient(#b0ceff70 0.8px, transparent 1px) 0 0/23px 23px;
+    background: radial-gradient(#b0ceff70 0.8px, transparent 1px) 0 0/23px 23px;
     opacity: 0.6;
     mask-image: linear-gradient(
       110deg,
@@ -302,14 +300,6 @@
   }
   & .stageBase .scroll svg {
     color: #a8f3e9;
-  }
-  & .pause {
-    bottom: 18%;
-    right: 18%;
-    width: 44px;
-    height: 44px;
-    z-index: 3;
-    background: #0b1537;
   }
   & .atlasIndex {
     color: white;
@@ -1120,10 +1110,7 @@
   }
   @media (max-width: 760px) {
     & .hero:before {
-      background-size:
-        auto 66%,
-        20px 20px;
-      background-position: 60% 100%;
+      background-size: 20px 20px;
       mask-image: linear-gradient(transparent 37%, black);
     }
     & .hero .stage {
@@ -1175,10 +1162,6 @@
       margin: 10px 0;
       align-self: center;
       order: 1;
-    }
-    & .hero .pause {
-      right: 10%;
-      bottom: 5%;
     }
     & .stageBase {
       position: static;

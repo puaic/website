@@ -23,7 +23,6 @@ export function mount(canvas: HTMLCanvasElement) {
   const ctx = context;
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
   let visible = false,
-    paused = false,
     frame = 0,
     last = 0,
     time = 0,
@@ -71,10 +70,10 @@ export function mount(canvas: HTMLCanvasElement) {
     if (!visible || document.hidden) return;
     draw();
     canvas.classList.add("live");
-    if (!paused && !motion.matches) frame = requestAnimationFrame(tick);
+    if (!motion.matches) frame = requestAnimationFrame(tick);
   }
   function move(e: PointerEvent) {
-    if (!visible || paused || motion.matches || e.pointerType !== "mouse")
+    if (!visible || motion.matches || e.pointerType !== "mouse")
       return;
     tx = (e.clientX / innerWidth - 0.5) * 4;
     ty = (e.clientY / innerHeight - 0.5) * 4;
@@ -91,10 +90,6 @@ export function mount(canvas: HTMLCanvasElement) {
   document.addEventListener("visibilitychange", sync);
   motion.addEventListener("change", sync);
   return {
-    pause(value: boolean) {
-      paused = value;
-      sync();
-    },
     destroy() {
       cancelAnimationFrame(frame);
       io.disconnect();
