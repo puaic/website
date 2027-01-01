@@ -30,6 +30,7 @@ export type BilingualField = typeof bilingualFields[number];
 export type Content = {
   bn?: Partial<Record<BilingualField, string>>;
   spotlight?: import("./spotlight").Preferences;
+  clubStats?: import("./club-stats").ClubStatistics;
   title: string;
   slug: string;
   summary?: string;

@@ -22,6 +22,11 @@ We bring students together to explore AI through research, practical experiments
 Explore Events|আয়োজন দেখুন
 Discover Our Projects|আমাদের প্রজেক্ট দেখুন
 Learning AI together|একসঙ্গে এআই শিখি
+Club at a glance|এক নজরে ক্লাব
+Committee members|কমিটির সদস্য
+Registered members|নিবন্ধিত সদস্য
+Events held|আয়োজিত ইভেন্ট
+Club-reported totals, including historical activities and members.|ক্লাবের হিসাব অনুযায়ী পূর্ববর্তী কার্যক্রম ও সদস্যসহ মোট সংখ্যা।
 PUAIC is the official AI student organization of the Department of Computer Science & Engineering at Presidency University. We bring research questions into workshops, competitions and collaborative projects.|PUAIC প্রেসিডেন্সি ইউনিভার্সিটির কম্পিউটার সায়েন্স অ্যান্ড ইঞ্জিনিয়ারিং বিভাগের আনুষ্ঠানিক এআই ক্লাব। কর্মশালা, প্রতিযোগিতা ও যৌথ প্রজেক্টের মাধ্যমে আমরা নতুন ধারণা বাস্তবে পরীক্ষা করি।
 About the club|ক্লাব সম্পর্কে
 Our mission|আমাদের লক্ষ্য

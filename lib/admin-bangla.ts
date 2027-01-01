@@ -162,6 +162,11 @@ Profile type|প্রোফাইলের ধরন
 Student|শিক্ষার্থী
 Faculty|শিক্ষক
 Homepage order|হোমপেজের ক্রম
+Homepage statistics|হোমপেজের পরিসংখ্যান
+Show statistics|পরিসংখ্যান দেখান
+Use club-reported totals, including historical activities. Save the draft and publish to update the public counters.|পুরোনো কার্যক্রমসহ ক্লাবের হিসাব অনুযায়ী সংখ্যা দিন। খসড়া সংরক্ষণ ও প্রকাশ করলে কাউন্টার আপডেট হবে।
+Show + after registered members|নিবন্ধিত সদস্য সংখ্যার পরে + দেখান
+Show + after events held|আয়োজিত ইভেন্ট সংখ্যার পরে + দেখান
 Move up|উপরে নিন
 Move down|নিচে নিন
 Manage profiles|প্রোফাইল পরিচালনা

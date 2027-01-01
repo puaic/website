@@ -7,6 +7,7 @@ import { PersonPhoto } from "./PersonPhoto";
 import { ImageUpload } from "./ImageUpload";
 import { RichField } from "./RichField";
 import { SpotlightSettings } from "./SpotlightSettings";
+import { clubStatistics } from "@/lib/club-stats";
 import type { ClubEvent } from "@/lib/events";
 import { useState, useTransition } from "react";
 import {
@@ -417,6 +418,13 @@ export function ContentEditor({
                 events={events}
                 onChange={(spotlight) => patch({ spotlight })}
               />
+              <section className="opBox">
+                <h2><T>Homepage statistics</T></h2>
+                <p><T>Use club-reported totals, including historical activities. Save the draft and publish to update the public counters.</T></p>
+                <label><span><input type="checkbox" checked={clubStatistics(d.clubStats).enabled} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),enabled:e.target.checked}})}/>{" "}<T>Show statistics</T></span></label>
+                {([["committee","Committee members"],["members","Registered members"],["events","Events held"]] as const).map(([key,label])=><label key={key}><T>{label}</T><input type="number" min={0} max={1000000} step={1} required value={clubStatistics(d.clubStats)[key]} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),[key]:Number(e.target.value)}})}/></label>)}
+                {([["membersPlus","Show + after registered members"],["eventsPlus","Show + after events held"]] as const).map(([key,label])=><label key={key}><span><input type="checkbox" checked={clubStatistics(d.clubStats)[key]} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),[key]:e.target.checked}})}/>{" "}<T>{label}</T></span></label>)}
+              </section>
               <h2><T>{"Homepage order"}</T></h2>
               {parts
                 .map((p, i) => (
