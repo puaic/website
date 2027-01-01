@@ -9,7 +9,7 @@ export async function POST(req: Request) {
   try {
     const actor = await currentAdmin();
     if (actor?.role !== "owner") throw new Problem("Access denied.", 403);
-    const data = (await bodyOf(req)) as { format?: unknown; action?: unknown };
+    const data = (await bodyOf(req, 512000)) as { format?: unknown; action?: unknown };
     await limit(req.headers, "members" + actor.id, 120);
     if (
       data?.format ||

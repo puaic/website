@@ -4,6 +4,7 @@ import { useRouter } from "next/navigation";
 import {
   columns,
   simpleRosterColumns,
+  approvedRosterMaxBytes,
   states,
   type Member,
   type DirectoryEntry,
@@ -71,12 +72,14 @@ export function Members({
     [legacyImport, setLegacyImport] = useState(false),
     [term, setTerm] = useState(""),
     [importConsent, setImportConsent] = useState(false),
+    [allowMissingPhone, setAllowMissingPhone] = useState(true),
+    [fillMissingPhone, setFillMissingPhone] = useState(false),
     [plan, preview] = useState<Preview>(),
     [editing, edit] = useState<Member | null>();
   const simple = !directory && !legacyImport;
   const importCommand = () =>
     simple
-      ? { action: "importSimple", csv, term, consent: importConsent }
+      ? { action: "importSimple", csv, term, consent: importConsent, allowMissingPhone, fillMissingPhone }
       : { action: "import", csv, directory };
   function clear() {
     ready(false);
@@ -97,7 +100,7 @@ export function Members({
         body: JSON.stringify(data),
       });
       if (res.ok && data.format) {
-        download(await res.blob(), "roster." + data.format);
+        download(await res.blob(), (data.importReady ? "approved-members-import-ready." : "roster.") + data.format);
         notice("Download ready.");
         return;
       }
@@ -301,6 +304,9 @@ export function Members({
             ))}
           </div>
         </form>
+        {!directory && <div className="opButtons">
+          <button type="button" onClick={() => run({ action: "list", directory: false, q: "", filter: "all", page: 0, format: "csv", importReady: true })}>Download import-ready CSV</button>
+        </div>}
         {loaded && !items.length && <p>No matching records.</p>}
         {!!items.length && (
           <form
@@ -433,9 +439,9 @@ export function Members({
               </p>
               <code>{simpleRosterColumns}</code>
               <p>
-                Designation is optional (General Member by default). Names and
-                phone formatting are cleaned, duplicate IDs or missing/invalid
-                fields stop the import. Existing members are not overwritten.
+                Student ID, full name and designation are required. Names and
+                phone formatting are cleaned. Duplicate IDs inside the CSV or invalid
+                required fields stop the import. Existing Student IDs are skipped unless you choose to fill missing phones. Conflicting identities are flagged for review.
               </p>
               <div className="opButtons">
                 <button
@@ -463,6 +469,20 @@ export function Members({
                   placeholder="e.g. Spring 2027"
                   maxLength={160}
                 />
+              </label>
+              <label>
+                <input type="checkbox" checked={allowMissingPhone} onChange={(e) => {
+                  setAllowMissingPhone(e.target.checked);
+                  preview(undefined);
+                }} />{" "}
+                Allow missing phone numbers (optional for approved members). Blank or absent phone cells are saved as missing; invalid numbers still stop import.
+              </label>
+              <label>
+                <input type="checkbox" checked={fillMissingPhone} onChange={(e) => {
+                  setFillMissingPhone(e.target.checked);
+                  preview(undefined);
+                }} />{" "}
+                Fill previously missing phone numbers when the existing Student ID and name match. Other saved fields stay unchanged.
               </label>
               <label>
                 <input
@@ -504,8 +524,8 @@ export function Members({
               preview(undefined);
               file("");
               const f = e.target.files?.[0];
-              if (!f || f.size > 48000)
-                return notice("Choose a CSV up to 48 KB.");
+              if (!f || f.size > (simple ? approvedRosterMaxBytes : 48000))
+                return notice(simple ? "Choose an approved roster CSV up to 400 KB." : "Choose a CSV up to 48 KB.");
               file(await f.text());
             }}
           />
@@ -532,7 +552,7 @@ export function Members({
                   if (
                     !simple ||
                     confirm(
-                      "Confirm these are approved club members? Existing records will not change.",
+                      "Confirm these are approved club members? Only new members and explicitly selected missing phones are saved.",
                     )
                   )
                     void run({ ...importCommand(), confirm: plan.digest });

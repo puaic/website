@@ -11,8 +11,8 @@ Membership and event registration are separate. A membership application is not 
 
 ## Import an already approved roster
 - From Google Forms/Sheets or Excel, review the roster and export UTF-8 CSV. Keep Student IDs and phone numbers as text so leading zeros are preserved.
-- Download the simple CSV template in Membership. Required header: student_id,full_name,phone; optional: designation (defaults to General Member). Extra columns are ignored. Use one row per student; maximum 100 rows per batch.
-- Select the term, preview the CSV, fix blank or invalid values and duplicate IDs, then confirm. Existing records are preserved; conflicting identities are rejected. Tick the public consent setting only when every imported person has explicitly given permission for public display. Import is for approved members only, not unreviewed applicants.
+- Download the simple CSV template in Membership. Required fields: student_id, full_name, designation (e.g. General Member). Phone is optional; a blank phone is stored as NULL, never zero or an invented number. The template includes the phone column for convenience. Extra columns are ignored. Use one row per student; maximum 1,000 approved rows per CSV (400 KB).
+- Select the term, preview the CSV, fix blank or invalid values and duplicate IDs, then confirm. Existing Student IDs are skipped without overwriting, with conflicts marked for manual review. Use Download import-ready CSV for the four-column format. When re-importing, enable Fill previously missing phone numbers to fill only empty phones where the Student ID and name match; all other fields, including status and consent, stay unchanged. Duplicate IDs within the same CSV and invalid required fields must be corrected. Tick the public consent setting only when every imported person has explicitly given permission for public display. Import is for approved members only, not unreviewed applicants.
 - The private university directory is separate and never grants membership. Its existing legacy CSV remains available. Exports and sensitive operations require appropriate authorization and recent sign-in.
 
 ## Removing test or obsolete entries

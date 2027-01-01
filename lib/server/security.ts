@@ -86,7 +86,7 @@ export function sameOrigin(h: Headers) {
   )
     throw new Problem("Request refused.", 403);
 }
-export async function bodyOf(req: Request) {
+export async function bodyOf(req: Request, maxBytes = 65536) {
   sameOrigin(req.headers);
   if (
     req.headers.get("content-type")?.split(";")[0] !== "application/json" ||
@@ -100,7 +100,7 @@ export async function bodyOf(req: Request) {
     const { value, done } = await reader.read();
     if (done) break;
     size += value.length;
-    if (size > 65536) {
+    if (size > maxBytes) {
       await reader.cancel();
       throw new Problem("Response too large.", 413);
     }

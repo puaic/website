@@ -8,6 +8,9 @@ import {
   parseRoster,
   memberEdit,
   parseSimpleRoster,
+  planApprovedRoster,
+  approvedRosterMaxBytes,
+  simpleRosterColumns,
   publicMember,
   states,
   student,
@@ -28,6 +31,7 @@ const request = z.discriminatedUnion("action", [
     filter: z.enum([...states, "all"]),
     page: z.number().int().min(0).max(4000),
     format: z.enum(["csv", "xlsx"]).optional(),
+    importReady: z.boolean().optional(),
   }),
   z.object({
     action: z.literal("save"),
@@ -43,7 +47,9 @@ const request = z.discriminatedUnion("action", [
   z.object({ action: z.literal("card"), target: ref }),
   z.object({
     action: z.literal("importSimple"),
-    csv: z.string().max(48000),
+    csv: z.string().max(approvedRosterMaxBytes),
+    allowMissingPhone: z.boolean().default(true),
+    fillMissingPhone: z.boolean().default(false),
     term: z.string().trim().min(1).max(160),
     consent: z.boolean(),
     confirm: z.string().length(64).optional(),
@@ -194,6 +200,13 @@ export async function manage(actor: Actor, input: unknown) {
         .slice(0, size)
         .map((m) => (a.directory ? m : { ...m, consent: !!m.consent }));
       if (a.format) {
+        if (a.importReady && !a.directory) return {
+          format: a.format,
+          grid: [
+            simpleRosterColumns.split(","),
+            ...items.map(m => [m.student_id ?? "", m.full_name, m.phone ?? "", m.member_role]),
+          ],
+        };
         const keys = a.directory
           ? (["student_id", "email", "full_name", "department"] as const)
           : ([
@@ -238,7 +251,7 @@ export async function manage(actor: Actor, input: unknown) {
     if (a.action === "importSimple") {
       let data;
       try {
-        data = parseSimpleRoster(a.csv);
+        data = parseSimpleRoster(a.csv, a.allowMissingPhone);
       } catch (e) {
         throw new Problem((e as Error).message);
       }
@@ -251,43 +264,31 @@ export async function manage(actor: Actor, input: unknown) {
           ") FOR UPDATE",
         data.map((r) => r.student_id),
       );
-      const plan = data.map((row) => {
-        const old = existing.find((m) => m.student_id === row.student_id);
-        if (
-          old &&
-          (old.full_name.trim().toLowerCase() !== row.full_name.toLowerCase() ||
-            (old.phone && old.phone !== row.phone))
-        )
-          throw new Problem(
-            "Existing member conflicts with Student ID " +
-              row.student_id +
-              ". Review manually before importing.",
-            409,
-          );
-        return {
-          ...row,
-          old: old
-            ? { code: old.code, revision: old.revision, status: old.status }
-            : null,
-        };
-      });
+      const plan = planApprovedRoster(data, existing, a.fillMissingPhone);
       const summary =
         plan.filter((r) => !r.old).length +
         " new, " +
-        plan.filter((r) => r.old).length +
-        " existing (unchanged).";
+        plan.filter((r) => r.old && !r.fillPhone).length +
+        " existing (skipped, unchanged), " +
+        plan.filter((r) => r.fillPhone).length +
+        " existing missing phones to fill, " +
+        plan.filter((r) => r.conflict).length +
+        " conflicting identities (review manually), " +
+        plan.filter((r) => !r.old && r.phone === null).length +
+        " new members without phone.";
+      const counts = "n=" + plan.filter(r => !r.old).length + ";s=" + plan.filter(r => r.old && !r.fillPhone).length + ";f=" + plan.filter(r => r.fillPhone).length + ";c=" + plan.filter(r => r.conflict).length;
       const digest = createHash("sha256")
-        .update(JSON.stringify([plan, a.term, a.consent]))
+        .update(JSON.stringify([plan, a.term, a.consent, a.allowMissingPhone, a.fillMissingPhone]))
         .digest("hex");
       if (!a.confirm) {
-        await audit(c, actor, "members.preview-approved", summary);
+        await audit(c, actor, "members.preview-approved", counts);
         return {
           digest,
           summary,
           preview: plan.map((r) => ({
             ...r,
             member_role: r.designation,
-            change: r.old ? "Existing (unchanged)" : "Create",
+            change: r.conflict ? "Existing ID - skipped; review identity" : r.fillPhone ? "Fill missing phone only" : r.old ? "Existing ID - skipped" : r.phone === null ? "Create - phone missing" : "Create",
           })),
         };
       }
@@ -308,7 +309,14 @@ export async function manage(actor: Actor, input: unknown) {
               a.consent ? 1 : 0,
             ],
           );
-      await audit(c, actor, "members.import-approved", summary);
+        else if (r.fillPhone) {
+          await c.execute(
+            "UPDATE club_members SET phone=?,revision=revision+1 WHERE code=? AND revision=? AND (phone IS NULL OR phone='') AND status<>'archived'",
+            [r.phone, r.old.code, r.old.revision],
+          );
+          await audit(c, actor, "member.fill-missing-phone", r.old.code);
+        }
+      await audit(c, actor, "members.import-approved", counts);
       return { message: "Imported approved roster: " + summary };
     }
     if (a.action === "import") {
