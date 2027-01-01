@@ -20,128 +20,145 @@ import {
 } from "@/lib/content";
 import { events } from "@/lib/events";
 import { Go, Title, Involve } from "./Sections";
+import { Picture } from "./Editorial";
+import type { Content } from "@/lib/cms";
+import type { SiteData } from "@/lib/server/cms";
 const objectives = [
   [
     BookOpen,
     "AI education",
-    "Keep learning as the field changes, from the foundations of AI to emerging techniques.",
+    "Help students understand AI from the basics, then explore new tools together.",
   ],
   [
     Code2,
     "Practical training",
-    "Build technical confidence by writing code, training models and testing solutions.",
+    "Practice with real datasets, write code, train a model and learn from what goes wrong.",
   ],
   [
     Microscope,
     "Research and innovation",
-    "Turn a question into an experiment and share findings with peers.",
+    "Start with a question, try a solution and share what you discover with other students.",
   ],
   [
     Handshake,
     "Academic and professional collaboration",
-    "Connect students with faculty, alumni, researchers and industry professionals.",
+    "Learn from teachers, graduates and people working in technology.",
   ],
   [
     Trophy,
     "Technical excellence",
-    "Practice solving unfamiliar problems together in competitions and hackathons.",
+    "Team up for competitions, try new challenges and improve through practice.",
   ],
   [
     Network,
     "Interdisciplinary applications",
-    "Work with students in other fields to understand their challenges before proposing AI solutions.",
+    "Work with students from other departments to find problems that AI can help solve.",
   ],
   [
     Presentation,
     "Leadership and communication",
-    "Develop teamwork and professional skills by coordinating activities and explaining technical decisions.",
+    "Help organize a session, lead a small team and learn to explain your work clearly.",
   ],
   [
     Scale,
     "Responsible AI",
-    "Consider privacy, bias, safety and the impact of technology on people.",
+    "Use data carefully, protect privacy and think about who might be affected by an AI system.",
   ],
   [
     Building2,
     "Industry and community engagement",
-    "Listen to community needs and learn how practitioners use AI in real settings.",
+    "Explore how AI is used outside the classroom and learn from real needs.",
   ],
   [
     Sprout,
     "Growth and mentorship",
-    "Share knowledge across committee terms and help newer students get started.",
+    "Welcome beginners, share resources and pass useful knowledge to the next group.",
   ],
 ] as const;
 const structure = [
-  ["University Authority", "Institutional oversight and approval."],
-  ["Advisory Panel", "Academic guidance and mentorship."],
-  ["Executive Panel", "Leadership and club management for one academic year."],
-  ["Volunteer Members", "Operational support and activity coordination."],
-  ["General Members", "Participation, learning and engagement."],
+  ["University Authority", "The university oversees club activities and approves decisions that need institutional permission."],
+  ["Advisory Panel", "Faculty advisers guide our work, suggest learning opportunities and help students grow."],
+  ["Executive Panel", "Student leaders plan workshops, events and projects, coordinate the team and hand over responsibilities at the end of the term."],
+  ["Volunteer Members", "Volunteers help prepare events, welcome participants and keep club activities running smoothly."],
+  ["General Members", "General members join activities, learn with others and contribute ideas or projects."],
 ];
-export function AboutPage() {
+export function AboutIntro({ title, copy, photo }: { title: string; copy: string; photo?: Content }) {
   return (
-    <div className="flow">
-      <section className="split">
-        <Title
-          label="Our vision"
-          title="AI education for an inclusive community"
-          copy="We want students from different disciplines to explore emerging technologies, develop analytical skills and apply AI responsibly to real-world challenges."
-        />
+    <section className="aboutIntro">
+      <div>
+        <h1>{title}</h1>
+        <p>{copy}</p>
+        <div className="actions">
+          <Go href="/events">Explore our events</Go>
+          <Go href="/membership">Join the club</Go>
+        </div>
+      </div>
+      {photo?.image && (
+        <figure className="aboutPhoto">
+          <Picture src={photo.image} alt={photo.alt || photo.title} focus={photo.focus} />
+          <figcaption>{photo.title}</figcaption>
+        </figure>
+      )}
+    </section>
+  );
+}
+
+export function AboutPage({ site }: { site: SiteData }) {
+  const activities = [
+    [BookOpen, "Learn AI by doing", "Work through practical examples, ask questions and get comfortable with the tools. You do not need to know everything before getting started."],
+    [Code2, "Build something together", "Turn an idea into a small project. Try different approaches, learn from mistakes and share your results with other students."],
+    [Trophy, "Take on real challenges", "Explore workshops, competitions and hackathons. Work with teammates to solve problems and learn from the experience, whatever the result."],
+    [Handshake, "Find your place in the club", "Meet people who share your interests. Contribute ideas, support events or help a new student learn. There is room for both beginners and experienced builders."],
+  ] as const;
+  const latest = site.items.find(i => i.kind === "gallery" && i.data.image);
+  return (
+    <div className="flow aboutFlow">
+      <section className="aboutMission">
         <div>
-          <h2>Our mission</h2>
-          <p>
-            PUAIC brings students, faculty and practitioners together to advance
-            AI education, research and practical innovation. Students learn to
-            test ideas, work in teams and communicate what they find.
-          </p>
+          <h2>Why we exist</h2>
+          <p>Artificial intelligence can feel difficult when you first start. We want to make it easier to learn by giving students a place to ask questions, try things and work with others.</p>
+        </div>
+        <div>
+          <h2>Where we want to go</h2>
+          <p>We hope to build a welcoming community at Presidency University where students use AI responsibly, develop practical skills and create projects that are useful beyond the classroom.</p>
         </div>
       </section>
       <section>
-        <Title label="The Constitution" title="Our objectives" />
-        <div className="objectives">
-          {objectives.map(([Icon, title, copy], i) => (
-            <details key={title}>
-              <summary>
-                <Icon size={22} />
-                <span>
-                  {i + 1}. {title}
-                </span>
-              </summary>
+        <h2>What we do</h2>
+        <div className="aboutActivities">
+          {activities.map(([Icon,title,copy]) => (
+            <article key={title}>
+              <Icon size={28} aria-hidden />
+              <h3>{title}</h3>
               <p>{copy}</p>
-            </details>
+            </article>
           ))}
         </div>
+        <div className="actions">
+          <Go href="/events">See events and workshops</Go>
+          <Go href="/projects">Explore student projects</Go>
+          {latest && <Go href="/gallery">See our gallery</Go>}
+        </div>
+        <details className="aboutObjectives">
+          <summary>Read all club objectives</summary>
+          <div className="aboutObjectiveList">
+            {objectives.map(([Icon,title,copy]) => (
+              <div key={title}><Icon size={20} aria-hidden /><div><strong>{title}</strong><p>{copy}</p></div></div>
+            ))}
+          </div>
+        </details>
       </section>
       <section>
-        <Title
-          label="Governance"
-          title="Organizational structure"
-          copy="Select a group to explore its responsibilities. The Executive Panel includes the leadership, executive office and panel members."
-        />
-        <div className="hierarchy">
-          {structure.map(([name, copy], i) => (
-            <details key={name} open={i === 2}>
-              <summary>{name}</summary>
-              <p>{copy}</p>
-            </details>
+        <h2>How the club works</h2>
+        <p>Everyone has a part to play. Here is how the university, faculty and student members work together.</p>
+        <div className="aboutStructure">
+          {structure.map(([name,copy]) => (
+            <article key={name}><h3>{name}</h3><p>{copy}</p></article>
           ))}
         </div>
-        <Go href="/people">Meet the panels</Go>
+        <Go href="/people">Meet the people behind PUAIC</Go>
       </section>
-      <section className="split">
-        <Title label="Our activities" title="From workshops to competitions" />
-        <div>
-          <p>
-            Students practice AI tools in workshops, explore data through
-            research questions and put their ideas to the test in hackathons.
-          </p>
-          <Go href="/events">Explore activities</Go>
-        </div>
-      </section>
-      <section>
-        <Involve />
-      </section>
+      <Involve />
     </div>
   );
 }

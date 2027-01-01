@@ -884,7 +884,7 @@
   }
   & footer {
     background: var(--night);
-    padding-top: clamp(20px, 2.5vw, 28px);
+    padding-top: clamp(26px, 3vw, 40px);
     overflow: hidden;
   }
   & footer:before,
@@ -897,7 +897,7 @@
     color: #edf2ff;
   }
   & .foot {
-    padding-block: 0 16px;
+    padding-block: 0 24px;
     grid-template-columns: minmax(0, 2fr) repeat(3, minmax(0, 1fr));
     gap: 18px clamp(14px, 2vw, 28px);
   }
@@ -920,10 +920,11 @@
     text-underline-offset: 4px;
   }
   & footer .bottom {
-    padding-block: 5px;
+    padding-block: 13px 16px;
+    gap: 8px 26px;
   }
   & .bottom a {
-    padding-block: 4px;
+    padding-block: 6px;
   }
   @media (min-width: 981px) {
     & .roster:not(.group1) .personGrid .person:nth-child(n),
@@ -1551,4 +1552,71 @@ body:has(.atlasViewer[open]) {
 }
 .atlas #membership-application {
   scroll-margin-top: 90px;
+}
+
+/* Human-centered About page and readable topic diagrams. */
+.atlas .aboutIntro {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 340px), 1fr));
+  gap: clamp(22px, 4vw, 52px);
+  align-items: center;
+  margin-bottom: 34px;
+  padding-bottom: 28px;
+  border-bottom: 1px solid #b8cae4;
+}
+.atlas .aboutIntro h1 { font-size: clamp(42px, 5vw, 70px); margin-bottom: 16px; }
+.atlas .aboutIntro p { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.6; }
+.atlas .aboutPhoto { margin: 0; background: white; border: 1px solid #c5d5eb; border-radius: 14px; overflow: hidden; }
+.atlas .aboutPhoto .banner { aspect-ratio: 16/9; min-height: 0; height: auto; background: #e1e9f5; border-radius: 0; }
+.atlas .aboutPhoto .banner img { object-fit: contain; }
+.atlas .aboutPhoto figcaption { padding: 10px 14px; color: #34436a; font-size: 14px; }
+.atlas .aboutMission, .atlas .aboutActivities, .atlas .aboutStructure {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 255px), 1fr));
+  gap: 16px;
+}
+.atlas .aboutMission > div, .atlas .aboutActivities article, .atlas .aboutStructure article {
+  padding: clamp(18px, 2vw, 28px);
+  background: #f8fbff;
+  border: 1px solid #c4d5ed;
+  border-radius: 10px;
+}
+.atlas .aboutMission > div:nth-child(2) { background: #e3edff; }
+.atlas .aboutActivities article svg, .atlas .aboutObjectiveList svg { color: #254cc9; flex: none; }
+.atlas .aboutActivities article h3, .atlas .aboutStructure article h3 { font-size: 22px; margin: 10px 0; line-height: 1.2; }
+.atlas .aboutFlow p { line-height: 1.65; }
+.atlas .aboutFlow section > h2 { margin-bottom: 12px; }
+.atlas .aboutFlow .actions { margin-top: 14px; gap: 14px 22px; }
+.atlas .aboutObjectives { margin-top: 22px; background: #f7faff; border: 1px solid #c5d5eb; border-radius: 10px; padding: 14px 18px; }
+.atlas .aboutObjectives summary { cursor: pointer; font-weight: 650; }
+.atlas .aboutObjectiveList { display: grid; gap: 12px; padding-top: 12px; }
+.atlas .aboutObjectiveList > div { display: flex; gap: 10px; align-items: flex-start; }
+.atlas .aboutObjectiveList p { margin: 4px 0 0; }
+.atlas .topicVisual {
+  display: grid;
+  justify-items: center;
+  gap: 18px;
+  padding: 22px 14px;
+  border-radius: 12px;
+  background: #152753;
+  color: var(--topic-accent);
+  margin-bottom: 18px;
+}
+.atlas .topicSteps { display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 8px; }
+.atlas .topicSteps span { display: flex; align-items: center; gap: 8px; color: #e8f1ff; font-size: 14px; }
+.atlas .topicSteps span svg { color: var(--topic-accent); flex: none; }
+
+@media (max-width: 760px) {
+  .atlas .atlasIndex { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .atlas .atlasIndex a {
+    display: flex;
+    flex-wrap: nowrap;
+    white-space: nowrap;
+    min-width: 0;
+    gap: 4px;
+    padding: 9px 5px;
+    font-size: clamp(11px, 3.4vw, 18px);
+    letter-spacing: -0.035em;
+  }
+  .atlas .atlasIndex svg { flex: none; width: 13px; height: 13px; }
 }

@@ -212,7 +212,7 @@ test("compact footer retains club links and developer credit", async ({ page }) 
       await expect(footer.getByRole("link", { name })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (width === 1440) {
-      expect((await footer.boundingBox())!.height).toBeLessThan(325);
+      expect((await footer.boundingBox())!.height).toBeLessThan(390);
     }
   }
 });
@@ -244,4 +244,24 @@ test("retired club sections are gone and Join leads to useful membership content
       })).toBe(true);
     }
   }
+});
+
+test("About tells a readable club story and topic illustrations show real examples", async ({ page }) => {
+  await page.goto("/about");
+  await expect(page.getByRole("heading", { name: "Why we exist" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "What we do" })).toBeVisible();
+  await expect(page.locator(".aboutActivities article")).toHaveCount(4);
+  await expect(page.locator(".aboutStructure article")).toHaveCount(5);
+  await page.getByText("Read all club objectives", { exact: true }).click();
+  await expect(page.locator(".aboutObjectiveList > div")).toHaveCount(10);
+  for (const width of [320, 390, 900, 1440]) {
+    await page.setViewportSize({ width, height: 900 });
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+  }
+  await page.goto("/");
+  const topic = page.locator(".topics");
+  await expect(topic.locator(".topicSteps")).toContainText("Example data");
+  await topic.getByRole("button", { name: "Computer vision" }).click();
+  await expect(topic.locator(".topicSteps")).toContainText("Camera image");
+  await expect(topic.locator(".topicSteps")).toContainText("Recognize objects");
 });

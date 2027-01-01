@@ -7,6 +7,7 @@ import { Blocks, Feed } from "./Editorial";
 import { pages } from "@/lib/content";
 import {
   AboutPage,
+  AboutIntro,
   Contact,
   History,
   Membership,
@@ -30,7 +31,7 @@ export function PageBody({
     team = roster(site);
   const content = {
     people: () => <Directory directory={team.directory} />,
-    about: AboutPage,
+    about: () => <AboutPage site={site} />,
     history: History,
     projects: () => <Feed site={site} kind="projects" />,
     research: () => (
@@ -60,14 +61,20 @@ export function PageBody({
   const Content = content[page];
   return (
     <div className={"wrap inner page-" + page}>
-      <Intro
+      {page === "about" ? (
+        <AboutIntro title={d?.title || title}
+          copy={d?.summary === "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University." || !d?.summary
+            ? "We are Presidency University’s AI Club, a student community where you can learn artificial intelligence, meet teammates, build projects and put your ideas into practice."
+            : d.summary}
+          photo={!d?.image ? site.items.find(i => i.kind === "gallery" && i.data.image)?.data : undefined} />
+      ) : <Intro
         title={d?.title || title}
         copy={d?.summary || copy}
         kind={page}
         label={
           page === "people" && team.term ? "Committee · " + team.term : "PUAIC"
         }
-      />
+      />}
       {d && <Blocks data={d} />}
       <Content />
       {cmsEnabled() && !site.offline && page === "contact" && (
