@@ -122,6 +122,11 @@ export async function Tools({
           must also be on the operator’s allowlist. Reauthenticate before
           changing access.
         </p>
+        <p className="deskReview" role="status">
+          {actor.fresh
+            ? "Recent Google sign-in verified. You can save access changes for up to five minutes from authentication."
+            : "Before changing access, select Reauthenticate at the top. Choose the same club Google account. If Google still reports an older sign-in, sign into that account again in a private browser window, then sign into this portal there. You do not need to sign out of this portal. Missing recent sign-in evidence blocks only sensitive actions."}
+        </p>
         {[
           ...users.slice(0, 25),
           { id: "new", email: "", enabled: 1, role_name: "reviewer" },

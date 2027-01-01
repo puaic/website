@@ -3,7 +3,14 @@ import assert from "node:assert/strict";
 import { googleAllowed, authorize } from "../lib/server/policy";
 import { options, runtimeSuffix } from "../lib/server/db";
 import { safeCell, spreadsheet } from "../lib/server/export";
-import { sameOrigin } from "../lib/server/security";
+import {
+  adminReturn,
+  googleAuthenticationStamp,
+  googleSessionAgeClaims,
+  recentAuth,
+  requireFresh,
+  sameOrigin,
+} from "../lib/server/security";
 
 test("Google verification, allowlist, roles and origin are enforced", () => {
   process.env.ADMIN_EMAILS = "operator@example.invalid";
@@ -75,20 +82,62 @@ test("Excel and CSV output treat untrusted cells as text", async () => {
   );
 });
 
-
 test("student ID result is consent-gated and contains only name and designation", async () => {
   const { studentPublicDetails } = await import("../lib/server/members");
   let calls = 0;
-  const fixture = { execute: async (query: string, data: string[]) => {
-    calls++;
-    assert.match(query, /status='active' AND consent=1/);
-    assert.match(query, /SELECT full_name,member_role FROM/);
-    assert.equal(data[0], "12345678");
-    return [[{full_name: "Synthetic Person", member_role: "President", email: "not-public@example.invalid"}], []];
-  } } as unknown as import("../lib/server/db").SQL;
+  const fixture = {
+    execute: async (query: string, data: string[]) => {
+      calls++;
+      assert.match(query, /status='active' AND consent=1/);
+      assert.match(query, /SELECT full_name,member_role FROM/);
+      assert.equal(data[0], "12345678");
+      return [
+        [
+          {
+            full_name: "Synthetic Person",
+            member_role: "President",
+            email: "not-public@example.invalid",
+          },
+        ],
+        [],
+      ];
+    },
+  } as unknown as import("../lib/server/db").SQL;
   assert.equal(await studentPublicDetails(fixture, "invalid!"), null);
   assert.equal(calls, 0);
-  assert.deepEqual(await studentPublicDetails(fixture, " 12345678 "), {name: "Synthetic Person", role: "President"});
-  const empty = {execute: async () => [[], []]} as unknown as import("../lib/server/db").SQL;
+  assert.deepEqual(await studentPublicDetails(fixture, " 12345678 "), {
+    name: "Synthetic Person",
+    role: "President",
+  });
+  const empty = {
+    execute: async () => [[], []],
+  } as unknown as import("../lib/server/db").SQL;
   assert.equal(await studentPublicDetails(empty, "12345678"), null);
+});
+
+test("Google reauthentication requests a verified claim and fails closed without recent evidence", () => {
+  const now = 1700000000000;
+  assert.deepEqual(JSON.parse(googleSessionAgeClaims), {
+    id_token: { auth_time: { essential: true } },
+  });
+  assert.equal(googleAuthenticationStamp(now / 1000), now);
+  for (const invalid of [undefined, null, "1700000000", Infinity, -1, 0])
+    assert.equal(googleAuthenticationStamp(invalid), 0);
+  assert.equal(recentAuth(now - 299999, now), true);
+  for (const invalid of [undefined, 0, now - 300000, now + 1, String(now)])
+    assert.equal(recentAuth(invalid, now), false);
+  assert.throws(() =>
+    requireFresh({ id: "fixture", role: "owner", fresh: false }),
+  );
+  assert.doesNotThrow(() =>
+    requireFresh({ id: "fixture", role: "owner", fresh: true }),
+  );
+  assert.equal(adminReturn("access"), "/admin/access");
+  for (const path of [
+    "//other.example",
+    "https://other.example",
+    "../",
+    "access?next=evil",
+  ])
+    assert.equal(adminReturn(path), "/admin");
 });

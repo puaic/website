@@ -2,7 +2,12 @@ import "server-only";
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { googleAllowed, allow } from "./policy";
-import { configured, lookup } from "./security";
+import {
+  configured,
+  lookup,
+  googleAuthenticationStamp,
+  recentAuth,
+} from "./security";
 import { audit } from "./store";
 import { db, rows, verifiedTarget } from "./db";
 import { universityHosted } from "../members";
@@ -19,8 +24,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           profile?.email_verified === true &&
           universityHosted(profile.email || "", profile.hd);
         token.signedAt = Date.now();
-        token.freshAt =
-          typeof profile?.auth_time === "number" ? profile.auth_time * 1000 : 0;
+        token.freshAt = googleAuthenticationStamp(profile?.auth_time);
       }
       return token;
     },
@@ -80,6 +84,5 @@ export async function currentAdmin() {
     );
     if (revoked) return null;
   }
-  const age = Date.now() - Number(stamp.freshAt);
-  return { ...actor, fresh: age >= 0 && age < 300000 };
+  return { ...actor, fresh: recentAuth(stamp.freshAt) };
 }

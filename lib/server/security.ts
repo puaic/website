@@ -4,9 +4,37 @@ import { db, rows, Problem, transaction, verifiedTarget } from "./db";
 import { allow } from "./policy";
 import type { Role } from "../registration";
 export type Actor = { id: string; role: Role; fresh?: boolean };
+// Google supplies auth_time only when the app requests the session-age claim.
+export const googleSessionAgeClaims = JSON.stringify({
+  id_token: { auth_time: { essential: true } },
+});
+export function recentAuth(stamp: unknown, now = Date.now()) {
+  return (
+    typeof stamp === "number" &&
+    Number.isFinite(stamp) &&
+    stamp > 0 &&
+    stamp <= now &&
+    now - stamp < 300000
+  );
+}
+export function googleAuthenticationStamp(value: unknown) {
+  return typeof value === "number" && Number.isSafeInteger(value) && value > 0
+    ? value * 1000
+    : 0;
+}
+export function adminReturn(path: string) {
+  return path &&
+    path.length <= 160 &&
+    /^[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(path)
+    ? "/admin/" + path
+    : "/admin";
+}
 export function requireFresh(actor: Actor) {
   if (!actor.fresh)
-    throw new Problem("Sign in again with Google before this action.", 403);
+    throw new Problem(
+      "Google has not confirmed a recent sign-in. Sign into your Google account again, then use Reauthenticate before this action. No changes were saved.",
+      403,
+    );
 }
 export function siteOrigin() {
   try {
