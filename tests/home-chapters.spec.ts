@@ -1,6 +1,6 @@
 import { test, expect } from "@playwright/test";
 
-test("homepage chapters are distinct and gallery remains compact, responsive and uncropped", async ({
+test("homepage chapters are distinct and gallery remains compact, responsive and cover-cropped", async ({
   page,
 }, info) => {
   const errors: string[] = [];
@@ -58,7 +58,7 @@ test("homepage chapters are distinct and gallery remains compact, responsive and
       const box = await photo.boundingBox();
       expect(box!.height).toBeLessThanOrEqual(width <= 760 ? 231 : 321);
       if (await photo.locator("img").count())
-        await expect(photo.locator("img")).toHaveCSS("object-fit", "contain");
+        await expect(photo.locator("img")).toHaveCSS("object-fit", "cover");
     }
     if (width === 390 || width === 1440)
       await page.screenshot({

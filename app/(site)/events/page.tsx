@@ -1,7 +1,6 @@
 import { siteShareImage } from "@/lib/share-preview";
 import { T } from "@/components/Language";
 import { EventBrowser } from "@/components/EventTools";
-import { AiNetwork } from "@/components/AiNetwork";
 import { Intro, Go } from "@/components/Sections";
 import { phase } from "@/lib/events";
 import { publicEvents } from "@/lib/public-event";
@@ -25,8 +24,6 @@ export default async function Events({
   const { view } = await searchParams;
   const items = (await publicEvents()).filter((e) => e.published);
   return (
-    <div className="publicAmbient">
-    <AiNetwork />
     <div className="wrap inner">
       <Intro
         title="Events"
@@ -45,7 +42,6 @@ export default async function Events({
         </div>
       )}
       <EventBrowser key={view || "all"} items={items} past={view === "past"} />
-    </div>
     </div>
   );
 }

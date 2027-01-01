@@ -3,7 +3,7 @@ import { test, expect } from "@playwright/test";
 test("interior page headings are compact and contain no disconnected artwork", async ({ page }) => {
   for (const path of ["/people", "/events", "/projects", "/gallery", "/contact", "/membership", "/verify"]) {
     await page.goto(path);
-    const intro = page.locator(".compactIntro");
+    const intro = page.locator(".pageHeading");
     await expect(intro.locator("h1")).toBeVisible();
     await expect(page.locator(".atlasPlate")).toHaveCount(0);
     for (const width of [1440, 900, 390, 320]) {
@@ -11,7 +11,7 @@ test("interior page headings are compact and contain no disconnected artwork", a
       const box = await intro.boundingBox();
       expect(box!.height, path + " " + width).toBeLessThan(360);
       expect(await intro.evaluate(el => el.scrollWidth <= el.clientWidth + 1)).toBe(true);
-      if (path === "/gallery") await expect(intro).toHaveCSS("background-color", "rgb(5, 8, 35)");
+      await expect(intro).toHaveCSS("background-image", /linear-gradient/);
     }
   }
   await page.goto("/verify");
@@ -62,12 +62,13 @@ test("gallery images follow an even row-major grid and the full image opens in o
   }
   if (hasPhotos) {
     await page.setViewportSize({ width: 1280, height: 900 });
-    await expect(buttons.first().locator("img")).toHaveCSS("object-fit", "contain");
+    await expect(buttons.first().locator("img")).toHaveCSS("object-fit", "cover");
     const alt = await buttons.first().locator("img").getAttribute("alt");
     await buttons.first().click();
     const viewer = page.locator(".atlasViewer[open]");
     await expect(viewer).toBeVisible();
     await expect(viewer.locator(".enlarge img")).toHaveAttribute("alt", alt!);
+    await expect(viewer.locator(".enlarge img")).toHaveCSS("object-fit", "contain");
     if (await buttons.count() > 1) {
       const second = await buttons.nth(1).locator("img").getAttribute("alt");
       await viewer.getByRole("button", { name: "Next" }).click();
