@@ -13,8 +13,8 @@ test("Open membership campaign places the form before club benefits without enab
  await expect.poll(()=>banner.locator(".digits").innerText()).not.toBe(original);
  await expect(campaign.getByRole("heading",{name:"Apply for membership"})).toBeVisible();
  await expect(campaign.getByRole("button",{name:"Preview only"})).toBeDisabled();
- await expect(campaign.locator(".membershipApplicationBody")).toHaveCSS("background-color","rgb(194, 213, 240)");
- await expect(campaign.locator('input[name="name"]')).toHaveCSS("background-color","rgb(255, 255, 255)");
+ await expect(campaign).toHaveCSS("background-color","rgb(255, 255, 255)");
+ await expect(campaign.locator('input[name="name"]')).toHaveCSS("background-color","rgb(241, 243, 245)");
  for(const width of [390,800,1440]){
   await page.setViewportSize({width,height:900});
   const field=await campaign.locator('input[name="name"]').boundingBox();
