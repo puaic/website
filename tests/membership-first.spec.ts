@@ -25,3 +25,16 @@ test("Open membership campaign places the form before club benefits without enab
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  }
 });
+
+test("Membership success preview is clearly visible without submitting data",async({page})=>{
+ test.skip(!!process.env.PRODUCTION_CHECK,"local read-only preview");
+ let posts=0; await page.route("**/api/inbox",async route=>{posts++;await route.abort()});
+ await page.goto("/admin/membership-success-preview");
+ const success=page.locator(".membershipSuccess");
+ await expect(success.getByRole("heading",{name:"Application submitted successfully!"})).toBeVisible();
+ await expect(success.getByText("Your application has been received and is awaiting committee review.")).toBeVisible();
+ await expect(success.getByRole("link",{name:"membership verification page"})).toHaveAttribute("href","/verify");
+ await expect(page.locator("#membership-application input[name=name]")).toHaveCount(0);
+ for(const width of [390,800,1440]){await page.setViewportSize({width,height:900});await expect(success).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
+ expect(posts).toBe(0);
+});
