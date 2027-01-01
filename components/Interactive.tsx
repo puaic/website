@@ -197,7 +197,7 @@ export function Topics() {
                 });
             }}
           >
-            <span>0{i + 1}</span>
+            <span aria-hidden="true">{i + 1}</span>
             {name}
             <ArrowUpRight size={18} />
           </button>

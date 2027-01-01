@@ -499,6 +499,12 @@
   }
   & .topics button {
     color: #142952;
+    font-size: clamp(17px, 1.5vw, 22px);
+  }
+  & .topics button span {
+    font: 650 clamp(16px, 1.4vw, 20px)/1 var(--sans);
+    min-width: 1ch;
+    color: #254cc9;
   }
   & .topics article {
     background: #0b1640;
@@ -1410,30 +1416,8 @@ body:has(.atlasViewer[open]) {
 .atlas .homeFlow > #membership {
   background: #e7efff;
 }
-.atlas .homeChapter .chapterLabel {
-  display: flex;
-  align-items: center;
-  gap: 9px;
-  grid-column: 1 / -1;
-  margin: 0 0 16px;
-  color: #2346ba;
-  font: 700 12px/1.4 var(--code);
-  text-transform: uppercase;
-  letter-spacing: 0.12em;
-}
-.atlas .homeChapter .chapterLabel::before {
-  content: "";
-  width: 24px;
-  height: 3px;
-  border-radius: 3px;
-  background: #304fee;
-  flex: none;
-}
 .atlas .homeChapter .between {
   margin-bottom: clamp(12px, 2vw, 22px);
-}
-.atlas .homeFlow > #events .chapterLabel {
-  margin-bottom: 0;
 }
 .atlas .homeFlow > #events > .between {
   margin-bottom: 0;
@@ -1514,8 +1498,5 @@ body:has(.atlasViewer[open]) {
   }
   .atlas .homeFlow > #gallery .article .banner {
     max-height: 230px;
-  }
-  .atlas .homeChapter .chapterLabel {
-    margin-bottom: 12px;
   }
 }

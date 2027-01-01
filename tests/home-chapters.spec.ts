@@ -9,11 +9,14 @@ test("homepage chapters are distinct and gallery remains compact, responsive and
   await expect(page.locator("h1")).toBeVisible();
   const chapters = page.locator(".homeFlow > .homeChapter");
   expect(await chapters.count()).toBeGreaterThan(2);
-  const names = await chapters.evaluateAll((nodes) =>
-    nodes.map((n) => n.querySelector(".chapterLabel")?.textContent?.trim()),
-  );
-  expect(names.every(Boolean)).toBe(true);
-  expect(new Set(names).size).toBe(names.length);
+  await expect(chapters.locator(".chapterLabel")).toHaveCount(0);
+  const topics = page.locator(".topics button");
+  if (await topics.count()) {
+    const numbers = await topics.locator("span").allTextContents();
+    expect(numbers).toEqual(numbers.map((_, i) => String(i + 1)));
+    expect(await topics.first().locator("span").evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeGreaterThanOrEqual(16);
+  }
+  await expect(page.getByText("Project spotlight", { exact: true })).toHaveCount(0);
   const about = page.locator("#about"),
     areas = page.locator("#areas");
   if ((await about.count()) && (await areas.count())) {
@@ -32,7 +35,7 @@ test("homepage chapters are distinct and gallery remains compact, responsive and
       section.id = "gallery";
       section.className = "homeChapter";
       section.innerHTML =
-        '<div class="chapterLabel">Club in pictures</div><div class="between"><h2>Gallery</h2></div><div><article class="article"><div class="visual banner"><img src="/titanic.jpg" alt="Synthetic local preview" style="position:absolute;inset:0;width:100%;height:100%"></div><div><small>Event</small><h3>Sample album preview</h3><div class="actions"><a href="/gallery">Read more</a></div></div></article></div>';
+        '<div class="between"><h2>Gallery</h2></div><div><article class="article"><div class="visual banner"><img src="/titanic.jpg" alt="Synthetic local preview" style="position:absolute;inset:0;width:100%;height:100%"></div><div><small>Event</small><h3>Sample album preview</h3><div class="actions"><a href="/gallery">Read more</a></div></div></article></div>';
       flow.insertBefore(section, flow.querySelector("#people"));
     });
   }

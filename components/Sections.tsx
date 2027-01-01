@@ -32,7 +32,6 @@ export function Go({
   );
 }
 export function Title({
-  label,
   title,
   copy,
 }: {
@@ -42,7 +41,6 @@ export function Title({
 }) {
   return (
     <div className="title">
-      <div className="eyebrow">{label}</div>
       <h2>{title}</h2>
       {copy && <p>{copy}</p>}
     </div>
@@ -51,7 +49,6 @@ export function Title({
 export function Intro({
   title,
   copy,
-  label = "PUAIC",
   kind = "events",
 }: {
   title: string;
@@ -64,7 +61,6 @@ export function Intro({
       <div className="atlasPlate" aria-hidden="true">
         <Pattern kind={kind} />
       </div>
-      <div className="eyebrow">{label}</div>
       <h1>{title}</h1>
       <p>{copy}</p>
     </div>
