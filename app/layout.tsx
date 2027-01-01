@@ -2,6 +2,9 @@ import { PressFeedback } from "@/components/FeedbackLink";
 import type { Metadata } from "next";
 import "@fontsource-variable/space-grotesk";
 import "@fontsource-variable/dm-sans";
+import "@fontsource/noto-sans-bengali/400.css";
+import "@fontsource/noto-sans-bengali/600.css";
+import "@fontsource/noto-sans-bengali/700.css";
 import "./globals.css";
 import { origin, address, email } from "@/lib/content";
 export const metadata: Metadata = {

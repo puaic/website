@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { PublishedGallery } from "./PublishedGallery";
 import { MessageForm } from "./MessageForm";
 import { cmsEnabled } from "@/lib/server/cms";
@@ -50,18 +51,18 @@ export function PageBody({
     ),
     credits: () => (
       <>
-        <h2>Original website</h2>
-        <p>Design and development by Fardin Hasan Mayen.</p>
-        <Go href="https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg">
+        <h2><T>Original website</T></h2>
+        <p><T>Design and development by Fardin Hasan Mayen.</T></p>
+        <Go href="https://commons.wikimedia.org/wiki/File:RMS_Titanic_3.jpg"><T>
           RMS Titanic photograph · Wikimedia Commons
-        </Go>
+        </T></Go>
       </>
     ),
   };
   const Content = content[page];
   return (
     <div className={"wrap inner page-" + page}>
-      {page === "about" ? (
+      <T>{page === "about" ? (
         <AboutIntro title={d?.title || title}
           copy={d?.summary === "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University." || !d?.summary
             ? "We are Presidency University’s AI Club, a student community where you can learn artificial intelligence, meet teammates, build projects and put your ideas into practice."
@@ -74,7 +75,7 @@ export function PageBody({
         label={
           page === "people" && team.term ? "Committee · " + team.term : "PUAIC"
         }
-      />}
+      />}</T>
       {d && <Blocks data={page === "about" ? { ...d, image: undefined } : d} />}
       <Content />
       {cmsEnabled() && !site.offline && page === "contact" && (
@@ -86,8 +87,8 @@ export function PageBody({
           .filter((i) => i.kind === "campaign")
           .map((i, index) => (
             <section key={i.id} id={index === 0 ? "membership-application" : undefined}>
-              <h2>{i.data.title}</h2>
-              <p>{i.data.summary}</p>
+              <h2><T>{i.data.title}</T></h2>
+              <p><T>{i.data.summary}</T></p>
               <MessageForm
                 campaign={i.id}
                 questions={i.data.questions}

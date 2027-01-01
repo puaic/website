@@ -59,6 +59,13 @@ const schema = z
         archive: z.boolean(),
       })
       .optional(),
+    bn: z.object({
+      title: line.optional(), subtitle: line.optional(), highlight: line.optional(),
+      summary: text.optional(), body: text.optional(), category: line.optional(),
+      footer: text.optional(), action: line.optional(), secondary: line.optional(),
+      caption: line.optional(), alt: line.optional(), address: line.optional(),
+      tags: line.optional(), questions: text.optional(),
+    }).optional(),
     title: line.min(1),
     slug,
     summary: text.optional(),

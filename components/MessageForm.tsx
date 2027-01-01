@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { useState } from "react";
 import Link from "next/link";
 export function MessageForm({
@@ -17,18 +18,18 @@ export function MessageForm({
     return (
       <div role="status">
         <p>
-          {campaign
+          <T>{campaign
             ? "Application received for committee review."
-            : "Message saved in the club inbox."}
+            : "Message saved in the club inbox."}</T>
         </p>
         {campaign && (
-          <p>
-            After approval, check your membership using your Student ID on the{" "}
-            <Link className="textLink" href="/verify">
+          <p><T>
+            After approval, check your membership using your Student ID on the</T><T>{" "}</T>
+            <Link className="textLink" href="/verify"><T>
               membership verification page
-            </Link>
+            </T></Link><T>
             . No automatic email is sent.
-          </p>
+          </T></p>
         )}
       </div>
     );
@@ -64,26 +65,26 @@ export function MessageForm({
         }
       }}
     >
-      <h3>{campaign ? "Apply for membership" : "Send a message"}</h3>
+      <h3><T>{campaign ? "Apply for membership" : "Send a message"}</T></h3>
       <input type="hidden" name="website" defaultValue="" />
-      <label>
+      <label><T>
         Full name
-        <input name="name" required maxLength={160} />
+        </T><input name="name" required maxLength={160} />
       </label>
-      {campaign ? (
+      <T>{campaign ? (
         <>
-          <label>
+          <label><T>
             Student ID
-            <input
+            </T><input
               name="student_id"
               required
               maxLength={40}
               autoComplete="off"
             />
           </label>
-          <label>
+          <label><T>
             Phone / WhatsApp
-            <input
+            </T><input
               name="phone"
               type="tel"
               required
@@ -93,15 +94,15 @@ export function MessageForm({
           </label>
         </>
       ) : (
-        <label>
+        <label><T>
           Email
-          <input type="email" name="email" required maxLength={254} />
+          </T><input type="email" name="email" required maxLength={254} />
         </label>
-      )}
+      )}</T>
       {!campaign && (
-        <label>
+        <label><T>
           Subject
-          <input name="subject" required maxLength={160} />
+          </T><input name="subject" required maxLength={160} />
         </label>
       )}
       {questions
@@ -109,33 +110,33 @@ export function MessageForm({
         .filter(Boolean)
         .map((q, i) => (
           <label key={i}>
-            {q}
+            <T>{q}</T>
             <input name="answer" required maxLength={500} />
           </label>
         ))}
       {!campaign && (
-        <label>
+        <label><T>
           Message
-          <textarea name="message" required minLength={3} maxLength={4000} />
+          </T><textarea name="message" required minLength={3} maxLength={4000} />
         </label>
       )}
       <label>
-        <input type="checkbox" name="consent" required /> I consent to PUAIC
-        storing these details privately to review and respond to my{" "}
-        {campaign ? "application" : "message"}. For correction or deletion,
+        <input type="checkbox" name="consent" required /><T> I consent to PUAIC
+        storing these details privately to review and respond to my</T><T>{" "}</T>
+        <T>{campaign ? "application" : "message"}</T><T>. For correction or deletion,
         contact the club.
-      </label>
+      </T></label>
       {campaign && (
         <label>
-          <input type="checkbox" name="public_consent" /> If approved, I consent
+          <input type="checkbox" name="public_consent" /><T> If approved, I consent
           to public verification of my name, club designation and active status
           by Student ID, and name, masked ID, department, term, role and status
           by membership card. My phone stays private.
-        </label>
+        </T></label>
       )}
-      <p role="status">{message}</p>
+      <p role="status"><T>{message}</T></p>
       <button className="btn" disabled={busy || preview}>
-        {preview ? "Preview only" : busy ? "Submitting…" : "Submit"}
+        <T>{preview ? "Preview only" : busy ? "Submitting…" : "Submit"}</T>
       </button>
     </form>
   );

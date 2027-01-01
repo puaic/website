@@ -1,4 +1,5 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
 import { cmsLoader } from "@/lib/cloudinary";
 import Image from "next/image";
 import Link from "@/components/FeedbackLink";
@@ -16,6 +17,7 @@ import {
   Database, BrainCircuit, Camera, MessageSquare, BarChart3, Sparkles, Bot,
 } from "lucide-react";
 import { topics, type Photo } from "@/lib/content";
+import { LanguageSwitch } from "./Language";
 export function Media({
   src,
   alt,
@@ -32,14 +34,14 @@ export function Media({
   const [failed, set] = useState("");
   return failed === src ? (
     <span className="fallback">
-      {alt === "PUAIC" ? (
+      <T>{alt === "PUAIC" ? (
         alt
       ) : (
         <>
           <ImageOff />
-          {alt}
+          <T>{alt}</T>
         </>
-      )}
+      )}</T>
     </span>
   ) : (
     <Image
@@ -58,14 +60,16 @@ export function Media({
   );
 }
 export function Logo() {
+  const {t}=useLanguage();
   return (
-    <Link href="/" aria-label="PUAIC home" className="logo">
+    <Link href="/" aria-label={t("PUAIC home")} className="logo">
       <Media src="/brand/wordmark.png" alt="PUAIC" priority />
     </Link>
   );
 }
 const joinItems = ["Membership", "Membership Benefits", "Verify Membership"];
 export function Header() {
+  const {t}=useLanguage();
   const path = usePathname();
   const [open, menu] = useState(false),
     [expanded, drop] = useState(false),
@@ -117,7 +121,7 @@ export function Header() {
         }
         onClick={close}
       >
-        {name}
+        <T>{name}</T>
       </Link>
     );
   }
@@ -141,17 +145,18 @@ export function Header() {
         <div onClickCapture={close}>
           <Logo />
         </div>
+        <LanguageSwitch className="mastLanguage" />
         <button
           className="mobile icon"
-          aria-label={open ? "Close menu" : "Open menu"}
+          aria-label={t(open ? "Close menu" : "Open menu")}
           aria-expanded={open}
           aria-controls="nav"
           ref={toggle}
           onClick={() => menu(!open)}
         >
-          {open ? <X /> : <Menu />}
+          <T>{open ? <X /> : <Menu />}</T>
         </button>
-        <nav id="nav" aria-label="Primary" className={open ? "open" : ""}>
+        <nav id="nav" aria-label={t("Primary")} className={open ? "open" : ""}>
           {["Home", "About", "People", "Events", "Projects", "Gallery", "Contact"].map(item)}
           <div className="more">
             <button
@@ -164,8 +169,8 @@ export function Header() {
                   ? "btn compact active"
                   : "btn compact"
               }
-            >
-              Join <ChevronDown size={15} />
+            ><T>
+              Join </T><ChevronDown size={15} />
             </button>
             <div id="more" hidden={!expanded}>
               {joinItems.map(item)}
@@ -204,8 +209,8 @@ export function Topics() {
                 });
             }}
           >
-            <span aria-hidden="true">{i + 1}</span>
-            {name}
+            <span aria-hidden="true"><T>{i + 1}</T></span>
+            <T>{name}</T>
             <ArrowUpRight size={18} />
           </button>
         ))}
@@ -214,11 +219,11 @@ export function Topics() {
         <div className="topicVisual" style={{ "--topic-accent": color } as CSSProperties}>
           <Icon size={62} aria-hidden />
           <div className="topicSteps">
-            {steps.map((step, i) => <span key={step}>{i > 0 && <ArrowRight size={17} aria-hidden />}{step}</span>)}
+            {steps.map((step, i) => <span key={step}>{i > 0 && <ArrowRight size={17} aria-hidden />}<T>{step}</T></span>)}
           </div>
         </div>
-        <h3>{topics[index][1]}</h3>
-        <p>{topics[index][2]}</p>
+        <h3><T>{topics[index][1]}</T></h3>
+        <p><T>{topics[index][2]}</T></p>
       </article>
     </div>
   );
@@ -238,13 +243,13 @@ export function Albums({ images }: { images: Photo[] }) {
             aria-pressed={category === c}
             onClick={() => filter(c)}
           >
-            {c}
+            <T>{c}</T>
           </button>
         ))}
       </div>
       {[...new Set(shown.map((p) => p.album))].map((album) => (
         <section className="album" key={album + category}>
-          <h2>{album}</h2>
+          <h2><T>{album}</T></h2>
           <Lightbox images={shown.filter((p) => p.album === album)} />
         </section>
       ))}
@@ -252,6 +257,7 @@ export function Albums({ images }: { images: Photo[] }) {
   );
 }
 function Lightbox({ images }: { images: Photo[] }) {
+  const {t}=useLanguage();
   const [i, set] = useState(0),
     ref = useRef<HTMLDialogElement>(null);
   const cycle = (d: number) => set((i + d + images.length) % images.length);
@@ -277,7 +283,7 @@ function Lightbox({ images }: { images: Photo[] }) {
       </div>
       <dialog
         ref={ref}
-        aria-label="Activity photos"
+        aria-label={t("Activity photos")}
         className="atlasViewer"
         onKeyDown={(e) => {
           if (e.key === "ArrowLeft") cycle(-1);
@@ -286,7 +292,7 @@ function Lightbox({ images }: { images: Photo[] }) {
       >
         <button
           className="icon"
-          aria-label="Close"
+          aria-label={t("Close")}
           onClick={() => ref.current?.close()}
         >
           <X />
@@ -302,18 +308,18 @@ function Lightbox({ images }: { images: Photo[] }) {
         <div className="actions">
           <button
             className="icon"
-            aria-label="Previous"
+            aria-label={t("Previous")}
             onClick={() => cycle(-1)}
           >
             <ArrowLeft />
           </button>
           <span aria-live="polite">
             <small>
-              {i + 1} / {images.length}
+              <T>{i + 1}</T> / <T>{images.length}</T>
             </small>
-            {images[i].caption || images[i].alt}
+            <T>{images[i].caption || images[i].alt}</T>
           </span>
-          <button className="icon" aria-label="Next" onClick={() => cycle(1)}>
+          <button className="icon" aria-label={t("Next")} onClick={() => cycle(1)}>
             <ArrowRight />
           </button>
         </div>

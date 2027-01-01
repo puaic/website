@@ -25,7 +25,10 @@ export type Block = {
   text: string;
   value: string;
 };
+export const bilingualFields = ["title","subtitle","highlight","summary","body","category","footer","action","secondary","caption","alt","address","tags","questions"] as const;
+export type BilingualField = typeof bilingualFields[number];
 export type Content = {
+  bn?: Partial<Record<BilingualField, string>>;
   spotlight?: import("./spotlight").Preferences;
   title: string;
   slug: string;

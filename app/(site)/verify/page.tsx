@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { Intro } from "@/components/Sections";
 import { Verify } from "./Verify";
 import Link from "next/link";
@@ -15,26 +16,26 @@ export default async function Page() {
       />
       <div className="split verifyPanels">
         <section className="panel">
-          <h2>Check by Student ID</h2>
-          <p>
+          <h2><T>Check by Student ID</T></h2>
+          <p><T>
             No sign-in is needed. For active members who have consented to public verification, this shows their name and club designation. Email and contact details are never shown.
-          </p>
+          </T></p>
           <Verify self />
         </section>
         <section className="panel">
-          <h2>Check a membership card</h2>
-          <p>
+          <h2><T>Check a membership card</T></h2>
+          <p><T>
             Enter the Membership ID printed on a card, or open its QR link.
             Use the Student ID form to check a member’s name and club designation.
-          </p>
+          </T></p>
           <Verify self={false} />
         </section>
       </div>
-      <p>
-        New to the club? <Link href="/membership">See how to apply</Link>.
+      <p><T>
+        New to the club? </T><Link href="/membership"><T>See how to apply</T></Link><T>.
         An organizer reviews applications and issues Membership IDs after
         approval.
-      </p>
+      </T></p>
     </div>
   );
 }

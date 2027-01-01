@@ -16,6 +16,7 @@ import {
   modules,
   publicPath,
   publicSections,
+  bilingualFields,
 } from "@/lib/cms";
 import { eventSlug } from "@/lib/event-slug";
 import { localTime } from "@/lib/registration";
@@ -301,6 +302,19 @@ export function ContentEditor({
               }}
             />
           </label>
+          {!["committee"].includes(kind) && (
+            <details>
+              <summary>বাংলা content (optional)</summary>
+              <p>Write natural Bangla for the public page. English stays unchanged. Empty fields use the existing translation or English when unavailable.</p>
+              {bilingualFields.filter(field => field === "title" || Boolean(d[field])).map(field => (
+                <label key={field}>বাংলা {field}
+                  <textarea rows={field === "body" || field === "summary" ? 4 : 2}
+                    value={d.bn?.[field] || ""}
+                    onChange={e => patch({bn: {...d.bn, [field]: e.target.value}})} />
+                </label>
+              ))}
+            </details>
+          )}
           {kind === "people" && (
             <label>
               Profile type

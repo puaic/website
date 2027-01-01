@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { useState, useEffect, useRef, createContext, useContext } from "react";
 import {
   ArrowRight,
@@ -129,7 +130,7 @@ export function Indicator() {
   return (
     <a className="heroSignal" href="#spotlight">
       <Activity size={16} />
-      <span>{e.title}</span>
+      <span><T>{e.title}</T></span>
       <ArrowUpRight size={15} />
     </a>
   );
@@ -190,7 +191,7 @@ function Dial({
         <path d="M31 51h11l5-16 7 30 5-14h10" strokeWidth="2" />
       </svg>
       <div>
-        <small>{label}</small>
+        <small><T>{label}</T></small>
         <div className="digits" role="timer" aria-live="off">
           {[
             Math.floor(left / 86400),
@@ -200,7 +201,7 @@ function Dial({
           ].map((n, i) => (
             <div key={i}>
               <b key={n}>{pad(n)}</b>
-              <span>{["Days", "Hours", "Min", "Sec"][i]}</span>
+              <span><T>{["Days", "Hours", "Min", "Sec"][i]}</T></span>
             </div>
           ))}
         </div>
@@ -262,9 +263,9 @@ export function Spotlight() {
   if (!ctx || !p?.enabled || !select) return null;
   if (ctx.data.offline)
     return (
-      <div className="wrap spotEmpty">
-        Live availability is temporarily unavailable.{" "}
-        <Link href="/events">View events</Link>
+      <div className="wrap spotEmpty"><T>
+        Live availability is temporarily unavailable.</T><T>{" "}</T>
+        <Link href="/events"><T>View events</T></Link>
       </div>
     );
   const e = ctx.data.events[idx];
@@ -273,11 +274,11 @@ export function Spotlight() {
       <section className="wrap spotEmpty">
         <Activity />
         <div>
-          <h2>{p.headline}</h2>
-          <p>{p.description}</p>
+          <h2><T>{p.headline}</T></h2>
+          <p><T>{p.description}</T></p>
         </div>
         {p.archive && (
-          <Link href="/events?view=past">Explore past events ↗</Link>
+          <Link href="/events?view=past"><T>Explore past events ↗</T></Link>
         )}
       </section>
     ) : null;
@@ -318,8 +319,8 @@ export function Spotlight() {
     >
       <div className="signalHead">
         <span className="eyebrow">
-          <Activity size={17} /> Event spotlight
-        </span>
+          <Activity size={17} /><T> Event spotlight
+        </T></span>
         <div>
           {count > 1 && (
             <>
@@ -336,12 +337,12 @@ export function Spotlight() {
                 aria-label={stop ? "Resume rotation" : "Pause rotation"}
                 onClick={() => pause(!stop)}
               >
-                {stop ? <Play /> : <Pause />}
+                <T>{stop ? <Play /> : <Pause />}</T>
               </button>
             </>
           )}
-          <Link href="/events">
-            All events <ArrowUpRight size={16} />
+          <Link href="/events"><T>
+            All events </T><ArrowUpRight size={16} />
           </Link>
         </div>
       </div>
@@ -349,11 +350,11 @@ export function Spotlight() {
         <div className="signalCopy">
           <div className="signalStatus">
             <i className={t.live ? "pulse" : ""} />
-            {t.live ? "Happening Now" : e.category}
-            <span>{e.status}</span>
+            <T>{t.live ? "Happening Now" : e.category}</T>
+            <span><T>{e.status}</T></span>
           </div>
-          <h2>{e.title}</h2>
-          <p>{e.description}</p>
+          <h2><T>{e.title}</T></h2>
+          <p><T>{e.description}</T></p>
           <div className="signalFacts">
             <span>
               <CalendarDays />
@@ -362,31 +363,31 @@ export function Spotlight() {
             {e.venue && (
               <span>
                 <MapPin />
-                {e.venue}
+                <T>{e.venue}</T>
               </span>
             )}
-            {e.fee && <span>Fee · {e.fee}</span>}
-            {e.eligibility && <span>Eligibility · {e.eligibility}</span>}
+            {e.fee && <span><T>Fee · </T><T>{e.fee}</T></span>}
+            {e.eligibility && <span><T>Eligibility · </T><T>{e.eligibility}</T></span>}
           </div>
           <div className="signalActions">
             {!ctx.preview && (t.open || wait) && (
               <Link href={link + "/register"} className="btn">
-                {wait ? "Join waitlist" : "Register now"}
+                <T>{wait ? "Join waitlist" : "Register now"}</T>
                 <ArrowRight size={18} />
               </Link>
             )}
             {!ctx.preview && (
-              <Link href={link} className="textLink">
-                View event details <ArrowUpRight size={16} />
+              <Link href={link} className="textLink"><T>
+                View event details </T><ArrowUpRight size={16} />
               </Link>
             )}
           </div>
           {!ctx.preview && (
             <div className="signalLinks">
               <a href={calendar(e)} download={e.slug + ".ics"}>
-                <CalendarPlus size={16} />
+                <CalendarPlus size={16} /><T>
                 Add to calendar
-              </a>
+              </T></a>
               <Share url={link} />
             </div>
           )}
@@ -405,12 +406,12 @@ export function Spotlight() {
               {e.left !== undefined && e.total !== undefined && (
                 <div>
                   <strong>
-                    {e.left} {unit}
-                    {e.left === 1 ? "" : "s"} remaining
-                  </strong>
+                    <T>{e.left}</T> <T>{unit}</T>
+                    <T>{e.left === 1 ? "" : "s"}</T><T> remaining
+                  </T></strong>
                   <span>
-                    {e.total - e.left} / {e.total} booked
-                  </span>
+                    {e.total - e.left} / <T>{e.total}</T><T> booked
+                  </T></span>
                 </div>
               )}
               {e.percent !== undefined && (
@@ -425,17 +426,17 @@ export function Spotlight() {
                   >
                     <i style={{ width: e.percent + "%" }} />
                   </div>
-                  <small>{e.percent}% capacity filled</small>
+                  <small><T>{e.percent}</T><T>% capacity filled</T></small>
                 </>
               )}
-              {e.options?.unlimited && <strong>Unlimited {unit}s</strong>}
-              {e.limited && t.open && <strong>Limited {unit}s</strong>}
+              {e.options?.unlimited && <strong><T>Unlimited </T><T>{unit}</T><T>s</T></strong>}
+              {e.limited && t.open && <strong><T>Limited </T><T>{unit}</T><T>s</T></strong>}
             </div>
           )}
           {t.closing && (
-            <p className="signalUrgent">
-              Registration closes within {p.closing} hours
-            </p>
+            <p className="signalUrgent"><T>
+              Registration closes within </T><T>{p.closing}</T><T> hours
+            </T></p>
           )}
         </div>
       </article>

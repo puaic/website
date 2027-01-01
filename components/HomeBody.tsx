@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { Spotlight, SpotlightProvider, Indicator } from "./Spotlight";
 import { feed } from "@/lib/server/spotlight";
 import { cmsEnabled } from "@/lib/server/cms";
@@ -43,7 +44,7 @@ export async function HomeBody({
       <>
         <div className="between">
           <Title label="Student work" title="Projects" />
-          <Go href="/projects">All projects</Go>
+          <Go href="/projects"><T>All projects</T></Go>
         </div>
         <Feed site={site} kind="projects" limit={3} />
       </>
@@ -52,7 +53,7 @@ export async function HomeBody({
       <>
         <div className="between">
           <Title label="Club activities" title="Gallery" />
-          <Go href="/gallery">Activity gallery</Go>
+          <Go href="/gallery"><T>Activity gallery</T></Go>
         </div>
         <Feed site={site} kind="gallery" limit={2} />
       </>
@@ -93,23 +94,23 @@ export async function HomeBody({
             <Indicator />
             <h1>
               <strong>
-                {d?.title || "Presidency"} {d?.subtitle || "University"}
+                <T>{d?.title || "Presidency"}</T> <T>{d?.subtitle || "University"}</T>
               </strong>
-              <span>{d?.highlight || "AI Club"}</span>
+              <span><T>{d?.highlight || "AI Club"}</T></span>
             </h1>
             <p>
-              {d?.summary ||
-                "Student-led AI learning and research at Presidency University."}
+              <T>{d?.summary ||
+                "Student-led AI learning and research at Presidency University."}</T>
             </p>
             <div className="actions">
               <Link className="btn" href={d?.url || "/events"}>
-                {d?.action || "Explore Events"} <ArrowRight />
+                <T>{d?.action || "Explore Events"}</T> <ArrowRight />
               </Link>
               <Link
                 className="btn secondary"
                 href={d?.destination || "/projects"}
               >
-                {d?.secondary || "Discover Our Projects"} <ArrowUpRight />
+                <T>{d?.secondary || "Discover Our Projects"}</T> <ArrowUpRight />
               </Link>
             </div>
           </div>
@@ -123,24 +124,24 @@ export async function HomeBody({
           ["/membership", "Membership"],
         ].map(([url, name]) => (
           <Link key={url} href={url}>
-            {name}
+            <T>{name}</T>
             <ArrowUpRight aria-hidden />
           </Link>
         ))}
       </nav>
       <div id="explore" className="flow homeFlow">
-        {d?.blocks?.length ? (
+        <T>{d?.blocks?.length ? (
           <section className="homeChapter">
-            <h2>Club updates</h2>
+            <h2><T>Club updates</T></h2>
             <Blocks data={{ ...d, url: undefined }} />
           </section>
-        ) : null}
+        ) : null}</T>
         {order
           .filter((k) => !["news", "history", "research"].includes(k))
           .map((k) =>
             content[k] ? (
               <section key={k} id={k} className="homeChapter">
-                {content[k]}
+                <T>{content[k]}</T>
               </section>
             ) : null,
           )}

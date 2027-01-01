@@ -1,4 +1,6 @@
+import { T } from "@/components/Language";
 import { RichText, inline } from "./RichText";
+import { LocalizedRichText } from "./LocalizedRichText";
 import Link from "@/components/FeedbackLink";
 import { Media } from "./Interactive";
 import { Go, Gallery } from "./Sections";
@@ -38,11 +40,11 @@ export function Blocks({ data: d }: { data: Content }) {
       {d.image && (
         <Picture src={d.image} alt={d.alt || d.title} focus={d.focus} />
       )}
-      {d.body && <RichText text={d.body} />}
+      {d.body && <LocalizedRichText text={d.body} />}
       {d.blocks?.map(({ kind, text, value, caption }, i) => {
         switch (kind) {
           case "heading":
-            return <h2 key={i}>{text}</h2>;
+            return <h2 key={i}><T>{text}</T></h2>;
           case "list":
             return (
               <ul key={i}>
@@ -54,21 +56,21 @@ export function Blocks({ data: d }: { data: Content }) {
           case "link":
             return (
               <Go key={i} href={value}>
-                {text}
+                <T>{text}</T>
               </Go>
             );
           case "faq":
             return (
               <details key={i}>
-                <summary>{text}</summary>
-                <p>{value}</p>
+                <summary><T>{text}</T></summary>
+                <p><T>{value}</T></p>
               </details>
             );
           case "image":
             return caption ? (
               <figure key={i}>
                 <Picture src={value} alt={text} />
-                <figcaption>{caption}</figcaption>
+                <figcaption><T>{caption}</T></figcaption>
               </figure>
             ) : (
               <Picture key={i} src={value} alt={text} />
@@ -77,7 +79,7 @@ export function Blocks({ data: d }: { data: Content }) {
             return <RichText key={i} text={text} />;
         }
       })}
-      {d.url && <Go href={d.url}>{d.action || "Learn more"}</Go>}
+      {d.url && <Go href={d.url}><T>{d.action || "Learn more"}</T></Go>}
     </>
   );
 }
@@ -85,11 +87,11 @@ export function Story({ item }: { item: Publication }) {
   const d = item.data;
   return (
     <article className="wrap inner">
-      {d.category && !/^project spotlight$/i.test(d.category.trim()) && <small>{d.category}</small>}
-      <h1>{d.title}</h1>
-      <p>{d.summary}</p>
+      {d.category && !/^project spotlight$/i.test(d.category.trim()) && <small><T>{d.category}</T></small>}
+      <h1><T>{d.title}</T></h1>
+      <p><T>{d.summary}</T></p>
       <Blocks data={d} />
-      {d.github && <Go href={d.github}>GitHub</Go>}
+      {d.github && <Go href={d.github}><T>GitHub</T></Go>}
     </article>
   );
 }
@@ -119,22 +121,22 @@ export function Feed({
           )}
           <div>
             {d.category && !/^project spotlight$/i.test(d.category.trim()) && (
-              <small>{d.category}</small>
+              <small><T>{d.category}</T></small>
             )}
             <h3>
-              <Link href={publicPath(kind, d.slug)}>{d.title}</Link>
+              <Link href={publicPath(kind, d.slug)}><T>{d.title}</T></Link>
             </h3>
-            <p>{d.summary}</p>
+            <p><T>{d.summary}</T></p>
             {d.tags && (
               <div className="tags">
                 {d.tags.split(",").map((t, i) => (
-                  <span key={i}>{t.trim()}</span>
+                  <span key={i}><T>{t.trim()}</T></span>
                 ))}
               </div>
             )}
             <div className="actions">
-              <Go href={publicPath(kind, d.slug)}>Read more</Go>
-              {d.url && <Go href={d.url}>{d.action || "Learn more"}</Go>}
+              <Go href={publicPath(kind, d.slug)}><T>Read more</T></Go>
+              {d.url && <Go href={d.url}><T>{d.action || "Learn more"}</T></Go>}
             </div>
           </div>
         </article>

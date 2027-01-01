@@ -1,4 +1,5 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
 import { useState } from "react";
 import { validate, type Field } from "@/lib/events";
 const states: Record<string, string> = {
@@ -19,6 +20,7 @@ export function Registration({
   fields: Field[];
   target?: { slug: string; version: number; waitlist?: boolean };
 }) {
+  const {t} = useLanguage();
   const [pending, setPending] = useState(false),
     [reference, confirm] = useState("");
   const [state, choose] = useState("Form");
@@ -33,50 +35,50 @@ export function Registration({
     return (
       <section className="panel" role="status">
         <h2>
-          {target?.waitlist
+          <T>{target?.waitlist
             ? "Waitlist entry received · no seat reserved"
-            : "Registration received"}
+            : "Registration received"}</T>
         </h2>
-        <p>
-          Save your reference <strong>{reference}</strong>. Your request is
+        <p><T>
+          Save your reference </T><strong><T>{reference}</T></strong><T>. Your request is
           pending review. Attendance is confirmed only after approval.
-        </p>
+        </T></p>
       </section>
     );
   return (
     <div>
-      {target ? (
+      <T>{target ? (
         <div className="notice">
-          <strong>How we use your details</strong>
-          <p>
+          <strong><T>How we use your details</T></strong>
+          <p><T>
             Authorized PUAIC organizers use your answers to review eligibility,
             manage attendance and contact you about this event. For a correction
-            or deletion request, email{" "}
-            <a href="mailto:puaic@pu.edu.bd">puaic@pu.edu.bd</a>. This form does
+            or deletion request, email</T><T>{" "}</T>
+            <a href="mailto:puaic@pu.edu.bd"><T>puaic@pu.edu.bd</T></a><T>. This form does
             not apply for club membership.
-          </p>
+          </T></p>
         </div>
       ) : (
         <>
-          <div className="notice demo">
+          <div className="notice demo"><T>
             Development preview only. Use fictional values. Nothing is sent or
             saved.
-          </div>
-          <label>
+          </T></div>
+          <label><T>
             Preview state
-            <select value={state} onChange={(e) => choose(e.target.value)}>
+            </T><select value={state} onChange={(e) => choose(e.target.value)}>
               {["Form", ...Object.keys(states)].map((s) => (
-                <option key={s}>{s}</option>
+                <option key={s} value={s}><T>{s}</T></option>
               ))}
             </select>
           </label>
           {state !== "Form" && (
             <div className="notice" role="status">
-              {states[state]}
+              <T>{states[state]}</T>
             </div>
           )}
         </>
-      )}
+      )}</T>
       <form
         hidden={state !== "Form"}
         method="dialog"
@@ -152,12 +154,12 @@ export function Registration({
             form.querySelector<HTMLElement>('[name="' + first + '"]')?.focus();
         }}
       >
-        <h2>{target ? "Event registration" : "Registration preview"}</h2>
+        <h2><T>{target ? "Event registration" : "Registration preview"}</T></h2>
         <p>
-          {count} of {fields.length} fields completed · * Required
-        </p>
+          <T>{count}</T><T> of </T><T>{fields.length}</T><T> fields completed · * Required
+        </T></p>
         <progress
-          aria-label="Form progress"
+          aria-label={t("Form progress")}
           max={fields.length || 1}
           value={count}
         />
@@ -173,9 +175,9 @@ export function Registration({
           const multiple = ["radio", "checkboxes", "consent"].includes(f.kind);
           return (
             <div className="fieldRow" key={f.id}>
-              {multiple ? (
+              <T>{multiple ? (
                 <fieldset>
-                  <legend>{label}</legend>
+                  <legend><T>{label}</T></legend>
                   {(f.kind === "consent" ? ["I agree"] : f.options || []).map(
                     (o, i) => (
                       <label key={i}>
@@ -186,34 +188,34 @@ export function Registration({
                           }
                           type={f.kind === "radio" ? "radio" : "checkbox"}
                           value={o}
-                        />{" "}
-                        {o}
+                        /><T>{" "}</T>
+                        <T>{o}</T>
                       </label>
                     ),
                   )}
                 </fieldset>
               ) : (
                 <>
-                  <label htmlFor={f.id}>{label}</label>
-                  {f.kind === "textarea" ? (
+                  <label htmlFor={f.id}><T>{label}</T></label>
+                  <T>{f.kind === "textarea" ? (
                     <textarea id={f.id} {...attrs} />
                   ) : f.kind === "select" ? (
                     <select id={f.id} {...attrs}>
-                      <option value="">Choose an option</option>
+                      <option value=""><T>Choose an option</T></option>
                       {f.options?.map((o, i) => (
-                        <option key={i}>{o}</option>
+                        <option key={i} value={o}><T>{o}</T></option>
                       ))}
                     </select>
                   ) : (
                     <input {...attrs} id={f.id} type={f.kind} />
-                  )}
+                  )}</T>
                 </>
-              )}
+              )}</T>
               <div id={f.id + "-hint"}>
-                {f.description && <p>{f.description}</p>}
+                {f.description && <p><T>{f.description}</T></p>}
                 {errors[f.id] && (
                   <p className="error" role="alert">
-                    {errors[f.id]}
+                    <T>{errors[f.id]}</T>
                   </p>
                 )}
               </div>
@@ -221,15 +223,15 @@ export function Registration({
           );
         })}
         <button className="btn" type="submit" disabled={pending}>
-          {target
+          <T>{target
             ? pending
               ? "Submitting…"
               : target.waitlist
                 ? "Join waitlist"
                 : "Submit registration"
-            : "Check answers"}
+            : "Check answers"}</T>
         </button>
-        <p role="status">{message}</p>
+        <p role="status"><T>{message}</T></p>
       </form>
     </div>
   );

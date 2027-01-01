@@ -1,4 +1,6 @@
 "use client";
+import { T } from "@/components/Language";
+import { CheckCircle2 } from "lucide-react";
 import { useState, useEffect, useCallback } from "react";
 import type { publicMember } from "@/lib/members";
 export function Verify({ self }: { self: boolean }) {
@@ -52,6 +54,11 @@ export function Verify({ self }: { self: boolean }) {
       return () => clearTimeout(timer);
     }
   }, [self, lookup]);
+  const success = Boolean(studentResult || result?.active);
+  const unsuccessful = Boolean(result && !result.active) || [
+    "No active public membership could be verified.",
+    "No public membership could be verified.",
+  ].includes(message);
   return (
     <>
       <form
@@ -61,7 +68,7 @@ export function Verify({ self }: { self: boolean }) {
         }}
       >
         <label>
-          {self ? "Student ID" : "Membership ID or QR token"}
+          <T>{self ? "Student ID" : "Membership ID or QR token"}</T>
           <input
             required
             autoComplete="off"
@@ -75,27 +82,33 @@ export function Verify({ self }: { self: boolean }) {
             }}
           />
         </label>
-        <button className="btn" disabled={busy}>
+        <button className="btn" disabled={busy}><T>
           Verify membership
-        </button>
+        </T></button>
       </form>
-      <div role="status" className={studentResult ? "verificationResult panel" : undefined}>
-        <p>{message}</p>
+      <div role="status" className={success ? "verificationResult verifiedSuccess" : unsuccessful ? "verificationResult verifiedFailure" : result ? "verificationResult panel" : undefined}>
+        {success && (
+          <div className="verifiedBadge">
+            <CheckCircle2 size={30} aria-hidden />
+            <strong><T>Congratulations!</T></strong>
+          </div>
+        )}
+        {message && <p><T>{message}</T></p>}
         {studentResult && (
           <div>
-            <h3>{studentResult.name}</h3>
-            <p>{studentResult.role}</p>
+            <h3><T>{studentResult.name}</T></h3>
+            <p><T>{studentResult.role}</T></p>
           </div>
         )}
         {result && (
           <>
-            <h3>{result.name}</h3>
+            <h3><T>{result.name}</T></h3>
             <p>
-              {[result.student, result.department, result.term, result.role]
+              <T>{[result.student, result.department, result.term, result.role]
                 .filter(Boolean)
-                .join(" · ")}
+                .join(" · ")}</T>
             </p>
-            <strong>{result.active ? "Active" : "Inactive"}</strong>
+            <strong><T>{result.active ? "Active" : "Inactive"}</T></strong>
           </>
         )}
       </div>

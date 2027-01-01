@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import Link from "@/components/FeedbackLink";
 import { ArrowUpRight } from "lucide-react";
 import {
@@ -19,7 +20,7 @@ export function Academic({ p }: { p: Profile }) {
   return info.length ? (
     <div className="academic">
       {info.map((line) => (
-        <span key={line}>{line}</span>
+        <span key={line}><T>{line}</T></span>
       ))}
     </div>
   ) : null;
@@ -29,14 +30,14 @@ export function ProfileCard({ person: p }: { person: Profile }) {
     <Link className="person" href={profilePath(p)}>
       <Monogram person={p} />
       <div className="personInfo">
-        <small>{p.clubRole}</small>
-        <h3>{p.fullName}</h3>
+        <small><T>{p.clubRole}</T></small>
+        <h3><T>{p.fullName}</T></h3>
         <Academic p={p} />
         {p.profileType === "student" && (
-          <span className="term">{p.committeeTerm}</span>
+          <span className="term"><T>{p.committeeTerm}</T></span>
         )}
-        <span className="view">
-          View profile <ArrowUpRight size={16} />
+        <span className="view"><T>
+          View profile </T><ArrowUpRight size={16} />
         </span>
       </div>
     </Link>
@@ -55,9 +56,9 @@ export function PeoplePreview({
   return (
     <>
       <div className="between">
-        <h2>Meet our people</h2>
-        <Link className="textLink" href="/people">
-          Full directory <ArrowUpRight size={18} />
+        <h2><T>Meet our people</T></h2>
+        <Link className="textLink" href="/people"><T>
+          Full directory </T><ArrowUpRight size={18} />
         </Link>
       </div>
       <div className="previewPeople">
@@ -78,15 +79,15 @@ export function Directory({
         <nav aria-label="Committee terms" className="actions">
           {terms.map((term) => (
             <a className="textLink" key={term} href={"#term-" + term}>
-              {term}
+              <T>{term}</T>
             </a>
           ))}
         </nav>
       )}
       {terms.map((term, i) => (
         <div id={"term-" + term} key={term}>
-          {i === 1 && <h2>Previous committees</h2>}
-          {i > 0 && <h2>{term}</h2>}
+          {i === 1 && <h2><T>Previous committees</T></h2>}
+          {i > 0 && <h2><T>{term}</T></h2>}
           {groups.map((g, n) => {
             const rows = directory.filter(
               (r) => r.committeeTerm === term && r.category === g,
@@ -101,11 +102,11 @@ export function Directory({
                 <div className="rosterTitle">
                   <div>
                     {n === 1 && (
-                      <div className="eyebrow">Executive Panel · {term}</div>
+                      <div className="eyebrow"><T>Executive Panel · </T><T>{term}</T></div>
                     )}
-                    <h2>{g}</h2>
+                    <h2><T>{g}</T></h2>
                   </div>
-                  {n !== 1 && <span className="mono">{term}</span>}
+                  {n !== 1 && <span className="mono"><T>{term}</T></span>}
                 </div>
                 <div className="personGrid">
                   {rows.map((p) => (

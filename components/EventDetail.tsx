@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { Pattern } from "@/components/Pattern";
 import Link from "@/components/FeedbackLink";
 import { Share } from "@/components/EventTools";
@@ -29,25 +30,25 @@ export function EventDetail({
   return (
     <div className="wrap inner">
       {process.env.NODE_ENV === "development" && e.slug === "demo-workshop" && (
-        <div className="notice demo">
+        <div className="notice demo"><T>
           Development preview · Fictional event and dates
-        </div>
+        </T></div>
       )}
       <div className="eventHead">
         <div>
-          <Go href="/events">All events</Go>
-          <h1>{e.title}</h1>
+          <Go href="/events"><T>All events</T></Go>
+          <h1><T>{e.title}</T></h1>
           <small>
-            {e.category} ·{" "}
-            {phase(e) === "Past"
+            <T>{e.category}</T> ·<T>{" "}</T>
+            <T>{phase(e) === "Past"
               ? e.archived
                 ? "Archived"
                 : "Completed"
-              : phase(e)}
+              : phase(e)}</T>
           </small>
         </div>
         <div className="visual banner">
-          {e.options?.poster ? (
+          <T>{e.options?.poster ? (
             <Media
               src={e.options.poster}
               alt={e.options.alt || e.title}
@@ -63,54 +64,54 @@ export function EventDetail({
             <Media src={e.image} alt={e.title} priority />
           ) : (
             <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
-          )}
+          )}</T>
         </div>
       </div>
       <div className="eventBody">
         <article>
-          <h2>Event overview</h2>
-          <p>{e.description}</p>
-          {e.notice && <Go href={e.notice}>Original notice (PDF)</Go>}
+          <h2><T>Event overview</T></h2>
+          <p><T>{e.description}</T></p>
+          {e.notice && <Go href={e.notice}><T>Original notice (PDF)</T></Go>}
           {e.speakers && (
             <>
-              <h3>Speakers</h3>
-              <p>{e.speakers.join(", ")}</p>
+              <h3><T>Speakers</T></h3>
+              <p><T>{e.speakers.join(", ")}</T></p>
             </>
           )}
           {e.schedule && (
             <>
-              <h3>Schedule · Dhaka</h3>
+              <h3><T>Schedule · Dhaka</T></h3>
               {e.schedule.map((s) => (
-                <p key={s}>{s}</p>
+                <p key={s}><T>{s}</T></p>
               ))}
             </>
           )}
           {e.faq && (
             <>
-              <h3>Questions</h3>
+              <h3><T>Questions</T></h3>
               {e.faq.map(([q, a]) => (
                 <details key={q}>
-                  <summary>{q}</summary>
-                  <p>{a}</p>
+                  <summary><T>{q}</T></summary>
+                  <p><T>{a}</T></p>
                 </details>
               ))}
             </>
           )}
           {feature && (
             <section>
-              <h2>{feature.title}</h2>
-              <p>{feature.summary}</p>
+              <h2><T>{feature.title}</T></h2>
+              <p><T>{feature.summary}</T></p>
               <Blocks
                 data={{
                   ...feature,
                   image: e.options?.poster ? feature.image : undefined,
                 }}
               />
-              {feature.image && feature.caption && <p>{feature.caption}</p>}
+              {feature.image && feature.caption && <p><T>{feature.caption}</T></p>}
               {feature.achievements && (
                 <>
-                  <h3>Achievements</h3>
-                  <p>{feature.achievements}</p>
+                  <h3><T>Achievements</T></h3>
+                  <p><T>{feature.achievements}</T></p>
                 </>
               )}
             </section>
@@ -118,28 +119,28 @@ export function EventDetail({
           {!preview && <Share />}
         </article>
         <aside className="panel">
-          <small>{status}</small>
+          <small><T>{status}</T></small>
           <dl>
             {details.map(
               ([key, value]) =>
                 value != null && (
                   <div key={key}>
-                    <dt>{key}</dt>
-                    <dd>{value}</dd>
+                    <dt><T>{key}</T></dt>
+                    <dd><T>{value}</T></dd>
                   </div>
                 ),
             )}
           </dl>
           {!preview && status === "Fully booked" && e.options?.waitlist && (
-            <Link className="btn" href={"/events/" + e.slug + "/register"}>
+            <Link className="btn" href={"/events/" + e.slug + "/register"}><T>
               Join waitlist
-            </Link>
+            </T></Link>
           )}
           {!preview && status === "Registration open" && (
             <Link className="btn" href={"/events/" + e.slug + "/register"}>
-              {e.slug === "demo-workshop"
+              <T>{e.slug === "demo-workshop"
                 ? "Preview registration"
-                : "Register for this event"}
+                : "Register for this event"}</T>
             </Link>
           )}
         </aside>
