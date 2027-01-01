@@ -15,6 +15,10 @@ export const metadata = {
   title: "Event administration",
   robots: { index: false, follow: false },
 };
+function demoCampaignWindow() {
+  const now=Date.now();
+  return {start:new Date(now-60000).toISOString(),end:new Date(now+18*86400000).toISOString()};
+}
 export default async function AdminPreview({
   params,
   searchParams,
@@ -69,6 +73,14 @@ export default async function AdminPreview({
       </>
     );
   if (process.env.NODE_ENV !== "development") notFound();
+  if (requested === "home-campaign-preview") {
+    const {HomeBody} = await import("@/components/HomeBody");
+    const {SiteFrame} = await import("@/components/SiteFrame");
+    const {published} = await import("@/lib/server/cms");
+    const baseline=await published();
+    const site={...baseline,items:[...baseline.items,{id:"demo-membership",kind:"campaign" as const,data:{title:"Membership Campaign - preview",slug:"demo-membership",...demoCampaignWindow(),summary:"Design preview only"}}]};
+    return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><HomeBody site={site} preview/></SiteFrame></>;
+  }
   if (requested === "membership-preview") {
     const {PageBody} = await import("@/components/PageBody");
     const {SiteFrame} = await import("@/components/SiteFrame");

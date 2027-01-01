@@ -1986,3 +1986,16 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
 /* A small radius softens archive cards without changing their layout. */
 .atlas .eventRow { border-radius:10px; }
 .atlas .eventRow .eventCover { border-radius:7px; }
+
+/* Membership campaign uses a balanced border instead of a left accent stripe. */
+.atlas .campaignSpotlight .campaignPanel{
+  border:1px solid #354a79;
+  border-radius:12px;
+}
+
+@media(max-width:580px){
+  .atlas .campaignSpotlight .campaignPanel .signalCopy{display:contents}
+  .atlas .campaignSpotlight .signalActions{order:8;margin-top:4px;justify-content:flex-start}
+  .atlas .campaignSpotlight .signalActions .btn{width:auto;max-width:100%;min-height:44px;padding:10px 15px;font-size:14px;gap:7px}
+  .atlas .campaignSpotlight .signalPanel h2{font-size:clamp(24px,7.2vw,32px);margin:0;line-height:1.15}
+}

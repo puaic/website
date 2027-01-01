@@ -120,7 +120,6 @@ export async function HomeBody({
           </div>
         </div>
       </section>
-      <RegistrationSpotlights />
       <nav className="atlasIndex wrap" aria-label="Explore the club">
         {[
           ["/people", "People"],
@@ -133,6 +132,7 @@ export async function HomeBody({
           </Link>
         ))}
       </nav>
+      <RegistrationSpotlights />
       <div id="explore" className="flow homeFlow">
         <T>{d?.blocks?.length ? (
           <section className="homeChapter">

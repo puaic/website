@@ -21,6 +21,10 @@ test("home adds only live registration cards under the hero; dual layout and exp
   await nextFeed();
   const membership = page.locator(".campaignSpotlight");
   await expect(membership.getByText("QA membership intake")).toBeVisible();
+  await expect(membership.locator(".signalHead")).toHaveCount(0);
+  await expect(membership.locator(".campaignPanel")).toHaveCSS("border-left-width","1px");
+  await expect(membership.locator(".campaignPanel")).toHaveCSS("border-top-left-radius","12px");
+  expect(await page.locator(".atlasIndex").evaluate(el=>!!(el.compareDocumentPosition(document.querySelector(".campaignSpotlight")!) & Node.DOCUMENT_POSITION_FOLLOWING))).toBeTruthy();
   await expect(membership.getByRole("link", {name:"Apply for membership"})).toHaveAttribute("href","/membership#membership-application");
   await expect(page.locator("#spotlight")).toHaveCount(0);
   await expect(membership.locator(".digits b")).toHaveCount(4);
