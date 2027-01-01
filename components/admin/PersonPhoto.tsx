@@ -28,7 +28,13 @@ export function PersonPhoto({
           kind: "people",
           id: current.id,
           version: current.version,
-          data: { ...current.data, image: image.id, alt: image.alt },
+          data: {
+            ...current.data,
+            image: image.id,
+            alt: image.alt,
+            focus: undefined,
+            portraitZoom: undefined,
+          },
         }),
       });
       const result = await response.json();
@@ -37,7 +43,13 @@ export function PersonPhoto({
       setCurrent({
         ...current,
         version: result.version,
-        data: { ...current.data, image: image.id, alt: image.alt },
+        data: {
+          ...current.data,
+          image: image.id,
+          alt: image.alt,
+          focus: undefined,
+          portraitZoom: undefined,
+        },
       });
       setImage(undefined);
       setMessage(

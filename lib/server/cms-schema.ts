@@ -67,6 +67,7 @@ const schema = z
     image: image.optional(),
     caption: line.optional(),
     alt: line.optional(),
+    portraitZoom: z.number().int().min(100).max(250).multipleOf(10).optional(),
     focus: z
       .string()
       .regex(/^(?:100|[0-9]{1,2})% (?:100|[0-9]{1,2})%$/)

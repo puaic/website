@@ -14,8 +14,15 @@ export async function isolateMedia() {
   process.env.MEDIA_SECRET = randomBytes(32).toString("hex");
   const original = globalThis.fetch;
   const image = await sharp({
-    create: { width: 40, height: 40, channels: 3, background: "#4174ab" },
+    create: { width: 320, height: 400, channels: 3, background: "#4174ab" },
   })
+    .composite([
+      {
+        input: Buffer.from(
+          '<svg width="320" height="400"><circle cx="160" cy="140" r="75" fill="#addeed"/><circle cx="160" cy="365" r="140" fill="#addeed"/></svg>',
+        ),
+      },
+    ])
     .webp()
     .toBuffer();
   const resource = {
@@ -135,19 +142,65 @@ export async function checkPortrait(page: Page) {
   assert.equal(req.headers()["content-type"], "image/webp");
   const sentBytes = Number(await req.headerValue("content-length"));
   assert(sentBytes > 0 && sentBytes <= 3_000_000);
-  console.log("Photo bytes before and after compression", big.length, sentBytes);
+  console.log(
+    "Photo bytes before and after compression",
+    big.length,
+    sentBytes,
+  );
   await expect(page.locator(".profileSample img")).toHaveCount(1);
   await page.getByText("Crop to portrait before upload").click();
   await page
     .locator('input[type="file"]')
     .setInputFiles(await photo("portrait", "#ae7711"));
+  const firstPhoto = await page
+    .locator(".profileSample img")
+    .getAttribute("src");
   await page.getByRole("button", { name: "Apply crop" }).click();
+  await expect(page.locator(".profileSample img")).not.toHaveAttribute(
+    "src",
+    firstPhoto!,
+  );
+  await expect(
+    page.locator(".focusZoom").getByRole("button", { name: "Zoom in" }),
+  ).toBeEnabled();
   const portrait = page.locator(".profileSample img");
   await expect(portrait).toHaveAttribute("src", /\/api\/media\//);
   await portrait.scrollIntoViewIfNeeded();
   await expect
     .poll(() => portrait.evaluate((i) => (i as HTMLImageElement).naturalWidth))
     .toBeGreaterThan(0);
+  const surface = page.locator(".focusSurface");
+  await expect(surface.locator("img")).toHaveJSProperty("complete", true);
+  await surface.click({ trial: true });
+  const box = (await surface.boundingBox())!;
+  await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2);
+  await page.mouse.down();
+  await page.mouse.move(box.x + box.width * 0.25, box.y + box.height * 0.75);
+  await page.mouse.up();
+  await expect(portrait).toHaveCSS("object-position", "25% 75%");
+  await surface.press("ArrowRight");
+  await expect(portrait).toHaveCSS("object-position", "26% 75%");
+  await expect(portrait).toHaveCSS("transform", "matrix(1.1, 0, 0, 1.1, 0, 0)");
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 840 });
+    await page
+      .locator(".portraitEditor")
+      .screenshot({ path: `test-results/portal/focus-${width}.png` });
+    assert(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth,
+      ),
+    );
+  }
+  await page
+    .locator(".focusZoom")
+    .getByRole("button", { name: "Reset" })
+    .click();
+  await expect(portrait).toHaveCSS("object-position", "50% 35%");
+  await expect(portrait).toHaveCSS("transform", "none");
+  await page.getByRole("button", { name: "Zoom in", exact: true }).click();
+  await expect(page.locator(".focusZoom")).toContainText("110%");
+  await surface.press("ArrowDown");
   await page
     .locator(".profileSample")
     .screenshot({ path: "test-results/portal/card-mobile.png" });
@@ -160,6 +213,7 @@ export async function checkPortrait(page: Page) {
   await expect(
     page.getByLabel("Image description", { exact: true }),
   ).toHaveValue("Imported fixture");
+  await expect(portrait).toHaveCSS("object-position", "50% 35%");
   page.once("dialog", (d) => d.accept());
   await page.getByRole("button", { name: "Remove photo" }).click();
   await expect(portrait).toHaveCount(0);

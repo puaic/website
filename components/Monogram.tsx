@@ -36,7 +36,15 @@ export function Monogram({
           }
           alt={large ? p.fullName : ""}
           fill
-          style={{ objectPosition: p.imagePosition || "50% 35%" }}
+          style={{
+            objectPosition: p.imagePosition || "50% 35%",
+            ...(p.portraitZoom && p.portraitZoom > 100
+              ? {
+                  transformOrigin: p.imagePosition || "50% 35%",
+                  transform: `scale(${p.portraitZoom / 100})`,
+                }
+              : {}),
+          }}
           sizes={
             thumbnail
               ? "44px"
