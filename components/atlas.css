@@ -1999,3 +1999,22 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   .atlas .campaignSpotlight .signalActions .btn{width:auto;max-width:100%;min-height:44px;padding:10px 15px;font-size:14px;gap:7px}
   .atlas .campaignSpotlight .signalPanel h2{font-size:clamp(24px,7.2vw,32px);margin:0;line-height:1.15}
 }
+
+/* Homepage value proposition: concise, actionable paths, not generic mission boxes. */
+.atlas .homeFlow>#about{padding-block:clamp(22px,3.4vw,38px)}
+.atlas .homeValueHead{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.atlas .homeValueHead h2{font-size:clamp(25px,3vw,43px);line-height:1.12;margin:0 0 5px;letter-spacing:-.04em;color:#112a52}
+.atlas .homeValueHead p{font-size:15px;color:#40597c;margin:0}
+.atlas .homeValueGrid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.atlas .homeValueCard{--path-color:#2b53b2;--path-bg:#e4edff;display:flex;align-items:flex-start;gap:14px;padding:18px 16px;min-width:0;border:1px solid #cbd9ed;border-radius:12px;background:#fff;color:#183355;transition:border-color .15s,background .15s}
+.atlas .homeValueCard[data-tone="1"]{--path-color:#245f85;--path-bg:#dfeef6}.atlas .homeValueCard[data-tone="2"]{--path-color:#1d776c;--path-bg:#dff3ee}
+.atlas .homeValueCard:hover,.atlas .homeValueCard:focus-visible{border-color:var(--path-color);background:#f8fbff}
+.atlas .homeValueIcon{flex:0 0 40px;display:grid;place-items:center;width:40px;height:40px;background:var(--path-bg);color:var(--path-color);border-radius:9px}
+.atlas .homeValueCard>div{min-width:0;display:flex;flex-direction:column;gap:6px;align-self:stretch}
+.atlas .homeValueCard h3{font:750 clamp(17px,1.65vw,22px)/1.25 var(--sans);margin:0;color:#183355;letter-spacing:-.025em}
+.atlas .homeValueCard p{font-size:14px;line-height:1.45;margin:0;color:#40597c}
+.atlas .homeValueAction{display:flex;align-items:center;gap:6px;color:var(--path-color);font-size:13px;font-weight:700;margin-top:auto;padding-top:4px}
+@media(max-width:800px){.atlas .homeValueGrid{grid-template-columns:minmax(0,1fr);gap:9px}.atlas .homeValueCard{padding:13px;gap:12px}.atlas .homeValueHead{margin-bottom:12px}.atlas .homeValueHead h2{font-size:25px}.atlas .homeValueCard p{font-size:13px}}
+@media(prefers-reduced-motion:reduce){.atlas .homeValueCard{transition:none}}
+
+@media(max-width:480px){.atlas .homeValueHead{gap:6px}.atlas .homeValueHead h2{font-size:24px}.atlas .homeValueCard{padding:11px;gap:10px}.atlas .homeValueCard>div{gap:4px}.atlas .homeValueIcon{width:35px;height:35px;flex-basis:35px}.atlas .homeValueAction{padding-top:2px}}

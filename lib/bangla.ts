@@ -470,6 +470,14 @@ Club role|ক্লাবের পদ
 Member|সদস্য
 Member ID|Membership ID
 Congratulations!|অভিনন্দন!
+Learn. Build. Belong.|শিখো। তৈরি করো। যুক্ত হও।
+Find your next step at PUAIC.|পিইউএআইসিতে নিজের পরবর্তী পদক্ষেপ খুঁজে নাও।
+Hands-on Python and machine learning workshops.|হাতে-কলমে পাইথন ও মেশিন লার্নিং ওয়ার্কশপ।
+Build something real|বাস্তব কিছু তৈরি করো
+Train models and solve practical problems.|মডেল প্রশিক্ষণ ও বাস্তব সমস্যার সমাধান।
+See student projects|ছাত্রদের প্রকল্প দেখো
+Find your team|নিজের দল খুঁজে নাও
+Meet peers, share ideas and organize events.|সহপাঠীদের সঙ্গে পরিচয়, ধারণা বিনিময় ও আয়োজন।
 `;
 const curated = Object.fromEntries(pairs.trim().split("\n").map(line=>{const i=line.indexOf("|");return [normalizeCopy(line.slice(0,i)),line.slice(i+1)];})) as Record<string,string>;
 export function translateCopy(value:string, extra:Record<string,string> = {}):string {
