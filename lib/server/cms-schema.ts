@@ -49,6 +49,18 @@ const schema = z
       membersPlus: z.boolean(),
       eventsPlus: z.boolean(),
     }).strict().optional(),
+    communityStats: z.object({
+      founded: z.number().int().min(1900).max(2100).nullable(),
+      followers: z.number().int().min(0).max(100000000),
+      globalRank: z.number().int().min(1).max(100000000).nullable(),
+      globalCompetition: line,
+      nationalRank: z.number().int().min(1).max(100000000).nullable(),
+      nationalCompetition: line,
+    }).strict().superRefine((v, ctx) => {
+      for (const [rank, competition] of [["globalRank", "globalCompetition"], ["nationalRank", "nationalCompetition"]] as const) {
+        if (v[rank] !== null && !v[competition]) ctx.addIssue({ code:"custom", path:[competition], message:"Identify the competition for this ranking." });
+      }
+    }).optional(),
     spotlight: z
       .object({
         enabled: z.boolean(),
@@ -165,6 +177,7 @@ export function validateContent(kind: Kind, input: unknown) {
       "Check " + result.error.issues[0].path.join(".") + " and try again.",
     );
   const d = result.data;
+  if (d.communityStats && kind !== "home") throw new Problem("Community statistics belong to the homepage editor.");
   if (d.clubStats && kind !== "home") throw new Problem("Club statistics belong to the homepage.");
   if (Buffer.byteLength(JSON.stringify(d)) > 48000)
     throw new Problem("This item is too large.");

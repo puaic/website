@@ -1,6 +1,22 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+Campus location|ক্যাম্পাসের অবস্থান
+Get directions|যাওয়ার পথ দেখুন
+Contact information|যোগাযোগের তথ্য
+Campus address|ক্যাম্পাসের ঠিকানা
+Official email|অফিশিয়াল ইমেইল
+Connect with us|আমাদের সঙ্গে যুক্ত হন
+About community statistics|কমিউনিটির পরিসংখ্যান
+Our community at a glance|এক নজরে আমাদের কমিউনিটি
+Official establishment|আনুষ্ঠানিক প্রতিষ্ঠা
+Community followers|কমিউনিটি ফলোয়ার
+Club-reported social community|ক্লাবের দেওয়া সামাজিক যোগাযোগমাধ্যমের হিসাব
+Global ranking|আন্তর্জাতিক র‍্যাঙ্কিং
+National ranking|জাতীয় র‍্যাঙ্কিং
+Global competition name|আন্তর্জাতিক প্রতিযোগিতার নাম
+National competition name|জাতীয় প্রতিযোগিতার নাম
+Committee and registered member numbers are shared with Homepage statistics. Leave rankings empty until confirmed.|কমিটি ও নিবন্ধিত সদস্যের সংখ্যা হোমপেজের পরিসংখ্যান থেকে নেওয়া হয়। নিশ্চিত না হওয়া পর্যন্ত র‍্যাঙ্কিং খালি রাখুন।
 Skip to content|মূল বিষয়ে যান
 Home|হোম
 About|পরিচিতি
