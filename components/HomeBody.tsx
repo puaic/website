@@ -18,6 +18,16 @@ import { Feed, Blocks } from "./Editorial";
 import { roster } from "@/lib/roster";
 import type { SiteData } from "@/lib/server/cms";
 import { publicEvents } from "@/lib/public-event";
+const chapterLabels: Record<string, string> = {
+  about: "About the club",
+  areas: "What we learn",
+  events: "Events & workshops",
+  projects: "Projects & student work",
+  research: "Research & innovation",
+  gallery: "Club in pictures",
+  people: "Club leadership",
+  membership: "Get involved",
+};
 export async function HomeBody({
   site,
   events,
@@ -40,7 +50,15 @@ export async function HomeBody({
           .map((i) => i.data.slug)}
       />
     ),
-    projects: <Feed site={site} kind="projects" limit={3} />,
+    projects: site.items.some((i) => i.kind === "projects") && (
+      <>
+        <div className="between">
+          <Title label="Student work" title="Projects" />
+          <Go href="/projects">All projects</Go>
+        </div>
+        <Feed site={site} kind="projects" limit={3} />
+      </>
+    ),
     research: <Research />,
     gallery: site.items.some((i) => i.kind === "gallery") && (
       <>
@@ -122,9 +140,10 @@ export async function HomeBody({
           </Link>
         ))}
       </nav>
-      <div id="explore" className="wrap flow">
+      <div id="explore" className="flow homeFlow">
         {d?.blocks?.length ? (
-          <section>
+          <section className="homeChapter">
+            <div className="chapterLabel">Club updates</div>
             <Blocks data={{ ...d, url: undefined }} />
           </section>
         ) : null}
@@ -132,7 +151,8 @@ export async function HomeBody({
           .filter((k) => k !== "news")
           .map((k) =>
             content[k] ? (
-              <section key={k} id={k}>
+              <section key={k} id={k} className="homeChapter">
+                <div className="chapterLabel">{chapterLabels[k]}</div>
                 {content[k]}
               </section>
             ) : null,
