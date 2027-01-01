@@ -4,7 +4,7 @@ export const email = "puaic@pu.edu.bd";
 export const pages = {
   about: [
     "About PUAIC",
-    "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University.",
+    "We are Presidency University’s AI Club, a student community where you can learn artificial intelligence, meet teammates, build projects and put your ideas into practice.",
   ],
   people: [
     "People",
@@ -52,37 +52,37 @@ export const topics = [
   [
     "Machine learning",
     "How can a model learn from examples?",
-    "Compare predictions with known outcomes, then look for the patterns behind the errors.",
+    "Machine learning teaches a computer to spot patterns in examples and make predictions on new data. For instance, a model can learn from past passenger records to predict an outcome.",
   ],
   [
     "Deep learning",
     "What happens inside a neural network?",
-    "Trace how layers transform simple inputs into useful representations.",
+    "Deep learning uses layers of simple calculations to learn from complex information such as pictures, speech and text. We explore how these layers work together.",
   ],
   [
     "Computer vision",
     "How does a computer read an image?",
-    "Explore edges, textures and shapes, then see how a change in lighting affects recognition.",
+    "Computer vision helps a computer recognize objects in photos or videos. Try changing the lighting or camera angle and see how recognition changes.",
   ],
   [
     "Natural language processing",
     "How can a model use context?",
-    "Investigate how sentences are broken into tokens and how the same word can carry different meanings.",
+    "Natural language processing helps computers work with human language, such as understanding a question or identifying the topic of a message in Bangla or English.",
   ],
   [
     "Data science",
     "What can a dataset hide?",
-    "Check missing values, sample bias and outliers before drawing conclusions.",
+    "Data science means collecting, cleaning and exploring data to answer a real question. Charts and careful checks help us understand what the numbers actually say.",
   ],
   [
     "Generative AI",
     "How do models create new material?",
-    "Study how sampling and prompts affect generated text, images and code.",
+    "Generative AI can create text, images or code from instructions. We can try different prompts and check whether the results are useful and accurate.",
   ],
   [
     "Robotics",
     "How can a machine respond to its surroundings?",
-    "Connect perception, planning and feedback to explore intelligent systems.",
+    "Robotics connects software, sensors and machines. Explore how a robot observes its surroundings and uses that information to decide what to do next.",
   ],
 ];
 export type Project = {

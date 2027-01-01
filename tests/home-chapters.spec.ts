@@ -47,6 +47,12 @@ test("homepage chapters are distinct and gallery remains compact, responsive and
       ),
       String(width),
     ).toBe(true);
+    if (width <= 760) {
+      const tiles = await page.locator(".atlasIndex a").evaluateAll(nodes =>
+        nodes.map(n => ({ top: n.getBoundingClientRect().top, whiteSpace: getComputedStyle(n).whiteSpace, fits: n.scrollWidth <= n.clientWidth + 1 })));
+      expect(new Set(tiles.map(t => t.top)).size).toBe(1);
+      expect(tiles.every(t => t.whiteSpace === "nowrap" && t.fits)).toBe(true);
+    }
     const photos = page.locator("#gallery .article .banner");
     for (const photo of await photos.all()) {
       const box = await photo.boundingBox();
