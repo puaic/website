@@ -12,7 +12,6 @@ import {
   Play,
   CalendarDays,
   Activity,
-  Users,
 } from "lucide-react";
 import { clock, type FeedData, type Active } from "@/lib/spotlight";
 import { date } from "@/lib/events";
@@ -260,23 +259,19 @@ export function RegistrationSpotlights() {
     <div className={"registrationSpotlights wrap" + (hasEvents ? " registrationsDual" : "")}>
       {hasEvents && <Spotlight />}
       <section className="spotlight campaignSpotlight" aria-label="Membership recruitment">
-        <div className="signalHead">
-          <span className="eyebrow"><Users size={17} /><T>Membership recruitment</T></span>
-          <div><Link href="/membership"><T>Membership</T><ArrowUpRight size={16} /></Link></div>
-        </div>
         {campaigns.map(c => (
           <article className="signalPanel campaignPanel" key={c.slug}>
-            <div>
+            <div className="signalCopy">
               <div className="signalStatus"><i className="pulse" /><T>Applications open</T></div>
               <h2><T>{c.title}</T></h2>
               <div className="signalFacts">
                 <span><CalendarDays /><T>Application deadline</T>: {date(c.end)}</span>
               </div>
-              {!ctx.preview && <div className="signalActions">
-                <Link className="btn" href="/membership#membership-application">
+              <div className="signalActions">
+                {ctx.preview ? <button type="button" className="btn" disabled><T>Apply for membership</T><ArrowRight size={18}/></button> : <Link className="btn" href="/membership#membership-application">
                   <T>Apply for membership</T><ArrowRight size={18} />
-                </Link>
-              </div>}
+                </Link>}
+              </div>
             </div>
             <Dial target={Date.parse(c.end)} now={base} label="Applications close in" />
           </article>
