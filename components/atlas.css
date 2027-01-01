@@ -821,7 +821,7 @@
     border-radius: 8px;
   }
   & .photos img {
-    object-fit: contain;
+    object-fit: cover;
   }
   & .photoExpand {
     position: absolute;
