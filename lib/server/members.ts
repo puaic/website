@@ -1,5 +1,5 @@
 import "server-only";
-import { randomUUID, createHash } from "node:crypto";
+import { randomUUID, createHash, createHmac } from "node:crypto";
 import { z } from "zod";
 import { Problem, rows, transaction, verifiedTarget, type SQL } from "./db";
 import { audit } from "./store";
@@ -140,10 +140,13 @@ export async function manage(actor: Actor, input: unknown) {
   if (!parsed.success)
     throw new Problem("Check the member fields and selection.");
   const a = parsed.data;
+  // Club roster operations use the same authenticated owner session as manual
+  // member creation and approval. Private university directory and membership
+  // credentials retain separate step-up authentication.
   if (
-    (a.action === "list" && a.format) ||
-    a.action === "card" ||
-    (a.action === "importSimple" && a.confirm)
+    (a.action === "list" && a.directory && a.format) ||
+    (a.action === "import" && a.directory && a.confirm) ||
+    a.action === "card"
   )
     requireFresh(actor);
   await verifiedTarget();
@@ -277,8 +280,10 @@ export async function manage(actor: Actor, input: unknown) {
         plan.filter((r) => !r.old && r.phone === null).length +
         " new members without phone.";
       const counts = "n=" + plan.filter(r => !r.old).length + ";s=" + plan.filter(r => r.old && !r.fillPhone).length + ";f=" + plan.filter(r => r.fillPhone).length + ";c=" + plan.filter(r => r.conflict).length;
-      const digest = createHash("sha256")
-        .update(JSON.stringify([plan, a.term, a.consent, a.allowMissingPhone, a.fillMissingPhone]))
+      // Authenticate the exact preview (including consent and matched records)
+      // with a server-only key, bound to the owner who requested it.
+      const digest = createHmac("sha256", process.env.AUTH_SECRET!)
+        .update(JSON.stringify(["approved-roster-v2", actor.id, plan, a.term, a.consent, a.allowMissingPhone, a.fillMissingPhone]))
         .digest("hex");
       if (!a.confirm) {
         await audit(c, actor, "members.preview-approved", counts);

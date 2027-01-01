@@ -146,7 +146,7 @@ test("isolated membership lifecycle", async (t) => {
   await cmd({ ...dir, confirm: (await cmd(dir)).digest });
   assert.equal((await cmd({ ...list, q: "dir" + email })).items?.length, 0);
   await assert.rejects(
-    manage({ ...actor, fresh: false }, { ...list, format: "csv" }),
+    manage({ ...actor, fresh: false }, { ...list, directory: true, format: "csv" }),
   );
   const grid = (await cmd({ ...list, format: "xlsx" })).grid!;
   assert.ok((await exportGrid(grid, "xlsx")) instanceof ArrayBuffer);

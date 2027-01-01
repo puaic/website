@@ -194,9 +194,9 @@ export async function Tools({
       {member && (
         <div id="member-start">
           <p className="deskReview" role="status">
-            {actor.fresh
-              ? "Google sign-in verified. Imports and exports are available for one hour from authentication."
-              : "Before confirming an import or exporting, verify your Google sign-in. If Reauthenticate only opens the account chooser, sign into the club account again in a private browser window and open this portal there."}
+            Club member import and export are available during your signed-in
+            Admin session. Private directory exports and access changes require
+            additional verification.
           </p>
           <Members
             pending={items

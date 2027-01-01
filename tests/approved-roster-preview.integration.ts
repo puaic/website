@@ -15,7 +15,7 @@ test("approved roster export, missing phone and existing-ID re-import are safe",
   const pool = db();
   const [owner] = await rows<{ id: string }>(pool, "SELECT id FROM admin_users WHERE enabled=1 AND role_name='owner' LIMIT 1");
   assert.ok(owner);
-  const actor = { ...owner, role: "owner" as const, fresh: true };
+  const actor = { ...owner, role: "owner" as const, fresh: false };
   const stamp = randomUUID().slice(0, 8).toUpperCase();
   const sid = "QA" + stamp, other = "QB" + stamp;
   t.after(async () => {
@@ -27,11 +27,16 @@ test("approved roster export, missing phone and existing-ID re-import are safe",
   const preview = await manage(actor, input);
   assert.match(preview.summary || "", /1 new/);
   assert.equal(await studentPublicDetails(pool,sid),null);
+  await assert.rejects(manage({...actor,role:"reviewer"},input), /Access denied/);
+  await assert.rejects(manage(actor,{...input,consent:false,confirm:preview.digest}), /Preview again/);
   await manage(actor,{...input,confirm:preview.digest});
   assert.deepEqual(await studentPublicDetails(pool,sid), {name:"Synthetic Approved Member",role:"Panel Member"});
   const list = await manage(actor,{action:"list",directory:false,q:sid,page:0,filter:"all"});
   assert.equal(list.items?.[0]?.phone,null);
-  const exported = await manage(actor,{action:"list",directory:false,q:sid,page:0,filter:"all",format:"csv",importReady:true});
+  const exportRequest = {action:"list",directory:false,q:sid,page:0,filter:"all",format:"csv",importReady:true};
+  await assert.rejects(manage({...actor,role:"reviewer"},exportRequest), /Access denied/);
+  await assert.rejects(manage(actor,{...exportRequest,directory:true}), /sign-in/);
+  const exported = await manage(actor,exportRequest);
   assert.deepEqual(exported.grid?.[0],header.split(","));
   assert.equal(exported.grid?.[1]?.[2],"");
   const roundTrip = await exportGrid(exported.grid!,"csv");
