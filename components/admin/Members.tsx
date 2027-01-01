@@ -138,7 +138,7 @@ export function Members({
     <section className="opBox memberDesk">
       <h2>Member records</h2>
       <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
-        <div className="opButtons">
+        <div className="opButtons memberTabs">
           <button
             onClick={() => {
               clear();
@@ -181,7 +181,7 @@ export function Members({
         )}
         {editing !== undefined && (
           <form
-            className="opBox"
+            className="opBox memberEditor"
             key={editing?.code || "new"}
             onSubmit={(e) => {
               e.preventDefault();
@@ -258,6 +258,7 @@ export function Members({
           </form>
         )}
         <form
+          className="memberToolbar"
           onSubmit={(e) => {
             e.preventDefault();
             void load(0);
@@ -266,6 +267,8 @@ export function Members({
           <label>
             Search by name, email, Student ID or membership ID
             <input
+              type="search"
+              placeholder="Name, email or ID"
               value={q}
               onChange={(e) => {
                 clear();
