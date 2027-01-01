@@ -269,14 +269,34 @@
   color: #ffbead;
 }
 .memberDesk {
-  & input[type="checkbox"] { width: 18px; height: 18px; }
-  & label:has(input[type="checkbox"]) { display: flex; gap: 10px; align-items: center; }
-  & button[aria-pressed="true"] { background: #2544ce; color: white; }
-  & details { margin-top: 20px; border-top: 1px solid var(--line); padding-top: 16px; }
-  & fieldset { margin: 0; }
-  & code { overflow-wrap: anywhere; }
+  & input[type="checkbox"] {
+    width: 18px;
+    height: 18px;
+  }
+  & label:has(input[type="checkbox"]) {
+    display: flex;
+    gap: 10px;
+    align-items: center;
+  }
+  & button[aria-pressed="true"] {
+    background: #2544ce;
+    color: white;
+  }
+  & details {
+    margin-top: 20px;
+    border-top: 1px solid var(--line);
+    padding-top: 16px;
+  }
+  & fieldset {
+    margin: 0;
+  }
+  & code {
+    overflow-wrap: anywhere;
+  }
 }
-#member-start { scroll-margin-top: 110px; }
+#member-start {
+  scroll-margin-top: 110px;
+}
 .deskLayout summary {
   cursor: pointer;
   min-height: 42px;
@@ -627,5 +647,130 @@
   }
   .operations .opTitle .btn {
     min-height: 42px;
+  }
+}
+
+/* Keep routine administration compact without reducing control touch targets. */
+.deskLayout .opBody {
+  padding-top: 22px;
+}
+.deskLayout .opSub {
+  margin: 16px 0 10px;
+}
+.deskLayout .deskRow {
+  padding-block: 12px;
+  gap: 12px;
+}
+.deskLayout .opTitle {
+  margin-bottom: 14px;
+}
+.deskLayout .opMetrics > div {
+  padding: 14px;
+}
+.deskLayout .opRow {
+  padding-block: 12px;
+}
+.deskLayout .opFilter {
+  gap: 12px;
+  padding-bottom: 12px;
+}
+.deskLayout .opFilter label {
+  margin: 0;
+}
+.memberDesk > h2 {
+  margin-bottom: 10px;
+}
+.deskLayout .memberDesk .memberTabs {
+  margin: 8px 0;
+}
+.memberDesk > fieldset > p {
+  margin: 6px 0 12px;
+  max-width: 75ch;
+}
+.deskLayout .memberToolbar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(110px, 150px) auto;
+  align-items: end;
+  gap: 10px;
+  margin: 12px 0;
+}
+.deskLayout .memberToolbar:not(:has(select)) {
+  grid-template-columns: minmax(0, 1fr) auto;
+}
+.deskLayout .memberToolbar label {
+  margin: 0;
+  gap: 4px;
+  font-size: 14px;
+}
+.deskLayout .memberToolbar input,
+.deskLayout .memberToolbar select,
+.deskLayout .opFilter input,
+.deskLayout .opFilter select {
+  margin: 0;
+  padding: 9px 10px;
+  min-height: 40px;
+}
+.deskLayout .memberToolbar .opButtons {
+  margin: 0;
+  gap: 6px;
+}
+.deskLayout .memberEditor {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 10px 14px;
+}
+.deskLayout .memberEditor h3,
+.deskLayout .memberEditor p,
+.deskLayout .memberEditor label:has(input[type="checkbox"]),
+.deskLayout .memberEditor .opButtons {
+  grid-column: 1 / -1;
+  margin: 0;
+}
+.deskLayout .memberEditor label {
+  margin: 0;
+  gap: 4px;
+}
+.memberDesk details {
+  margin-top: 12px;
+  padding-top: 10px;
+}
+.memberDesk details > summary {
+  min-height: 40px;
+  padding: 8px 0;
+  font-weight: 600;
+}
+@media (min-width: 961px) and (max-width: 1200px) {
+  .deskLayout .memberToolbar {
+    grid-template-columns: minmax(0, 1fr) minmax(110px, 150px);
+  }
+  .deskLayout .memberToolbar .opButtons {
+    grid-column: 1 / -1;
+  }
+}
+@media (max-width: 720px) {
+  .deskLayout .memberToolbar,
+  .deskLayout .memberToolbar:not(:has(select)),
+  .deskLayout .memberEditor,
+  .deskLayout .opFilter {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .deskLayout .memberToolbar .opButtons,
+  .deskLayout .memberEditor .opButtons {
+    display: flex;
+    flex-wrap: wrap;
+  }
+  .deskLayout .memberToolbar .opButtons > button {
+    flex: 1 1 105px;
+    min-height: 44px;
+  }
+  .deskLayout .memberToolbar input,
+  .deskLayout .memberToolbar select,
+  .deskLayout .opFilter input,
+  .deskLayout .opFilter select,
+  .deskLayout .opFilter button {
+    min-height: 44px;
+  }
+  .deskLayout .opBody {
+    padding-top: 16px;
   }
 }
