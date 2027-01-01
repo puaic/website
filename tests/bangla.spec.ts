@@ -7,6 +7,8 @@ test("native Bangla switch persists, translates real content, and preserves form
   await expect(page.getByRole("heading",{level:1})).toContainText("AI Club",{ignoreCase:true});
   await page.locator("header .languageSwitch").click();
   await expect(page.locator("html")).toHaveAttribute("lang","bn");
+  await expect(page.locator(".atlas")).toHaveCSS("font-family", /Hind Siliguri/);
+  expect(await page.evaluate(async () => { await document.fonts.ready; return document.fonts.check('600 18px "Hind Siliguri"', "\u09ac\u09be\u0982\u09b2\u09be"); })).toBe(true);
   await expect(page.getByRole("heading",{level:1})).toContainText("এআই ক্লাব");
   await expect(page.locator("header nav")).toContainText("যোগ দিন");
   await expect(page.locator(".topics button").first()).toContainText("মেশিন লার্নিং");

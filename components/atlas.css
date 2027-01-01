@@ -1644,6 +1644,11 @@ body:has(.atlasViewer[open]) {
   .atlas .atlasIndex svg { flex: none; width: 13px; height: 13px; }
 }
 
+@media (min-width: 981px) {
+  .atlas footer { padding-top: clamp(24px, 2.6vw, 38px); }
+  .atlas .footerBrand { font-size: clamp(74px, 6.7vw, 96px); line-height: 1.06; }
+}
+
 @media (prefers-reduced-motion: no-preference) {
   .atlas .footerLetter { color: #edf2ff14; -webkit-text-stroke: 1px #9eb2e9; }
   .atlas .footerLetter::after {
@@ -1673,7 +1678,7 @@ body:has(.atlasViewer[open]) {
   border: 1px solid #8a9bc2;
   border-radius: 7px;
   color: #e8f1ff;
-  font: 600 13px/1.3 "Noto Sans Bengali", var(--sans);
+  font: 600 13px/1.3 "Hind Siliguri", var(--sans);
   background: #142354;
   cursor: pointer;
 }
@@ -1683,10 +1688,10 @@ body:has(.atlasViewer[open]) {
   .atlas .mastLanguage { order: 0; margin-left: auto; margin-right: 10px; }
 }
 html[lang="bn"] .atlas {
-  --sans: "Noto Sans Bengali", sans-serif;
-  --display: "Noto Sans Bengali", sans-serif;
-  --code: "Noto Sans Bengali", sans-serif;
-  font-family: "Noto Sans Bengali", sans-serif;
+  --sans: "Hind Siliguri", "DM Sans Variable", sans-serif;
+  --display: "Hind Siliguri", "Space Grotesk Variable", sans-serif;
+  --code: "Hind Siliguri", "DM Sans Variable", sans-serif;
+  font-family: "Hind Siliguri", "DM Sans Variable", sans-serif;
 }
 html[lang="bn"] .atlas :is(h1,h2,h3,h4,small,.mono,.eyebrow,.btn,.textLink,.atlasIndex a) {
   letter-spacing: 0;
