@@ -11,7 +11,11 @@ export async function POST(req: Request) {
     if (actor?.role !== "owner") throw new Problem("Access denied.", 403);
     const data = (await bodyOf(req)) as { format?: unknown; action?: unknown };
     await limit(req.headers, "members" + actor.id, 120);
-    if (data?.format || data?.action === "import" || data?.action === "card")
+    if (
+      data?.format ||
+      ["import", "importSimple"].includes(String(data?.action)) ||
+      data?.action === "card"
+    )
       await limit(req.headers, "memberFiles" + actor.id, 25);
     const result = await manage(actor, data);
     const headers = {

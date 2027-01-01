@@ -168,7 +168,9 @@ export async function Tools({
   const items = await rows<{
     id: string;
     subject: string;
-    email: string;
+    email: string | null;
+    student_id: string | null;
+    phone: string | null;
     full_name: string;
     message: string;
     status: string;
@@ -178,7 +180,7 @@ export async function Tools({
     created_at: Date;
   }>(
     db(),
-    "SELECT id,subject,email,full_name,message,status,notes,revision,member_code,created_at FROM cms_inbox WHERE kind=? ORDER BY created_at DESC,id" +
+    "SELECT i.id,i.subject,i.email,i.full_name,i.student_id,i.phone,i.message,i.status,i.notes,i.revision,COALESCE(a.member_code,i.member_code) AS member_code,i.created_at FROM cms_inbox i LEFT JOIN member_applications a ON a.application_id=i.id WHERE i.kind=? ORDER BY i.created_at DESC,i.id" +
       limit,
     [kind],
   );
@@ -207,9 +209,16 @@ export async function Tools({
             {r.subject} · {r.status} · {dateLabel(r.created_at)}
           </summary>
           <p>
-            {r.full_name} · {r.email}
+            {r.full_name}
+            {r.email ? " · " + r.email : ""}
           </p>
-          <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>
+          {member && (
+            <p>
+              Student ID: {r.student_id || "Not supplied"} · Phone:{" "}
+              {r.phone || "Not supplied"}
+            </p>
+          )}
+          {r.message && <p style={{ whiteSpace: "pre-wrap" }}>{r.message}</p>}
           {r.member_code && <p>Member ID · {r.member_code}</p>}
           <DeskForm action="moderate">
             <input type="hidden" name="id" value={r.id} />

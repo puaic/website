@@ -99,14 +99,10 @@ export async function moderate(actor: Actor, input: unknown) {
       !["new", "read", "archived"].includes(a.status)
     )
       throw new Problem("Invalid message status.");
+    if (a.status === "approved") await convert(c, a.id);
     await c.execute(
-      "UPDATE cms_inbox SET status=?,notes=?,member_code=COALESCE(member_code,?),revision=revision+1 WHERE id=?",
-      [
-        a.status,
-        a.notes,
-        a.status === "approved" ? await convert(c,a.id) : null,
-        a.id,
-      ],
+      "UPDATE cms_inbox SET status=?,notes=?,revision=revision+1 WHERE id=?",
+      [a.status, a.notes, a.id],
     );
     await audit(c, actor, old.kind + "." + a.status, a.id);
   });

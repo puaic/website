@@ -3,6 +3,7 @@ import { useState } from "react";
 import { useRouter } from "next/navigation";
 import {
   columns,
+  simpleRosterColumns,
   states,
   type Member,
   type DirectoryEntry,
@@ -48,7 +49,8 @@ const target = ({ code, revision }: Member) => ({ code, revision });
 type Preview = {
   digest: string;
   summary: string;
-  preview: (Member & { change: string })[];
+  preview: (Partial<Member> &
+    Pick<Member, "full_name" | "student_id"> & { change: string })[];
 };
 export function Members({
   pending,
@@ -66,8 +68,16 @@ export function Members({
     [busy, wait] = useState(false),
     [msg, notice] = useState(""),
     [csv, file] = useState(""),
+    [legacyImport, setLegacyImport] = useState(false),
+    [term, setTerm] = useState(""),
+    [importConsent, setImportConsent] = useState(false),
     [plan, preview] = useState<Preview>(),
     [editing, edit] = useState<Member | null>();
+  const simple = !directory && !legacyImport;
+  const importCommand = () =>
+    simple
+      ? { action: "importSimple", csv, term, consent: importConsent }
+      : { action: "import", csv, directory };
   function clear() {
     ready(false);
     list([]);
@@ -164,9 +174,9 @@ export function Members({
           </p>
         ) : (
           <p>
-            Club members · Approval creates a private record. Record consent
-            before issuing a card. For student self-check, add the Student ID
-            and matching university email to the member record.
+            Club members · Approval creates a member record. Student ID lookup
+            shows only active members who consented. Phone is private. Edit the
+            designation if a member holds a committee role.
           </p>
         )}
         {editing !== undefined && (
@@ -182,6 +192,8 @@ export function Members({
                 data: {
                   ...Object.fromEntries(f),
                   student_id: f.get("student_id") || null,
+                  email: f.get("email") || null,
+                  phone: f.get("phone") || null,
                   consent: f.has("consent"),
                 },
               });
@@ -191,33 +203,48 @@ export function Members({
             {(
               [
                 ["full_name", "Full name"],
-                ["email", "Email"],
+                ["email", "Email (optional legacy)"],
+                ["phone", "Phone / WhatsApp"],
                 ["student_id", "Student ID"],
                 ["department", "Department"],
                 ["term", "Membership term"],
                 ["member_role", "Club role"],
               ] as const
-            ).map(([key, label]) => (
-              <label key={key}>
-                {label}
-                <input
-                  name={key}
-                  type={key === "email" ? "email" : "text"}
-                  required={!["student_id", "department"].includes(key)}
-                  defaultValue={
-                    editing?.[key] ?? (key === "member_role" ? "Member" : "")
-                  }
-                />
-              </label>
-            ))}
+            )
+              .filter(([key]) => key !== "email" || !!editing?.email)
+              .map(([key, label]) => (
+                <label key={key}>
+                  {label}
+                  <input
+                    name={key}
+                    type={
+                      key === "email"
+                        ? "email"
+                        : key === "phone"
+                          ? "tel"
+                          : "text"
+                    }
+                    required={
+                      !["student_id", "department", "phone", "email"].includes(
+                        key,
+                      )
+                    }
+                    defaultValue={
+                      editing?.[key] ??
+                      (key === "member_role" ? "General Member" : "")
+                    }
+                  />
+                </label>
+              ))}
             <label>
               <input
                 type="checkbox"
                 name="consent"
                 defaultChecked={editing?.consent}
               />
-              Member has explicitly consented to public verification of their name,
-              designation and active status by Student ID, and name, masked ID, department, term, role and status by membership card.
+              Member has explicitly consented to public verification of their
+              name, designation and active status by Student ID, and name,
+              masked ID, department, term, role and status by membership card.
             </label>
             <p>
               To renew, update the term. Reactivate inactive records separately.
@@ -299,10 +326,15 @@ export function Members({
             }}
           >
             {items.map((m, i) => (
-              <div className="opBox" key={m.email + m.revision}>
-                <strong>{m.full_name}</strong> · {m.email}
+              <div
+                className="opBox"
+                key={("code" in m ? m.code : m.student_id) + "-" + m.revision}
+              >
+                <strong>{m.full_name}</strong>
+                {m.email ? " · " + m.email : ""}
                 <p>
                   {m.student_id} {m.department}
+                  {"phone" in m && m.phone ? " · Phone: " + m.phone : ""}
                 </p>
                 {"code" in m && (
                   <>
@@ -369,24 +401,102 @@ export function Members({
           </form>
         )}
         <details key={String(directory)}>
-          <summary>Import CSV</summary>
-          <p>
-            UTF-8 · Up to 100 rows, 48 KB. Use this header and one line per
-            person.
-          </p>
-          <code>
-            {columns}
-            {!directory && ",term,member_role"}
-          </code>
-          <p>
-            Updates require matching email and Student ID.{" "}
-            {!directory &&
-              "New members are active and private. Updates keep status and reset verification consent."}
-          </p>
+          <summary>
+            {directory
+              ? "Import private directory CSV"
+              : "Import approved members from CSV"}
+          </summary>
+          {!directory && (
+            <label>
+              <input
+                type="checkbox"
+                checked={legacyImport}
+                onChange={(e) => {
+                  setLegacyImport(e.target.checked);
+                  preview(undefined);
+                  file("");
+                }}
+              />{" "}
+              Use full legacy roster format
+            </label>
+          )}
+          {simple ? (
+            <>
+              <p>
+                Google Sheets: File → Download → Comma-separated values (.csv).
+                Format Student ID and phone columns as plain text before
+                exporting to keep leading zeros. Only import people already
+                approved by the committee; extra columns are ignored.
+              </p>
+              <code>{simpleRosterColumns}</code>
+              <p>
+                Designation is optional (General Member by default). Names and
+                phone formatting are cleaned, duplicate IDs or missing/invalid
+                fields stop the import. Existing members are not overwritten.
+              </p>
+              <div className="opButtons">
+                <button
+                  type="button"
+                  onClick={() =>
+                    download(
+                      new Blob([simpleRosterColumns + "\n"], {
+                        type: "text/csv;charset=utf-8",
+                      }),
+                      "puaic-approved-members-template.csv",
+                    )
+                  }
+                >
+                  Download CSV template
+                </button>
+              </div>
+              <label>
+                Membership term
+                <input
+                  value={term}
+                  onChange={(e) => {
+                    setTerm(e.target.value);
+                    preview(undefined);
+                  }}
+                  placeholder="e.g. Spring 2027"
+                  maxLength={160}
+                />
+              </label>
+              <label>
+                <input
+                  type="checkbox"
+                  checked={importConsent}
+                  onChange={(e) => {
+                    setImportConsent(e.target.checked);
+                    preview(undefined);
+                  }}
+                />{" "}
+                I confirm every new member has explicitly consented to public
+                name/designation/status verification by Student ID and
+                membership-card details. Otherwise imported members stay
+                private.
+              </label>
+            </>
+          ) : (
+            <>
+              <p>
+                UTF-8 · Up to 100 rows, 48 KB. Use this header and one line per
+                person.
+              </p>
+              <code>
+                {columns}
+                {!directory && ",term,member_role"}
+              </code>
+              <p>
+                Updates require matching email and Student ID.{" "}
+                {!directory &&
+                  "New members are active and private. Updates keep status and reset verification consent."}
+              </p>
+            </>
+          )}
           <input
             type="file"
             aria-label="CSV file"
-            accept=".csv"
+            accept=".csv,text/csv"
             onChange={async (e) => {
               preview(undefined);
               file("");
@@ -397,8 +507,8 @@ export function Members({
             }}
           />
           <button
-            disabled={!csv}
-            onClick={() => run({ action: "import", csv, directory })}
+            disabled={!csv || (simple && !term.trim())}
+            onClick={() => run(importCommand())}
           >
             Preview import
           </button>
@@ -406,20 +516,24 @@ export function Members({
             <>
               <p>{plan.summary}</p>
               {plan.preview.map((m) => (
-                <p key={m.email}>
-                  {m.change} · {m.full_name} · {m.email} · {m.student_id} ·{" "}
-                  {m.department} {!directory && m.term + " · " + m.member_role}
+                <p key={m.student_id || m.email || m.full_name}>
+                  {m.change} · {m.full_name}
+                  {m.email ? " · " + m.email : ""} · {m.student_id}
+                  {m.phone ? " · " + m.phone : ""}
+                  {m.department ? " · " + m.department : ""}
+                  {m.member_role ? " · " + m.member_role : ""}
                 </p>
               ))}
               <button
-                onClick={() =>
-                  run({
-                    action: "import",
-                    csv,
-                    directory,
-                    confirm: plan.digest,
-                  })
-                }
+                onClick={() => {
+                  if (
+                    !simple ||
+                    confirm(
+                      "Confirm these are approved club members? Existing records will not change.",
+                    )
+                  )
+                    void run({ ...importCommand(), confirm: plan.digest });
+                }}
               >
                 Confirm import
               </button>
