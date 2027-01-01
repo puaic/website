@@ -1,4 +1,5 @@
 "use client";
+import { T, useLanguage } from "@/components/Language";
 import { useState } from "react";
 import { Copy, Share2 } from "lucide-react";
 import { availability, phase, type ClubEvent } from "@/lib/events";
@@ -10,6 +11,7 @@ export function EventBrowser({
   items: ClubEvent[];
   past: boolean;
 }) {
+  const {t} = useLanguage();
   const [query, search] = useState(""),
     [category, choose] = useState("All categories"),
     [status, filter] = useState(past ? "Past" : "All events");
@@ -19,35 +21,35 @@ export function EventBrowser({
         status === phase(e) ||
         status === availability(e)) &&
       (category === "All categories" || category === e.category) &&
-      (e.title + " " + e.description + " " + e.category)
+      (e.title + " " + e.description + " " + e.category + " " + t(e.title) + " " + t(e.description) + " " + t(e.category))
         .toLowerCase()
         .includes(query.trim().toLowerCase()),
   );
   return (
     <>
       <div className="filters">
-        <label>
+        <label><T>
           Search events
-          <input
+          </T><input
             type="search"
             value={query}
             onChange={(e) => search(e.target.value)}
-            placeholder="Title or topic"
+            placeholder={t("Title or topic")}
           />
         </label>
-        <label>
+        <label><T>
           Category
-          <select value={category} onChange={(e) => choose(e.target.value)}>
+          </T><select value={category} onChange={(e) => choose(e.target.value)}>
             {["All categories", ...new Set(items.map((e) => e.category))].map(
               (c) => (
-                <option key={c}>{c}</option>
+                <option key={c} value={c}><T>{c}</T></option>
               ),
             )}
           </select>
         </label>
-        <label>
+        <label><T>
           Status
-          <select value={status} onChange={(e) => filter(e.target.value)}>
+          </T><select value={status} onChange={(e) => filter(e.target.value)}>
             {[
               "All events",
               "Upcoming",
@@ -61,15 +63,15 @@ export function EventBrowser({
               "Fully booked",
               "Registration closed",
             ].map((s) => (
-              <option key={s}>{s}</option>
+              <option key={s} value={s}><T>{s}</T></option>
             ))}
           </select>
         </label>
       </div>
       <div aria-live="polite">
         {!matches.length && (
-          <div className="notice">
-            No matching events.{" "}
+          <div className="notice"><T>
+            No matching events.</T><T>{" "}</T>
             <button
               className="textLink"
               onClick={() => {
@@ -77,9 +79,9 @@ export function EventBrowser({
                 filter("All events");
                 choose("All categories");
               }}
-            >
+            ><T>
               Clear filters
-            </button>
+            </T></button>
           </div>
         )}
         {["Ongoing", "Upcoming", "Past", "Cancelled", "Postponed"].map(
@@ -87,7 +89,7 @@ export function EventBrowser({
             const rows = matches.filter((e) => phase(e) === group);
             return rows.length ? (
               <section key={group}>
-                <h2>{group === "Past" ? "Event archive" : group}</h2>
+                <h2><T>{group === "Past" ? "Event archive" : group}</T></h2>
                 {rows.map((e) => (
                   <EventRow key={e.slug} event={e} />
                 ))}
@@ -129,16 +131,16 @@ export function Share({
       <div className="actions">
         <button className="textLink" onClick={() => copy()}>
           <Copy size={17} />
-          {label}
+          <T>{label}</T>
         </button>
         {(!url || url.startsWith("/events/")) && (
           <button className="textLink" onClick={() => copy(true)}>
-            <Share2 size={17} />
+            <Share2 size={17} /><T>
             Share
-          </button>
+          </T></button>
         )}
       </div>
-      <span role="status">{message}</span>
+      <span role="status"><T>{message}</T></span>
     </>
   );
 }

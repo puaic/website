@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import Link from "@/components/FeedbackLink";
 import {
   ArrowUpRight,
@@ -41,8 +42,8 @@ export function Title({
 }) {
   return (
     <div className="title">
-      <h2>{title}</h2>
-      {copy && <p>{copy}</p>}
+      <h2><T>{title}</T></h2>
+      {copy && <p><T>{copy}</T></p>}
     </div>
   );
 }
@@ -61,8 +62,8 @@ export function Intro({
       <div className="atlasPlate" aria-hidden="true">
         <Pattern kind={kind} />
       </div>
-      <h1>{title}</h1>
-      <p>{copy}</p>
+      <h1><T>{title}</T></h1>
+      <p><T>{copy}</T></p>
     </div>
   );
 }
@@ -75,27 +76,27 @@ export function About() {
           title="Learning AI together"
           copy="PUAIC is the official AI student organization of the Department of Computer Science & Engineering at Presidency University. We bring research questions into workshops, competitions and collaborative projects."
         />
-        <Go href="/about">About the club</Go>
+        <Go href="/about"><T>About the club</T></Go>
       </div>
       <div className="principles">
         <div>
           <Layers />
           <div>
-            <h3>Our mission</h3>
-            <p>
+            <h3><T>Our mission</T></h3>
+            <p><T>
               Help students turn AI concepts into working experiments through
               research and practical training.
-            </p>
+            </T></p>
           </div>
         </div>
         <div>
           <Orbit />
           <div>
-            <h3>Our vision</h3>
-            <p>
+            <h3><T>Our vision</T></h3>
+            <p><T>
               A community where students can use artificial intelligence to
               solve problems they see around them.
-            </p>
+            </T></p>
           </div>
         </div>
       </div>
@@ -114,24 +115,24 @@ export function EventRow({ event: e }: { event: ClubEvent }) {
   return (
     <Link className="eventRow" data-phase={phase(e)} href={"/events/" + e.slug}>
       <div className="eventCover">
-        {e.image ? (
+        <T>{e.image ? (
           <Media src={e.image} alt={e.title} />
         ) : (
           <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
-        )}
+        )}</T>
       </div>
-      <span className="mono">{date(e.start, e.year)}</span>
+      <span className="mono"><T>{date(e.start, e.year)}</T></span>
       <div>
-        <small>{e.category}</small>
-        <h3>{e.title}</h3>
-        {e.venue && <p>{e.venue}</p>}
+        <small><T>{e.category}</T></small>
+        <h3><T>{e.title}</T></h3>
+        {e.venue && <p><T>{e.venue}</T></p>}
       </div>
       <span className="eventStatus">
-        {e.category === "Announcement" && e.archived
+        <T>{e.category === "Announcement" && e.archived
           ? "Archived notice"
           : e.cancelled
             ? "Cancelled"
-            : phase(e) + " · " + availability(e)}
+            : phase(e) + " · " + availability(e)}</T>
       </span>
       <ArrowUpRight />
     </Link>
@@ -160,31 +161,31 @@ export function Showcase({
           label="On campus"
           title={featured ? "Featured events" : "From the event archive"}
         />
-        <Go href="/events">All events</Go>
+        <Go href="/events"><T>All events</T></Go>
       </div>
-      {featured ? (
+      <T>{featured ? (
         <div className="split">
           <div className="visual">
-            {featured.image ? (
+            <T>{featured.image ? (
               <Media src={featured.image} alt={featured.title} />
             ) : (
               <Pattern kind="events" />
-            )}
+            )}</T>
           </div>
           <div>
             <small>
-              {featured.category} · {date(featured.start, featured.year)}
+              <T>{featured.category}</T> · <T>{date(featured.start, featured.year)}</T>
             </small>
-            <h3>{featured.title}</h3>
+            <h3><T>{featured.title}</T></h3>
             <p>
-              {featured.venue} · {availability(featured)}
+              <T>{featured.venue}</T> · {availability(featured)}
             </p>
-            <p>{featured.description}</p>
-            {featured.deadline && <p>Deadline: {date(featured.deadline)}</p>}
-            <Go href={"/events/" + featured.slug}>Event details</Go>
+            <p><T>{featured.description}</T></p>
+            {featured.deadline && <p><T>Deadline: </T><T>{date(featured.deadline)}</T></p>}
+            <Go href={"/events/" + featured.slug}><T>Event details</T></Go>
           </div>
         </div>
-      ) : null}
+      ) : null}</T>
       {[
         ...live.slice(1, 3),
         ...highlights,
@@ -207,25 +208,25 @@ export function Projects({ items = projects }: { items?: Project[] } = {}) {
         <Title label="Project spotlight" title={p.title} copy={p.copy} />
         <div className="tags">
           {p.tech.map((t) => (
-            <span key={t}>{t}</span>
+            <span key={t}><T>{t}</T></span>
           ))}
         </div>
-        {p.domain && <p>{p.domain}</p>}
-        {p.status && <small>{p.status}</small>}
+        {p.domain && <p><T>{p.domain}</T></p>}
+        {p.status && <small><T>{p.status}</T></small>}
         {p.team?.map((t) => {
           const person = profiles.find((v) => v.id === t.personId);
           return person ? (
             <Go key={person.id} href={profilePath(person)}>
-              {person.fullName}
+              <T>{person.fullName}</T>
               {t.role && " · " + t.role}
             </Go>
           ) : null;
         })}
         <div className="actions">
-          {p.event && <Go href={"/events/" + p.event}>View challenge</Go>}
-          {p.github && <Go href={p.github}>GitHub</Go>}
-          {p.paper && <Go href={p.paper}>Paper</Go>}
-          {p.demo && <Go href={p.demo}>Demo</Go>}
+          {p.event && <Go href={"/events/" + p.event}><T>View challenge</T></Go>}
+          {p.github && <Go href={p.github}><T>GitHub</T></Go>}
+          {p.paper && <Go href={p.paper}><T>Paper</T></Go>}
+          {p.demo && <Go href={p.demo}><T>Demo</T></Go>}
         </div>
       </div>
     </article>
@@ -240,7 +241,7 @@ export function Research() {
           title="Beyond accuracy"
           copy="A model can score well overall and still fail for a particular community. How do dataset choices, evaluation methods and human oversight change the outcome?"
         />
-        <Go href="/research">Research interests</Go>
+        <Go href="/research"><T>Research interests</T></Go>
       </div>
       <div className="matrix" aria-hidden>
         {Array.from({ length: 240 }, (_, i) => (
@@ -263,19 +264,19 @@ export function Gallery() {
     <Albums images={gallery} />
   ) : (
     <div className="notice">
-      <ScanLine />
-      No event photos published yet.{" "}
-      <Go href="/events?view=past">Browse activities</Go>
+      <ScanLine /><T>
+      No event photos published yet.</T><T>{" "}</T>
+      <Go href="/events?view=past"><T>Browse activities</T></Go>
     </div>
   );
 }
 export function News() {
   return announcements.map((n) => (
     <div className="article" key={n.title}>
-      <small>{n.category}</small>
-      <h3>{n.title}</h3>
-      <p>{n.copy}</p>
-      <Go href={n.href}>{n.action}</Go>
+      <small><T>{n.category}</T></small>
+      <h3><T>{n.title}</T></h3>
+      <p><T>{n.copy}</T></p>
+      <Go href={n.href}><T>{n.action}</T></Go>
     </div>
   ));
 }
@@ -288,10 +289,10 @@ export function Involve() {
         copy="Join a workshop, suggest a research question or find collaborators for a project at Presidency University."
       />
       <div className="actions">
-        <Link className="btn" href="/events">
-          Explore events <ArrowRight />
+        <Link className="btn" href="/events"><T>
+          Explore events </T><ArrowRight />
         </Link>
-        <Go href="/membership">Membership information</Go>
+        <Go href="/membership"><T>Membership information</T></Go>
       </div>
     </div>
   );

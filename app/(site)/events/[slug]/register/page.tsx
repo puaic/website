@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { getEvent } from "@/lib/public-event";
 import { availability, date } from "@/lib/events";
 import { Go } from "@/components/Sections";
@@ -15,12 +16,12 @@ export default async function Register({
   const waiting = e.options?.waitlist && availability(e) === "Fully booked";
   return (
     <div className="wrap inner formPage">
-      <Go href={"/events/" + e.slug}>Event details</Go>
-      <h1>{e.title}</h1>
+      <Go href={"/events/" + e.slug}><T>Event details</T></Go>
+      <h1><T>{e.title}</T></h1>
       <p>
-        {date(e.start, e.year)} · {e.venue || e.category}
+        {date(e.start, e.year)} · <T>{e.venue || e.category}</T>
       </p>
-      {e.form && (availability(e) === "Registration open" || waiting) ? (
+      <T>{e.form && (availability(e) === "Registration open" || waiting) ? (
         <Registration
           fields={e.form.fields}
           target={
@@ -31,11 +32,11 @@ export default async function Register({
         />
       ) : (
         <div className="notice">
-          {availability(e) === "Registration open"
+          <T>{availability(e) === "Registration open"
             ? "Registration unavailable"
-            : availability(e)}
+            : availability(e)}</T>
         </div>
-      )}
+      )}</T>
     </div>
   );
 }

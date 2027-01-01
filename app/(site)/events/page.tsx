@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import { EventBrowser } from "@/components/EventTools";
 import { Intro, Go } from "@/components/Sections";
 import { phase } from "@/lib/events";
@@ -33,9 +34,9 @@ export default async function Events({
         }
       />
       {process.env.NODE_ENV === "development" && (
-        <div className="notice demo">
-          Development only · Fictional workshop{" "}
-          <Go href="/events/demo-workshop">Try registration preview</Go>
+        <div className="notice demo"><T>
+          Development only · Fictional workshop</T><T>{" "}</T>
+          <Go href="/events/demo-workshop"><T>Try registration preview</T></Go>
         </div>
       )}
       <EventBrowser key={view || "all"} items={items} past={view === "past"} />

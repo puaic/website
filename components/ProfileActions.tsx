@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { useState } from "react";
 import { Copy, Share2, QrCode } from "lucide-react";
 export function ProfileActions({ url, name }: { url: string; name: string }) {
@@ -40,19 +41,19 @@ export function ProfileActions({ url, name }: { url: string; name: string }) {
     <div className="shareTools">
       <div className="actions">
         <button className="btn compact" onClick={() => act("share")}>
-          <Share2 />
+          <Share2 /><T>
           Share profile
-        </button>
+        </T></button>
         <button className="textLink" onClick={() => act("copy")}>
-          <Copy size={17} />
+          <Copy size={17} /><T>
           Copy link
-        </button>
+        </T></button>
         <button className="textLink" onClick={() => act("qr")}>
-          <QrCode size={18} />
+          <QrCode size={18} /><T>
           Download QR
-        </button>
+        </T></button>
       </div>
-      <span role="status">{feedback}</span>
+      <span role="status"><T>{feedback}</T></span>
     </div>
   );
 }

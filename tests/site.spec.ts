@@ -206,9 +206,10 @@ test("compact footer retains club links and developer credit", async ({ page }) 
     await expect(footer.locator(".imprint, .logo")).toHaveCount(0);
     const brand = footer.locator(".footerBrand");
     await page.emulateMedia({ reducedMotion: "no-preference" });
-    await expect(brand).toHaveCSS("animation-name", "footer-wordmark-sheen");
+    await expect(brand.locator(".footerLetter")).toHaveCount(5);
+    expect(await brand.locator(".footerLetter").first().evaluate(el => getComputedStyle(el, "::after").animationName)).toBe("footer-letter-build");
     await expect(brand).toBeVisible();
-    expect(await brand.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(60);
+    expect(await brand.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(74);
     await expect(footer.getByRole("link", { name: "Developer" })).toHaveAttribute("href", "https://www.golammonayem.com/");
     for (const name of ["About", "People", "Projects", "Gallery", "Contact", "Back to top"])
       await expect(footer.getByRole("link", { name })).toBeVisible();

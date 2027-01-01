@@ -1,3 +1,4 @@
+import { T } from "@/components/Language";
 import Link from "@/components/FeedbackLink";
 
 import {
@@ -39,26 +40,26 @@ function Background({ p, directory }: { p: Profile; directory: Profile[] }) {
     <div className="profileBody">
       {p.biography && (
         <section>
-          <h2>Biography</h2>
-          <p>{p.biography}</p>
+          <h2><T>Biography</T></h2>
+          <p><T>{p.biography}</T></p>
         </section>
       )}
       {skills.length > 0 && (
         <section>
-          <h2>Technical skills</h2>
+          <h2><T>Technical skills</T></h2>
           {skills.map(([label, list]) => (
             <div className="skill" key={label}>
-              {/language/i.test(label) ? (
+              <T>{/language/i.test(label) ? (
                 <Code2 />
               ) : /research|learning/i.test(label) ? (
                 <Brain />
               ) : (
                 <Boxes />
-              )}
-              <strong>{label}</strong>
+              )}</T>
+              <strong><T>{label}</T></strong>
               <div className="tags">
                 {list.map((t) => (
-                  <span key={t}>{t}</span>
+                  <span key={t}><T>{t}</T></span>
                 ))}
               </div>
             </div>
@@ -69,39 +70,39 @@ function Background({ p, directory }: { p: Profile; directory: Profile[] }) {
         .filter(([, list]) => list?.length)
         .map(([title, list]) => (
           <section key={title}>
-            <h2>{title}</h2>
+            <h2><T>{title}</T></h2>
             <ul>
               {list?.map((item) => (
-                <li key={item}>{item}</li>
+                <li key={item}><T>{item}</T></li>
               ))}
             </ul>
           </section>
         ))}
       {!!p.publications?.length && (
         <section>
-          <h2>Selected publications</h2>
+          <h2><T>Selected publications</T></h2>
           {p.publications.map((v) => (
             <p key={v.title}>
-              {v.url ? <a href={v.url}>{v.title} ↗</a> : v.title}
+              <T>{v.url ? <a href={v.url}><T>{v.title}</T> ↗</a> : v.title}</T>
             </p>
           ))}
         </section>
       )}
       {work.length > 0 && (
         <section>
-          <h2>Featured projects</h2>
+          <h2><T>Featured projects</T></h2>
           <Projects items={work} />
         </section>
       )}
       {!!p.contributions?.length && (
         <section>
-          <h2>Club contributions</h2>
+          <h2><T>Club contributions</T></h2>
           <ol className="timeline">
             {p.contributions.map((c) => (
               <li key={c.title + c.date}>
-                <small>{c.date}</small>
-                <h3>{c.title}</h3>
-                <p>{c.description}</p>
+                <small><T>{c.date}</T></small>
+                <h3><T>{c.title}</T></h3>
+                <p><T>{c.description}</T></p>
               </li>
             ))}
           </ol>
@@ -109,10 +110,10 @@ function Background({ p, directory }: { p: Profile; directory: Profile[] }) {
       )}
       {!!history.length && (
         <section>
-          <h2>Other appointments</h2>
+          <h2><T>Other appointments</T></h2>
           {history.map((h) => (
             <p key={h.committeeTerm + h.clubRole}>
-              {h.clubRole} · {h.committeeTerm}
+              <T>{h.clubRole}</T> · <T>{h.committeeTerm}</T>
             </p>
           ))}
         </section>
@@ -148,11 +149,11 @@ export function ProfileView({
     <div className="wrap profilePage">
       <nav className="crumb" aria-label="Breadcrumb">
         <Link href="/people">
-          <ArrowLeft size={17} />
+          <ArrowLeft size={17} /><T>
           Back to People
-        </Link>
+        </T></Link>
         <span>/</span>
-        {p.clubRole && <Link href={section}>{p.category}</Link>}
+        {p.clubRole && <Link href={section}><T>{p.category}</T></Link>}
       </nav>
       <article className={"identity " + p.profileType}>
         <div className="frame">
@@ -162,25 +163,25 @@ export function ProfileView({
           <div className="eyebrow">
             {p.clubRole && p.category + " · " + p.committeeTerm}
           </div>
-          <h1>{p.fullName}</h1>
-          {bengali && <p lang="bn">{bengali}</p>}
-          <div className="appointment">{p.clubRole}</div>
+          <h1><T>{p.fullName}</T></h1>
+          {bengali && <p lang="bn"><T>{bengali}</T></p>}
+          <div className="appointment"><T>{p.clubRole}</T></div>
           <Academic p={p} />
-          {p.publicEmail || p.socialLinks?.length ? (
+          <T>{p.publicEmail || p.socialLinks?.length ? (
             <div className="actions">
               {p.publicEmail && (
-                <a href={"mailto:" + p.publicEmail}>{p.publicEmail}</a>
+                <a href={"mailto:" + p.publicEmail}><T>{p.publicEmail}</T></a>
               )}
               {p.socialLinks
                 ?.filter((s) => s.url && s.label)
                 .map((s) => (
                   <a className="textLink" key={s.url} href={s.url}>
-                    {s.label}
+                    <T>{s.label}</T>
                     <ArrowUpRight size={16} />
                   </a>
                 ))}
             </div>
-          ) : null}
+          ) : null}</T>
           <ProfileActions name={p.fullName} url={origin + profilePath(p)} />
         </div>
       </article>
@@ -189,10 +190,10 @@ export function ProfileView({
           <Link key={j} href={profilePath(r)}>
             <Monogram person={r} thumbnail />
             <div className="siblingText">
-              <small>{j ? "Next member" : "Previous member"}</small>
+              <small><T>{j ? "Next member" : "Previous member"}</T></small>
               <span>
                 {!j && <ArrowLeft size={17} />}
-                {r.fullName}
+                <T>{r.fullName}</T>
                 {!!j && <ArrowRight size={17} />}
               </span>
             </div>
@@ -203,9 +204,9 @@ export function ProfileView({
       {!!related.length && (
         <section className="related">
           <div className="between">
-            <h2>More from {p.category}</h2>
-            <Link className="textLink" href={section}>
-              Return to section <ArrowUpRight />
+            <h2><T>More from </T><T>{p.category}</T></h2>
+            <Link className="textLink" href={section}><T>
+              Return to section </T><ArrowUpRight />
             </Link>
           </div>
           <div className="previewPeople">
