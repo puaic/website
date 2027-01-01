@@ -1400,3 +1400,137 @@
 body:has(.atlasViewer[open]) {
   overflow: hidden;
 }
+
+/* Homepage chapters: preserve CMS order, assets and content, but restore hierarchy. */
+.atlas .homeFlow {
+  width: 100%;
+  margin: 0;
+}
+.atlas .homeFlow > .homeChapter {
+  padding: clamp(32px, 5vw, 66px) max(5.5%, calc((100% - 1280px) / 2));
+  border: 0;
+  border-bottom: 1px solid #bdcde5;
+  background: #f7faff;
+  scroll-margin-top: 74px;
+}
+.atlas .homeFlow > .homeChapter:is(#areas, #projects, #people) {
+  background: #e3edfc;
+}
+.atlas .homeFlow > .homeChapter:is(#about, #events, #gallery) {
+  background: #f7faff;
+}
+.atlas .homeFlow > #membership {
+  background: #e7efff;
+}
+.atlas .homeChapter .chapterLabel {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  grid-column: 1 / -1;
+  margin: 0 0 16px;
+  color: #2346ba;
+  font: 700 12px/1.4 var(--code);
+  text-transform: uppercase;
+  letter-spacing: 0.12em;
+}
+.atlas .homeChapter .chapterLabel::before {
+  content: "";
+  width: 24px;
+  height: 3px;
+  border-radius: 3px;
+  background: #304fee;
+  flex: none;
+}
+.atlas .homeChapter .between {
+  margin-bottom: clamp(12px, 2vw, 22px);
+}
+.atlas .homeFlow > #events .chapterLabel {
+  margin-bottom: 0;
+}
+.atlas .homeFlow > #events > .between {
+  margin-bottom: 0;
+}
+.atlas .homeFlow > #projects .project:last-child {
+  border-bottom: 0;
+  padding-bottom: 0;
+}
+.atlas .homeFlow > #gallery .article {
+  display: grid;
+  grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr);
+  gap: clamp(16px, 2.5vw, 34px);
+  align-items: center;
+  background: white;
+  border: 1px solid #c5d5eb;
+  border-radius: 12px;
+  padding: clamp(12px, 1.8vw, 22px);
+  overflow: hidden;
+}
+.atlas .homeFlow > #gallery .article + .article {
+  margin-top: 16px;
+}
+.atlas .homeFlow > #gallery .article .banner {
+  aspect-ratio: 16 / 9;
+  max-height: 320px;
+  min-height: 0;
+  height: auto;
+  width: 100%;
+  border-radius: 8px;
+  background: #e1e9f5;
+}
+.atlas .homeFlow > #gallery .article .banner img {
+  object-fit: contain;
+}
+.atlas .homeFlow > #gallery .article h3 {
+  font-size: clamp(21px, 2.1vw, 32px);
+  line-height: 1.2;
+}
+.atlas :is(.previewPeople, .personGrid) .person {
+  border-radius: 10px;
+  border-color: #c5d3e9;
+  box-shadow: 0 5px 16px #263c7210;
+}
+.atlas :is(.previewPeople, .personGrid) .person .monogram.portrait {
+  border-radius: 7px;
+  box-shadow: 0 4px 12px #18326928;
+}
+.atlas :is(.previewPeople, .personGrid) .person .monogram.portrait::before,
+.atlas :is(.previewPeople, .personGrid) .person .monogram.portrait::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  clip-path: none;
+  transform: none;
+}
+.atlas :is(.previewPeople, .personGrid) .person .monogram.portrait::before {
+  background: linear-gradient(155deg, #ffffff32 0%, transparent 26%, transparent 83%, #17254d12);
+  box-shadow: inset 0 0 0 1px #ffffff66;
+}
+.atlas :is(.previewPeople, .personGrid) .person .monogram.portrait::after {
+  background: linear-gradient(110deg, transparent 35%, #ffffff44 50%, transparent 65%);
+  transform: translateX(-120%);
+}
+@media (hover: hover) and (pointer: fine) and (prefers-reduced-motion: no-preference) {
+  .atlas :is(.previewPeople, .personGrid) .person .monogram.portrait::after {
+    transition: transform .8s ease-out;
+  }
+  .atlas :is(.previewPeople, .personGrid) .person:is(:hover, :focus-visible) .monogram.portrait::after {
+    transform: translateX(120%);
+  }
+}
+@media (max-width: 760px) {
+  .atlas .homeFlow > .homeChapter {
+    padding: 30px 5.5%;
+  }
+  .atlas .homeFlow > #gallery .article {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 14px;
+  }
+  .atlas .homeFlow > #gallery .article .banner {
+    max-height: 230px;
+  }
+  .atlas .homeChapter .chapterLabel {
+    margin-bottom: 12px;
+  }
+}
