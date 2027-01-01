@@ -96,7 +96,7 @@ export function AboutIntro({ title, copy, photo }: { title: string; copy: string
       {photo?.image && (
         <figure className="aboutPhoto">
           <Picture src={photo.image} alt={photo.alt || photo.title} focus={photo.focus} />
-          <figcaption>{photo.title}</figcaption>
+          <figcaption>{photo.caption || (photo.slug === "about" ? photo.alt || photo.title : photo.title)}</figcaption>
         </figure>
       )}
     </section>

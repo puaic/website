@@ -66,7 +66,7 @@ export function PageBody({
           copy={d?.summary === "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University." || !d?.summary
             ? "We are Presidency University’s AI Club, a student community where you can learn artificial intelligence, meet teammates, build projects and put your ideas into practice."
             : d.summary}
-          photo={!d?.image ? site.items.find(i => i.kind === "gallery" && i.data.image)?.data : undefined} />
+          photo={d?.image ? d : site.items.find(i => i.kind === "gallery" && i.data.image)?.data} />
       ) : <Intro
         title={d?.title || title}
         copy={d?.summary || copy}
@@ -75,7 +75,7 @@ export function PageBody({
           page === "people" && team.term ? "Committee · " + team.term : "PUAIC"
         }
       />}
-      {d && <Blocks data={d} />}
+      {d && <Blocks data={page === "about" ? { ...d, image: undefined } : d} />}
       <Content />
       {cmsEnabled() && !site.offline && page === "contact" && (
         <MessageForm preview={preview} />

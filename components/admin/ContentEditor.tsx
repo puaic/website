@@ -588,7 +588,8 @@ export function ContentEditor({
           {!["committee", "settings", "campaign", "home"].includes(kind) && (
             <>
               <div>
-                <span>{album ? "Album cover" : "Image"}</span>
+                <span>{kind === "intro" && d.slug === "about" ? "About page photo" : album ? "Album cover" : "Image"}</span>
+                {kind === "intro" && d.slug === "about" && <p>Choose or upload a club photo, then save and publish. This image appears at the top of About. If left empty, the first published gallery photo is used.</p>}
                 {picker(d.image || "", (image, alt) =>
                   patch({ image, ...(alt ? { alt } : {}) }),
                 )}
