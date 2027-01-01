@@ -1800,3 +1800,12 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   .atlas .clubStatNumber {font-size:42px;}
   .atlas .clubStatIcon {width:38px;height:38px;padding:7px;}
 }
+
+/* Copyright stays on its own centered line on phones, desktop flex layout unchanged. */
+@media (max-width: 760px) {
+  .atlas footer .bottom > span {
+    flex: 0 0 100%;
+    margin-inline: 0;
+    text-align: center;
+  }
+}
