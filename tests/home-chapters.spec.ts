@@ -65,14 +65,14 @@ test("homepage chapters are distinct and gallery remains compact, responsive and
     const portrait = card.locator(".monogram.portrait");
     expect(
       await portrait.evaluate(
-        (n) => getComputedStyle(n, "::before").pointerEvents,
+        (n) => getComputedStyle(n, "::after").pointerEvents,
       ),
     ).toBe("none");
     expect(
       await portrait.evaluate(
-        (n) => getComputedStyle(n, "::after").transitionDuration,
+        (n) => getComputedStyle(n, "::after").animationName,
       ),
-    ).toBe("0s");
+    ).toBe("none");
     await card.click({ trial: true });
   }
   expect(errors).toEqual([]);
