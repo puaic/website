@@ -47,15 +47,37 @@ export function Title({
     </div>
   );
 }
+export function PageHeading({ title, trail, copy }: {
+  title: string;
+  trail: string;
+  copy?: string;
+}) {
+  return (
+    <>
+    <div className="pageHeading">
+      <nav className="pageBreadcrumb" aria-label="Breadcrumb">
+        <Link href="/"><T>Home</T></Link>
+        <span aria-hidden="true">/</span>
+        <span aria-current="page"><T>{trail}</T></span>
+      </nav>
+      <h1><T>{title}</T></h1>
+    </div>
+    {copy && <p className="pageDescription"><T>{copy}</T></p>}
+    </>
+  );
+}
 export function Intro({
   title,
   copy,
+  trail,
 }: {
   title: string;
   copy: string;
   label?: string;
   kind?: string;
+  trail?: string;
 }) {
+  if (trail) return <PageHeading title={title} trail={trail} copy={copy} />;
   return (
     <div className="intro compactIntro">
       <h1><T>{title}</T></h1>

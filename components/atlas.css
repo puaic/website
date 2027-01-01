@@ -1532,7 +1532,7 @@ body:has(.atlasViewer[open]) {
   padding-bottom: 28px;
   border-bottom: 1px solid #b8cae4;
 }
-.atlas .aboutIntro h1 { font-size: clamp(42px, 5vw, 70px); margin-bottom: 16px; }
+.atlas .aboutIntro h2 { font-size: clamp(30px, 3.5vw, 48px); margin-bottom: 16px; }
 .atlas .aboutIntro p { font-size: clamp(17px, 1.4vw, 21px); line-height: 1.6; }
 .atlas .aboutPhoto { margin: 0; background: white; border: 1px solid #c5d5eb; border-radius: 14px; overflow: hidden; }
 .atlas .aboutPhoto .banner { aspect-ratio: 4/3; min-height: 0; height: auto; background: #e1e9f5; border-radius: 0; }
@@ -1808,4 +1808,76 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
     margin-inline: 0;
     text-align: center;
   }
+}
+
+
+/* One low-FPS, viewport-sized neural particle field behind selected public pages. */
+.atlas .publicAmbient { position: relative; isolation: isolate; }
+.atlas .ambientNeuralCanvas {
+  position: fixed; inset: 0; width: 100%; height: 100%;
+  z-index: -1; pointer-events: none;
+  background: url("/event-network.svg?v=3") repeat;
+  background-size: 480px 340px; opacity:.76;
+}
+.atlas .ambientNeuralCanvas[data-ready="true"] { background:none; }
+@media (max-width:600px) { .atlas .ambientNeuralCanvas { opacity:.68; background-size:360px 255px; } }
+
+/* Interior page identity: compact editorial banner, not a second homepage hero. */
+.atlas .pageHeading {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  color: #fff;
+  background: linear-gradient(110deg, #081334 12%, #102863 72%, #173b78);
+  border: 1px solid #234987;
+  border-radius: 12px;
+  padding: clamp(24px, 4vw, 52px) clamp(22px, 4.4vw, 60px);
+  margin-bottom: clamp(25px, 3vw, 42px);
+  box-shadow: 0 10px 24px #0b275314;
+}
+.atlas .pageHeading::after {
+  content: "";
+  position: absolute;
+  inset: 0 0 0 44%;
+  z-index: -1;
+  background: url(/flux.svg) center right / cover no-repeat;
+  opacity: .22;
+  mask-image: linear-gradient(90deg, transparent, #000);
+  pointer-events: none;
+}
+.atlas .pageHeading .pageBreadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 9px;
+  margin: 0 0 15px;
+  font-size: 14px;
+  color: #b3caee;
+}
+.atlas .pageBreadcrumb a {
+  color: #dae8ff;
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.atlas .pageBreadcrumb [aria-current="page"] { color: #9ee9ff; font-weight: 700; }
+.atlas .pageHeading h1 {
+  color: #fff;
+  font-size: clamp(36px, 5vw, 66px);
+  line-height: 1.14;
+  margin: 0;
+  overflow-wrap: anywhere;
+}
+.atlas .pageHeading:has(+ .pageDescription) { margin-bottom: clamp(14px, 1.6vw, 23px); }
+.atlas .pageDescription {
+  color: var(--muted);
+  max-width: 76ch;
+  margin: 0 0 clamp(24px, 2.5vw, 34px);
+  font-size: clamp(16px, 1.35vw, 19px);
+  line-height: 1.55;
+}
+@media(max-width:600px) {
+  .atlas .pageHeading { border-radius: 10px; padding: 18px 20px 21px; }
+  .atlas .pageHeading .pageBreadcrumb { margin-bottom: 8px; }
+  .atlas .pageHeading h1 { font-size: clamp(28px, 7.4vw, 36px); }
+  .atlas .pageHeading::after { inset-inline-start: 32%; opacity: .14; }
 }

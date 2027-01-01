@@ -87,7 +87,7 @@ export function AboutIntro({ title, copy, photo }: { title: string; copy: string
   return (
     <section className="aboutIntro">
       <div>
-        <h1><T>{title}</T></h1>
+        <h2><T>{title}</T></h2>
         <p><T>{copy}</T></p>
         <div className="actions">
           <Go href="/events"><T>Explore our events</T></Go>

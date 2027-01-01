@@ -12,6 +12,7 @@ export default async function Page() {
       <Intro
         kind="research"
         title="Verify Membership"
+        trail="Verify Membership"
         copy="Check a PUAIC membership card or confirm active membership using a Student ID."
       />
       <div className="split verifyPanels">
