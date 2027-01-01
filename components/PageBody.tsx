@@ -14,8 +14,9 @@ import {
   Membership,
   ResearchPage,
 } from "@/components/Club";
-import { Intro, Go } from "@/components/Sections";
+import { Intro, Go, PageHeading } from "@/components/Sections";
 import { Directory } from "@/components/Directory";
+import { AiNetwork } from "./AiNetwork";
 export function PageBody({
   site,
   page,
@@ -60,18 +61,21 @@ export function PageBody({
     ),
   };
   const Content = content[page];
+  const ambient = !preview && ["about", "people", "projects"].includes(page);
   return (
-    <div className={"wrap inner page-" + page}>
+    <div className={"wrap inner page-" + page + (ambient ? " publicAmbient" : "") }>
+      {ambient && <AiNetwork />}
       <T>{page === "about" ? (
-        <AboutIntro title={d?.title || title}
+        <><PageHeading title={d?.title || title} trail="About" /><AboutIntro title="Learning AI together"
           copy={d?.summary === "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University." || !d?.summary
             ? "We are Presidency University’s AI Club, a student community where you can learn artificial intelligence, meet teammates, build projects and put your ideas into practice."
             : d.summary}
-          photo={d?.image ? d : site.items.find(i => i.kind === "gallery" && i.data.image)?.data} />
+          photo={d?.image ? d : site.items.find(i => i.kind === "gallery" && i.data.image)?.data} /></>
       ) : <Intro
         title={d?.title || title}
         copy={d?.summary || copy}
         kind={page}
+        trail={page.charAt(0).toUpperCase() + page.slice(1)}
         label={
           page === "people" && team.term ? "Committee · " + team.term : "PUAIC"
         }

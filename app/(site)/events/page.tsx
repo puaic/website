@@ -1,6 +1,7 @@
 import { siteShareImage } from "@/lib/share-preview";
 import { T } from "@/components/Language";
 import { EventBrowser } from "@/components/EventTools";
+import { AiNetwork } from "@/components/AiNetwork";
 import { Intro, Go } from "@/components/Sections";
 import { phase } from "@/lib/events";
 import { publicEvents } from "@/lib/public-event";
@@ -24,10 +25,12 @@ export default async function Events({
   const { view } = await searchParams;
   const items = (await publicEvents()).filter((e) => e.published);
   return (
-    <div className="eventsAmbient">
+    <div className="publicAmbient">
+    <AiNetwork />
     <div className="wrap inner">
       <Intro
         title="Events"
+        trail="Events"
         label="Campus calendar"
         copy={
           items.some((e) => phase(e) === "Upcoming")
