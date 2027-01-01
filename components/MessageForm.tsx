@@ -7,16 +7,23 @@ export function MessageForm({
   questions = "",
   preview = false,
   previewSuccess = false,
+  previewDuplicate = false,
 }: {
   campaign?: string;
   questions?: string;
   preview?: boolean;
   previewSuccess?: boolean;
+  previewDuplicate?: boolean;
 }) {
   const [busy, set] = useState(false),
     [done, finish] = useState(preview && previewSuccess),
-    [message, notify] = useState("");
+    [message, notify] = useState(""),
+    [duplicate, setDuplicate] = useState(preview && previewDuplicate);
   const successRef = useRef<HTMLDivElement>(null);
+  const duplicateRef = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    if (duplicate && !preview) duplicateRef.current?.focus();
+  }, [duplicate, preview]);
   useEffect(() => {
     if (done && !preview && campaign) successRef.current?.focus();
   }, [done, preview, campaign]);
@@ -45,6 +52,7 @@ export function MessageForm({
         if (busy || preview) return;
         set(true);
         notify("");
+        setDuplicate(false);
         const f = new FormData(e.currentTarget);
         try {
           const response = await fetch("/api/inbox", {
@@ -61,6 +69,7 @@ export function MessageForm({
           });
           const data = await response.json();
           if (response.status === 201 && data.received === true) finish(true);
+          else if (campaign && response.status === 409 && data.error === "An application already exists for this campaign.") setDuplicate(true);
           else notify(data.error || "Unable to confirm submission.");
         } catch {
           notify("Unable to confirm submission. Please contact the club.");
@@ -69,6 +78,13 @@ export function MessageForm({
         }
       }}
     >
+      {duplicate && <div className="membershipDuplicate" role="alert" tabIndex={-1} ref={duplicateRef}>
+        <span className="membershipDuplicateIcon" aria-hidden="true">!</span>
+        <div><h3><T>You have already submitted an application.</T></h3>
+          <p><T>This Student ID has an existing application for this campaign. There is no need to submit again.</T></p>
+          <p><T>If you entered your Student ID incorrectly, you can correct it below.</T></p>
+        </div>
+      </div>}
       <h3><T>{campaign ? "Apply for membership" : "Send a message"}</T></h3>
       <input type="hidden" name="website" defaultValue="" />
       <label><T>
@@ -81,6 +97,7 @@ export function MessageForm({
             Student ID
             </T><input
               name="student_id"
+              onChange={() => setDuplicate(false)}
               required
               maxLength={40}
               autoComplete="off"

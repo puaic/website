@@ -38,3 +38,16 @@ test("Membership success preview is clearly visible without submitting data",asy
  for(const width of [390,800,1440]){await page.setViewportSize({width,height:900});await expect(success).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
  expect(posts).toBe(0);
 });
+
+test("Duplicate warning is distinct from success and permits correcting the Student ID",async({page})=>{
+ test.skip(!!process.env.PRODUCTION_CHECK,"local read-only preview");
+ await page.goto("/admin/membership-duplicate-preview");
+ const warning=page.locator(".membershipDuplicate");
+ await expect(warning.getByRole("heading",{name:"You have already submitted an application."})).toBeVisible();
+ await expect(warning).toHaveCSS("background-color","rgb(255, 247, 229)");
+ await expect(page.locator(".membershipSuccess")).toHaveCount(0);
+ for(const width of [390,800,1440]){await page.setViewportSize({width,height:900});await expect(warning).toBeVisible();expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy()}
+ await page.locator("#membership-application input[name=student_id]").fill("QA1234");
+ await expect(warning).toHaveCount(0);
+ await expect(page.getByRole("button",{name:"Preview only"})).toBeDisabled();
+});
