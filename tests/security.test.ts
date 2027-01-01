@@ -8,6 +8,8 @@ import {
   googleAuthenticationStamp,
   googleSessionAgeClaims,
   recentAuth,
+  adminSessionWindowMs,
+  nextAdminActivity,
   requireFresh,
   sameOrigin,
 } from "../lib/server/security";
@@ -123,8 +125,10 @@ test("Google reauthentication requests a verified claim and fails closed without
   assert.equal(googleAuthenticationStamp(now / 1000), now);
   for (const invalid of [undefined, null, "1700000000", Infinity, -1, 0])
     assert.equal(googleAuthenticationStamp(invalid), 0);
-  assert.equal(recentAuth(now - 299999, now), true);
-  for (const invalid of [undefined, 0, now - 300000, now + 1, String(now)])
+  assert.equal(adminSessionWindowMs, 3600000);
+  assert.equal(recentAuth(now - 300000, now), true);
+  assert.equal(recentAuth(now - 3599999, now), true);
+  for (const invalid of [undefined, 0, now - 3600000, now + 1, String(now)])
     assert.equal(recentAuth(invalid, now), false);
   assert.throws(() =>
     requireFresh({ id: "fixture", role: "owner", fresh: false }),
@@ -140,4 +144,14 @@ test("Google reauthentication requests a verified claim and fails closed without
     "access?next=evil",
   ])
     assert.equal(adminReturn(path), "/admin");
+});
+
+test("admin activity renews a valid session but cannot revive expired evidence", () => {
+  const now = 1700000000000;
+  assert.equal(nextAdminActivity(now - 3599999, now), now);
+  assert.equal(nextAdminActivity(now - 3600000, now), null);
+  assert.equal(nextAdminActivity(undefined, now), null);
+  assert.equal(nextAdminActivity(now + 1, now), null);
+  const active = nextAdminActivity(now - 1800000, now);
+  assert.equal(nextAdminActivity(active, now + 1800000), now + 1800000);
 });

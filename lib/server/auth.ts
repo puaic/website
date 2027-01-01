@@ -6,6 +6,7 @@ import {
   configured,
   lookup,
   googleAuthenticationStamp,
+  nextAdminActivity,
   recentAuth,
 } from "./security";
 import { audit } from "./store";
@@ -24,7 +25,13 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
           profile?.email_verified === true &&
           universityHosted(profile.email || "", profile.hd);
         token.signedAt = Date.now();
+        token.activeAt = token.signedAt;
         token.freshAt = googleAuthenticationStamp(profile?.auth_time);
+      } else if (token.studentOnly !== true) {
+        // The signed original issue time stays unchanged for revocation.
+        const activity = nextAdminActivity(token.activeAt ?? token.signedAt);
+        if (activity === null) return null;
+        token.activeAt = activity;
       }
       return token;
     },
@@ -50,6 +57,7 @@ export const { handlers, auth, signIn, signOut } = NextAuth({
         studentOnly: token.studentOnly,
         university: token.university,
         signedAt: token.signedAt,
+        activeAt: token.activeAt,
         freshAt: token.freshAt,
         user: {
           ...session.user,
@@ -74,9 +82,9 @@ export async function currentAdmin() {
   if ((session as { studentOnly?: boolean } | null)?.studentOnly) return null;
   const actor = await lookup(session?.user?.email);
   if (!actor) return null;
-  const stamp = session as { signedAt?: number; freshAt?: number };
+  const stamp = session as { signedAt?: number; activeAt?: number; freshAt?: number };
+  if (!stamp.signedAt || !recentAuth(stamp.activeAt ?? stamp.signedAt)) return null;
   if (process.env.CMS_ENABLED === "1") {
-    if (!stamp.signedAt) return null;
     const [revoked] = await rows(
       db(),
       "SELECT 1 FROM cms_sessions WHERE admin_id=? AND issued_after>=?",

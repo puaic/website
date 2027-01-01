@@ -7,6 +7,7 @@ import { DeskForm } from "./DeskForm";
 import { Sidebar } from "./Sidebar";
 import { Publishing, ContentPreview, type Query } from "./Publishing";
 import { Tools } from "./Tools";
+import { AdminActivity } from "./AdminActivity";
 import { cmsEnabled } from "@/lib/server/cms";
 import Link, { ActionButton } from "@/components/FeedbackLink";
 import { notFound } from "next/navigation";
@@ -83,7 +84,7 @@ export async function Workspace({
           <h1>Event administration</h1>
           <p>
             Sign in with your authorized university Google account. Access is
-            limited to approved organizers.
+            limited to approved organizers. Admin sessions expire after one hour of inactivity.
           </p>
           <form action={login.bind(null, path === "events/new")}>
             <ActionButton className="btn">
@@ -185,6 +186,7 @@ export async function Workspace({
       : undefined;
   return (
     <main className="operations">
+      <AdminActivity />
       <div className="opTop">
         <Logo />
         {cms && <Sidebar role={actor.role} />}
