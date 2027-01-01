@@ -1,3 +1,4 @@
+import { siteShareImage } from "@/lib/share-preview";
 import { T } from "@/components/Language";
 import { EventBrowser } from "@/components/EventTools";
 import { Intro, Go } from "@/components/Sections";
@@ -11,7 +12,7 @@ export const metadata = {
     url: "/events",
     description:
       "Explore workshops, hackathons and the event archive at Presidency University.",
-    images: ["/brand/wordmark.png"],
+    images: [siteShareImage],
   },
   description: "PUAIC events and workshop archive in Dhaka.",
 };

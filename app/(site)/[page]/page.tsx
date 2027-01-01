@@ -1,3 +1,4 @@
+import { siteShareImage } from "@/lib/share-preview";
 import { publicSite } from "@/lib/server/cms";
 import { PageBody } from "@/components/PageBody";
 import { pages } from "@/lib/content";
@@ -29,7 +30,7 @@ export async function generateMetadata(props: Props) {
       title: title + " | PUAIC",
       description: copy,
       url: "/" + page,
-      images: ["/brand/wordmark.png"],
+      images: [siteShareImage],
     },
   };
 }
