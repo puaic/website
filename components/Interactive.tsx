@@ -275,7 +275,7 @@ function Lightbox({ images }: { images: Photo[] }) {
             <Media
               src={p.src}
               alt={p.alt}
-              sizes="(max-width: 600px) 90vw, 300px"
+              sizes="(max-width: 980px) 45vw, (max-width: 1440px) 30vw, 420px"
             />
             <Expand className="photoExpand" aria-hidden />
           </button>
