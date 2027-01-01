@@ -27,9 +27,9 @@ const pages = [
   ["Membership", "inbox/membership", /^(inbox\/membership|content\/campaign)/, true],
   ["Contact", "inbox/contact", /^inbox\/contact/, true],
 ] as const;
-export function AdminPageNav({role}:{role:Role}) {
+export function AdminPageNav({role,membershipPending}:{role:Role;membershipPending?:number}) {
   const path=usePathname().replace(/^\/admin\/?/, "");
-  return <nav className="adminPageNav" aria-label="Website sections">{pages.filter(([label,,,owner])=>role==="reviewer"?label==="Events":!owner||role==="owner").map(([label,url,match])=><Link key={url} href={"/admin/"+url} aria-current={match.test(path)?"page":undefined}><T>{label}</T></Link>)}</nav>;
+  return <nav className="adminPageNav" aria-label="Website sections">{pages.filter(([label,,,owner])=>role==="reviewer"?label==="Events":!owner||role==="owner").map(([label,url,match])=><Link key={url} href={"/admin/"+url} aria-current={match.test(path)?"page":undefined}><T>{label}</T>{label==="Membership"&&membershipPending!==undefined&&<span className="requestNavBadge" aria-label={membershipPending+" pending membership requests"}>{membershipPending}</span>}</Link>)}</nav>;
 }
 export function Sidebar({ role }: { role: Role }) {
   const drawer = useRef<HTMLDialogElement>(null);

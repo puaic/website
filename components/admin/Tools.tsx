@@ -8,6 +8,8 @@ import { DeskForm } from "./DeskForm";
 import { dateLabel, pageIndex, type Query } from "./Publishing";
 import { MediaLibrary } from "./MediaLibrary";
 import { Members } from "./Members";
+import { RequestStatusBadge } from "./MembershipRequests";
+import { requestFilter, filteredRequestStatuses } from "@/lib/membership-requests";
 export async function Tools({
   actor,
   path,
@@ -17,6 +19,7 @@ export async function Tools({
   path: string;
   query: Query;
 }) {
+  const filter = requestFilter(query.requestStatus);
   const page = pageIndex(query),
     limit = " LIMIT 26 OFFSET " + page * 25;
   const nav = (n: number) => (
@@ -24,8 +27,8 @@ export async function Tools({
       {page > 0 && (
         <Link
           href={
-            (path === "inbox/membership" ? "?applications=" : "?page=") +
-            (page - 1)
+            (path === "inbox/membership" ? "?requestStatus="+filter+"&applications=" : "?page=") +
+            (page - 1)+(path==="inbox/membership"?"#membership-applications":"")
           }
         >
           <T>{"Previous"}</T></Link>
@@ -33,8 +36,8 @@ export async function Tools({
       {n > 25 && (
         <Link
           href={
-            (path === "inbox/membership" ? "?applications=" : "?page=") +
-            (page + 1)
+            (path === "inbox/membership" ? "?requestStatus="+filter+"&applications=" : "?page=") +
+            (page + 1)+(path==="inbox/membership"?"#membership-applications":"")
           }
         >
           <T>{"Next"}</T></Link>
@@ -167,6 +170,7 @@ export async function Tools({
   }
   const kind = path.split("/")[1],
     member = kind === "membership";
+  const selected = member ? filteredRequestStatuses(filter) : [];
   const items = await rows<{
     id: string;
     subject: string;
@@ -182,35 +186,18 @@ export async function Tools({
     created_at: Date;
   }>(
     db(),
-    "SELECT i.id,i.subject,i.email,i.full_name,i.student_id,i.phone,i.message,i.status,i.notes,i.revision,COALESCE(a.member_code,i.member_code) AS member_code,i.created_at FROM cms_inbox i LEFT JOIN member_applications a ON a.application_id=i.id WHERE i.kind=? ORDER BY i.created_at DESC,i.id" +
+    "SELECT i.id,i.subject,i.email,i.full_name,i.student_id,i.phone,i.message,i.status,i.notes,i.revision,COALESCE(a.member_code,i.member_code) AS member_code,i.created_at FROM cms_inbox i LEFT JOIN member_applications a ON a.application_id=i.id WHERE i.kind=?" + (member && filter!=="all" ? " AND i.status IN ("+selected.map(()=>"?").join(",")+")" : "") + " ORDER BY i.created_at DESC,i.id" +
       limit,
-    [kind],
+    [kind,...(member&&filter!=="all"?selected:[])],
   );
   return (
     <>
-      {member && (
-        <div id="member-start">
-          <p className="deskReview" role="status">
-            <T>{"Import, export and QR cards are available while signed in."}</T></p>
-          <Members
-            pending={items
-              .slice(0, 25)
-              .filter((r) => ["new", "read", "waitlisted"].includes(r.status))
-              .map((r) => ({
-                code: r.id,
-                revision: r.revision,
-                name: r.full_name,
-                campaign: r.subject,
-              }))}
-          />
-        </div>
-      )}
-      {member ? <h2><T>{"Membership applications"}</T></h2> : <h1><T>{"Contact inbox"}</T></h1>}
+      {member ? <div id="membership-applications" className="requestListHeading"><h2><T>Membership applications</T></h2><a href="?requestStatus=all#membership-applications"><T>All applications</T></a></div> : <h1><T>{"Contact inbox"}</T></h1>}
       {!items.length && <p><T>{"No submissions on this page."}</T></p>}
       {items.slice(0, 25).map((r) => (
-        <details className="opBox" key={r.id + "-" + r.revision}>
+        <details className={member?"opBox requestRow":"opBox"} key={r.id + "-" + r.revision}>
           <summary>
-            {r.subject} · {r.status} · {dateLabel(r.created_at)}
+            {member?<><span className="requestRowContent"><strong>{r.full_name}</strong><small>{r.subject} · {dateLabel(r.created_at)}</small></span><RequestStatusBadge status={r.status}/></>:<>{r.subject} · {r.status} · {dateLabel(r.created_at)}</>}
           </summary>
           <p>
             {r.full_name}
@@ -246,6 +233,23 @@ export async function Tools({
         </details>
       ))}
       {nav(items.length)}
+      {member && (
+        <div id="member-start">
+          <p className="deskReview" role="status">
+            <T>{"Import, export and QR cards are available while signed in."}</T></p>
+          <Members
+            pending={items
+              .slice(0, 25)
+              .filter((r) => ["new", "read", "waitlisted"].includes(r.status))
+              .map((r) => ({
+                code: r.id,
+                revision: r.revision,
+                name: r.full_name,
+                campaign: r.subject,
+              }))}
+          />
+        </div>
+      )}
     </>
   );
 }

@@ -15,3 +15,19 @@ test("Simple admin dashboard has direct task links and fits phone and desktop",a
   if(width===390||width===1440) await dashboard.screenshot({path:`test-results/admin-dashboard-${width}.png`});
  }
 });
+
+test("Membership request overview and status badges fit phones and desktop",async({page})=>{
+ test.skip(!!process.env.PRODUCTION_CHECK,"local design-only preview");
+ await page.goto("/admin/membership-requests-preview");
+ const panel=page.locator(".membershipRequestSummary");
+ await expect(panel.locator(".requestMetric")).toHaveCount(6);
+ await expect(panel.locator(".requestMetric.request-total strong")).toHaveText("17");
+ await expect(panel.locator(".requestMetric.request-new strong")).toHaveText("5");
+ await expect(page.locator(".requestNavBadge")).toHaveText("5");
+ await expect(page.locator(".requestRow .requestStatus")).toHaveCount(6);
+ for(const width of [320,390,900,1440]) {
+   await page.setViewportSize({width,height:900});
+   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+   if(width===390||width===1440)await page.screenshot({path:`test-results/membership-requests-${width}.png`,fullPage:true});
+ }
+});
