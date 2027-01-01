@@ -217,7 +217,7 @@ export async function Publishing({
               ? "Add photos"
               : section === "campaign"
                 ? "New campaign"
-                : "Create draft"}</T>
+                : section === "projects" ? "Add project" : section === "people" ? "Add person" : "Create draft"}</T>
           </Link>
         )}
       </div>
@@ -264,7 +264,7 @@ export async function Publishing({
           search={search}
         />
       ) : (
-        result.items
+        <div className="adminRecordGrid">{result.items
           .filter(
             (i) =>
               !isRetiredContent(i.kind, i.data.slug) &&
@@ -274,12 +274,12 @@ export async function Publishing({
                 !["settings", "campaign", "committee"].includes(i.kind)),
           )
           .map((i) => (
-            <div className="deskRow" key={i.id}>
-              <span><T>{modules[i.kind as Kind]}</T></span>
-              <strong>{i.data.title}</strong>
+            <article className="adminRecordCard" key={i.id}>
+              <small className="adminRecordKind"><T>{modules[i.kind as Kind]}</T></small>
+              <h3>{i.data.title}</h3>
               <div>
                 <div className="opButtons">
-                  <Link href={"/admin/content/" + i.kind + "/" + i.id}>
+                  <Link className="btn" href={"/admin/content/" + i.kind + "/" + i.id}>
                     <T>{"Edit"}</T></Link>
                   {!i.deleted &&
                     !["home", "settings", "intro"].includes(i.kind) && (
@@ -291,19 +291,18 @@ export async function Publishing({
                         <T>{"Remove"}</T></Link>
                     )}
                 </div>
-                <small>
-                  {i.deleted
+                <small className="adminRecordStatus">
+                  <T>{i.deleted
                     ? "In bin"
                     : i.live === i.version
                       ? "Published"
                       : i.live
                         ? "Draft changes"
-                        : "Draft"}{" "}
-                  · v{i.version} ↗
+                        : "Draft"}</T>
                 </small>
               </div>
-            </div>
-          ))
+            </article>
+          ))}</div>
       )}
       <nav className="opButtons">
         {page > 0 && <Link href={url + (page - 1)}><T>{"Previous"}</T></Link>}

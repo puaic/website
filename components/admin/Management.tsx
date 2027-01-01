@@ -1,6 +1,9 @@
 import { T } from "@/components/Language";
 import {
   BookOpen,
+  CalendarDays,
+  Users,
+  IdCard,
   ChevronRight,
   Contact,
   FileText,
@@ -20,6 +23,12 @@ import { Picture } from "../Editorial";
 import { publicEvents } from "@/lib/public-event";
 import { published } from "@/lib/server/cms";
 import type { Entry, Publication } from "@/lib/cms";
+import type { Role } from "@/lib/registration";
+import { eventDashboard } from "@/lib/admin-dashboard";
+import { listEvents } from "@/lib/server/store";
+import { db, rows } from "@/lib/server/db";
+import { roster } from "@/lib/roster";
+import { events } from "@/lib/events";
 
 type Row = [LucideIcon, string, string, string];
 function Rows({ items, edit = false }: { items: Row[]; edit?: boolean }) {
@@ -46,6 +55,33 @@ function Rows({ items, edit = false }: { items: Row[]; edit?: boolean }) {
     </div>
   );
 }
+type DashboardData = ReturnType<typeof eventDashboard> & {members:number|null; committee:number|null;available:boolean};
+export function AdminDashboard({data}:{data:DashboardData}) {
+  const cards = [
+    {icon:CalendarDays,label:"Events this month",value:data.available?data.thisMonth:null,color:"blue"},
+    {icon:CalendarDays,label:"Recorded events held",value:data.available?data.total:null,color:"violet"},
+    {icon:IdCard,label:"Active verified members",value:data.members,color:"green"},
+    {icon:Users,label:"Current committee",value:data.committee,color:"amber"},
+  ];
+  const max=Math.max(1,...data.months.map(m=>m.count));
+  return <section className="adminDashboard">
+    <h1><T>Dashboard</T></h1>
+    <p><T>Club overview at a glance.</T></p>
+    <div className="adminMetricGrid">{cards.map(({icon:Icon,label,value,color})=><article key={label} className={"adminMetric "+color}><span className="adminMetricIcon"><Icon size={22} aria-hidden/></span><h2><T>{label}</T></h2><strong>{value??"—"}</strong></article>)}</div>
+    <section className="adminChart"><h2><T>Events by month</T></h2><p><T>Completed events in the last six months · Dhaka time</T></p>
+      {data.available?<div className="adminBars" aria-label="Completed events by month">{data.months.map(m=><div key={m.key} className="adminBarColumn"><strong>{m.count}</strong><div className="adminBarTrack"><span style={{height:`${m.count/max*100}%`}}/></div><small><T>{m.label}</T></small></div>)}</div>:<p><T>Event data unavailable.</T></p>}
+    </section>
+  </section>;
+}
+export async function LiveAdminDashboard({role}:{role:Role}) {
+  const [calendar, site, members] = await Promise.all([
+    listEvents(true).catch(()=>null), published().catch(()=>null),
+    role === "owner" ? rows<{total:number}>(db(),"SELECT COUNT(*) total FROM club_members WHERE status='active' AND consent=1").then(r=>Number(r[0]?.total??0)).catch(()=>null) : null,
+  ]);
+  const committee=site && !site.offline ? new Set(roster(site).directory.filter(p=>p.isCurrent).map(p=>p.personId)).size : null;
+  return <AdminDashboard data={{...eventDashboard(calendar ? [...events,...calendar] : []),available:calendar!==null,committee,members}}/>;
+}
+export function PreviewAdminDashboard(){return <AdminDashboard data={{...eventDashboard(events),available:true,committee:null,members:null}}/>;}
 export function WebsiteContent({ owner }: { owner: boolean }) {
   return (
     <>

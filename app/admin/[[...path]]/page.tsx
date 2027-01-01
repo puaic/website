@@ -1,8 +1,11 @@
 import { notFound } from "next/navigation";
 import { configured } from "@/lib/server/security";
-import { LanguageProvider } from "@/components/Language";
+import { LanguageProvider, LanguageSwitch } from "@/components/Language";
 import { adminBangla } from "@/lib/admin-bangla";
 import { Workspace } from "@/components/admin/Workspace";
+import { AdminPageNav, Sidebar } from "@/components/admin/Sidebar";
+import { Logo } from "@/components/Interactive";
+import { PreviewAdminDashboard } from "@/components/admin/Management";
 import { connection } from "next/server";
 import { environment, verifiedTarget } from "@/lib/server/db";
 import type { Query } from "@/components/admin/Publishing";
@@ -66,6 +69,7 @@ export default async function AdminPreview({
       </>
     );
   if (process.env.NODE_ENV !== "development") notFound();
+  if (requested === "simple-preview") return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW - no live data or write access.</p><PreviewAdminDashboard /></div></div></main></LanguageProvider></>;
   const path = requested || "dashboard";
   if (
     !/^(login|dashboard|events(\/new|\/demo-workshop\/(edit|form|registrations))?|members|projects|news|gallery|settings)$/.test(

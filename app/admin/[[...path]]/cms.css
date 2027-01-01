@@ -807,3 +807,53 @@ html[lang="bn"] .operations :is(h1,h2,h3,p,label,span,button,a,small,summary,sel
 .eventBannerPanel { padding: 14px; border: 1px solid #49658c; border-radius: 9px; background: #101c30; margin-bottom: 19px; }
 .eventBannerPanel label:first-child { margin-top: 0; font-weight: 700; }
 .eventBannerPanel small { color: #bacbea; font-weight: 400; line-height: 1.5; }
+
+.adminDashboard>h1{margin-bottom:7px}
+.adminDashboard>p{margin-top:0;max-width:68ch}
+.adminTaskGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:14px;margin-top:20px}
+.adminTaskCard{display:flex;flex-direction:column;gap:9px;min-width:0;background:#101c36;border:1px solid #384f7b;border-radius:12px;padding:17px}
+.adminTaskHeading{display:flex;align-items:center;gap:10px}
+.adminTaskHeading h2{font-size:20px;line-height:1.25;margin:0;letter-spacing:-.02em}
+.adminTaskCard p{margin:0;line-height:1.45;font-size:14px;color:#b9c9e9;flex:1}
+.adminTaskActions{display:flex;flex-wrap:wrap;align-items:center;gap:8px;margin-top:7px}
+.adminTaskActions .btn{min-height:39px;padding:8px 13px;font-size:14px}
+.adminTaskActions a:not(.btn){font-size:14px;color:#9fc5ff;text-decoration:underline;text-underline-offset:3px;padding:6px}
+.adminAdvanced{margin:12px 0;padding:12px;border:1px solid #34496e;border-radius:8px}
+.adminAdvanced summary{cursor:pointer;font-weight:650;color:#aecfff}
+.editorJump{display:flex;flex-wrap:wrap;gap:9px;margin:12px 0}
+.editorJump a{border:1px solid #3c5181;border-radius:6px;padding:8px 11px;color:#abcaff}
+.deskFields :is(#home-statistics,#community-statistics,#homepage-order){scroll-margin-top:120px}
+.homepageSectionRow{display:flex;align-items:center;justify-content:space-between;gap:9px;flex-wrap:wrap;padding:10px 0;border-bottom:1px solid #34496e}
+.deskLayout .homepageSectionRow .opButtons{margin:0;gap:6px}
+.adminHiddenSections{display:flex;flex-wrap:wrap;gap:8px;margin-top:15px}
+@media(max-width:600px){.adminTaskCard{padding:14px}.adminTaskGrid{gap:10px}.homepageSectionRow{align-items:flex-start}.adminTaskHeading h2{font-size:18px}}
+
+/* Public-page navigation with a separate settings sidebar. */
+.adminPageNav{display:flex;flex-wrap:wrap;gap:5px;border:1px solid #384f7b;background:#101c36;border-radius:10px;padding:6px;margin-bottom:20px;align-items:center}
+.operations .adminPageNav a{padding:10px 13px;line-height:1.2;font-size:14px;font-weight:650;border-radius:6px;color:#c2d5f3;white-space:nowrap}
+.operations .adminPageNav a:hover,.operations .adminPageNav a[aria-current]{background:#254478;color:white}
+.adminRecordGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:12px;margin:16px 0}
+.adminRecordCard{display:flex;flex-direction:column;background:#101c36;border:1px solid #384f7b;border-radius:10px;padding:15px;min-width:0;overflow-wrap:anywhere}
+.adminRecordKind,.adminRecordStatus{color:#aac6ee;font-size:13px}
+.adminRecordCard h3{font-size:18px;letter-spacing:0;margin:7px 0 10px;flex:1}
+.deskLayout .adminRecordCard .opButtons{gap:10px;margin:5px 0 10px;align-items:center}
+.adminRecordCard .btn{font-size:14px;min-height:36px;padding:7px 14px}
+.deskLayout .opRow{border:1px solid #384f7b;background:#101c36;border-radius:10px;margin-bottom:10px;padding:14px;gap:14px}
+.deskLayout .opMetrics strong{font-size:clamp(26px,3vw,40px)}
+.deskLayout .opMetrics>div{padding:15px}
+@media(max-width:650px){.adminPageNav{gap:4px;margin-bottom:14px}.operations .adminPageNav a{padding:9px;font-size:13px}.adminRecordGrid{gap:9px}}
+
+.adminMetricGrid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:20px 0}
+.adminMetric{padding:17px;border:1px solid var(--metric);border-radius:12px;background:var(--metric-bg);min-width:0}
+.adminMetric.blue{--metric:#6caafa;--metric-bg:#152d52}.adminMetric.violet{--metric:#ba9df9;--metric-bg:#32264f}.adminMetric.green{--metric:#7bd6b0;--metric-bg:#153b35}.adminMetric.amber{--metric:#f3c77e;--metric-bg:#473724}
+.adminMetricIcon{display:inline-flex;color:var(--metric);margin-bottom:10px}
+.adminMetric h2{font-size:14px;letter-spacing:0;line-height:1.35;margin:0 0 7px;color:#dbe7fb}
+.adminMetric strong{font-size:clamp(28px,3.8vw,46px);line-height:1.1;color:var(--metric)}
+.adminChart{background:#101c36;border:1px solid #384f7b;border-radius:12px;padding:20px;margin:18px 0}
+.adminChart h2{font-size:21px;margin:0}.adminBars{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-top:20px;align-items:end}
+.adminBarColumn{text-align:center;min-width:0;display:flex;flex-direction:column;gap:6px;align-items:center}
+.adminBarColumn strong{color:#a9cffb;font-size:14px}.adminBarColumn small{font-size:12px;color:#c2d5f3}
+.adminBarTrack{height:126px;width:min(40px,75%);display:flex;align-items:flex-end;background:#1e3150;border-radius:5px;overflow:hidden}
+.adminBarTrack span{background:linear-gradient(#95d1ff,#4973e3);width:100%;border-radius:5px;display:block}
+@media(max-width:1050px){.adminMetricGrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:550px){.adminMetric{padding:12px}.adminMetricGrid{gap:8px}.adminMetric h2{font-size:13px}.adminChart{padding:12px}.adminBars{gap:5px}.adminBarTrack{height:95px}}
