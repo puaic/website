@@ -125,11 +125,13 @@ export function parseRoster(csv: string, directory: boolean) {
 }
 
 export const simpleRosterColumns = "student_id,full_name,phone,designation";
+export const approvedRosterMaxRows = 1000;
+export const approvedRosterMaxBytes = 400000;
 const simpleRow = z.object({
   student_id: student,
   full_name: line(160),
-  phone: phoneNumber,
-  designation: line(80).optional(),
+  phone: phoneNumber.refine(v => /[1-9]/.test(v), "Invalid phone number").nullable(),
+  designation: line(80),
 });
 
 // Quoted CSV, including Google Sheets exports. All identity values remain strings.
@@ -174,7 +176,7 @@ function csvRecords(raw: string) {
   if (cell || record.length || closed) endRecord();
   return records;
 }
-export function parseSimpleRoster(csv: string) {
+export function parseSimpleRoster(csv: string, allowMissingPhone = true) {
   const records = csvRecords(csv);
   const headers =
     records.shift()?.map((h) => h.toLowerCase().replace(/[ _-]/g, "")) || [];
@@ -208,9 +210,9 @@ export function parseSimpleRoster(csv: string) {
       );
     return matches[0] ?? -1;
   });
-  if (index.slice(0, 3).some((i) => i < 0))
+  if ([index[0], index[1], index[3]].some((i) => i < 0) || (!allowMissingPhone && index[2] < 0))
     throw Error(
-      "Required columns: student_id, full_name, phone. Optional: designation.",
+      "Required columns: student_id, full_name, designation. Phone is optional unless required for this import.",
     );
   const used = new Set<string>();
   const errors: string[] = [];
@@ -224,8 +226,8 @@ export function parseSimpleRoster(csv: string) {
     const data = simpleRow.safeParse({
       student_id: row[index[0]],
       full_name: row[index[1]],
-      phone: row[index[2]],
-      designation: index[3] >= 0 ? row[index[3]] || undefined : undefined,
+      phone: allowMissingPhone && (index[2] < 0 || !row[index[2]]) ? null : row[index[2]]?.replace(/^'(?=\+?[0-9])/, ""),
+      designation: row[index[3]],
     });
     if (!data.success) {
       errors.push(
@@ -240,7 +242,6 @@ export function parseSimpleRoster(csv: string) {
     used.add(data.data.student_id);
     result.push({
       ...data.data,
-      designation: data.data.designation || "General Member",
     });
   }
   if (errors.length)
@@ -249,4 +250,22 @@ export function parseSimpleRoster(csv: string) {
         (errors.length > 8 ? ` Plus ${errors.length - 8} more errors.` : ""),
     );
   return result;
+}
+
+/** Existing identity always wins; a conflicting row is flagged but never written. */
+export function planApprovedRoster(data: ReturnType<typeof parseSimpleRoster>, existing: Member[], fillMissingPhone = false) {
+  const nameKey = (value: string) => value.trim().toLowerCase().replace(/[.\s]+/g, "");
+  return data.map((row) => {
+    const old = existing.find((m) => m.student_id === row.student_id);
+    const conflict = Boolean(old && (
+      nameKey(old.full_name) !== nameKey(row.full_name) ||
+      (old.phone && row.phone && old.phone !== row.phone)
+    ));
+    return {
+      ...row,
+      old: old ? { code: old.code, revision: old.revision, status: old.status } : null,
+      conflict,
+      fillPhone: Boolean(fillMissingPhone && old && old.status !== "archived" && !conflict && !old.phone && row.phone),
+    };
+  });
 }
