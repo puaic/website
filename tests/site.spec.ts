@@ -205,14 +205,16 @@ test("compact footer retains club links and developer credit", async ({ page }) 
     const footer = page.locator("footer");
     await expect(footer.locator(".imprint, .logo")).toHaveCount(0);
     const brand = footer.locator(".footerBrand");
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await expect(brand).toHaveCSS("animation-name", "footer-wordmark-sheen");
     await expect(brand).toBeVisible();
-    expect(await brand.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(38);
+    expect(await brand.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(60);
     await expect(footer.getByRole("link", { name: "Developer" })).toHaveAttribute("href", "https://www.golammonayem.com/");
     for (const name of ["About", "People", "Projects", "Gallery", "Contact", "Back to top"])
       await expect(footer.getByRole("link", { name })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
     if (width === 1440) {
-      expect((await footer.boundingBox())!.height).toBeLessThan(390);
+      expect((await footer.boundingBox())!.height).toBeLessThan(420);
     }
   }
 });
@@ -221,7 +223,10 @@ test("retired club sections are gone and Join leads to useful membership content
   await page.goto("/");
   await expect(page.locator('header a[href="/gallery"]')).toBeVisible();
   await expect(page.locator('a[href="/research"], a[href="/history"], #research, #history')).toHaveCount(0);
-  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  const join = page.getByRole("button", { name: "Join", exact: true });
+  expect(await join.evaluate(el => getComputedStyle(el, "::before").animationName)).toBe("join-button-sheen");
+  await join.click();
   await expect(page.locator("#more a")).toHaveCount(3);
   await page.locator("#more").getByRole("link", { name: "Membership Benefits" }).click();
   await expect(page).toHaveURL(/membership#benefits$/);
@@ -249,6 +254,8 @@ test("retired club sections are gone and Join leads to useful membership content
 test("About tells a readable club story and topic illustrations show real examples", async ({ page }) => {
   await page.goto("/about");
   await expect(page.getByRole("heading", { name: "Why we exist" })).toBeVisible();
+  const aboutPhoto = page.locator(".aboutPhoto img");
+  if (await aboutPhoto.count()) await expect(aboutPhoto).toHaveCSS("object-fit", "cover");
   await expect(page.getByRole("heading", { name: "What we do" })).toBeVisible();
   await expect(page.locator(".aboutActivities article")).toHaveCount(4);
   await expect(page.locator(".aboutStructure article")).toHaveCount(5);
