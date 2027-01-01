@@ -4,11 +4,7 @@ import { usePathname } from "next/navigation";
 import { useRef } from "react";
 import { T, useLanguage } from "@/components/Language";
 import {
-  CalendarDays,
-  Users,
-  IdCard,
-  Images,
-  Inbox,
+  House,
   PanelsTopLeft,
   Settings,
   Menu,
@@ -17,29 +13,24 @@ import {
 import type { Role } from "@/lib/registration";
 
 const sections = [
-  [
-    "Events",
-    CalendarDays,
-    "events",
-    /^(events|content\/event\b|dashboard|login|$)/,
-  ],
-  ["Committee", Users, "content/committee", /^content\/(committee|people)/],
-  [
-    "Membership",
-    IdCard,
-    "inbox/membership",
-    /^(inbox\/membership|content\/campaign)/,
-  ],
-  ["Gallery", Images, "content/gallery", /^content\/gallery/],
-  ["Contact Inbox", Inbox, "inbox/contact", /^inbox\/contact/],
-  [
-    "Website Content",
-    PanelsTopLeft,
-    "content",
-    /^content(?!\/(settings|trash))/,
-  ],
-  ["Settings", Settings, "settings", /.*/],
+  ["Dashboard", House, "dashboard", /^(dashboard|simple-preview|login|$)$/],
+  ["Website Content", PanelsTopLeft, "content", /^content(?:\/pages|\/intro|$)/],
+  ["Settings", Settings, "settings", /^(settings|help|media|access|audit|content\/(settings|trash))/],
 ] as const;
+const pages = [
+  ["Home", "content/home/home", /^content\/home/, false],
+  ["About", "content/intro/intro-about", /^content\/intro\/intro-about/, false],
+  ["People", "content/committee", /^content\/(committee|people)/, true],
+  ["Events", "events", /^(events|content\/event\b)/, false],
+  ["Projects", "content/projects", /^content\/projects/, false],
+  ["Gallery", "content/gallery", /^content\/gallery/, false],
+  ["Membership", "inbox/membership", /^(inbox\/membership|content\/campaign)/, true],
+  ["Contact", "inbox/contact", /^inbox\/contact/, true],
+] as const;
+export function AdminPageNav({role}:{role:Role}) {
+  const path=usePathname().replace(/^\/admin\/?/, "");
+  return <nav className="adminPageNav" aria-label="Website sections">{pages.filter(([label,,,owner])=>role==="reviewer"?label==="Events":!owner||role==="owner").map(([label,url,match])=><Link key={url} href={"/admin/"+url} aria-current={match.test(path)?"page":undefined}><T>{label}</T></Link>)}</nav>;
+}
 export function Sidebar({ role }: { role: Role }) {
   const drawer = useRef<HTMLDialogElement>(null);
   const {t} = useLanguage();
@@ -48,14 +39,7 @@ export function Sidebar({ role }: { role: Role }) {
   const nav = (
     <nav aria-label={t("Administration")}>
       {sections.map(([label, Icon, url]) => {
-        if (role === "reviewer" && url !== "events") return null;
-        if (
-          role !== "owner" &&
-          ["content/committee", "inbox/membership", "inbox/contact"].includes(
-            url,
-          )
-        )
-          return null;
+        if (role === "reviewer" && url !== "dashboard") return null;
         return (
           <Link
             key={url}

@@ -255,7 +255,7 @@ export function ContentEditor({
     d.sections
       ?.split(",")
       .map((v) => v.trim())
-      .filter(k => publicSections.includes(k)) || [];
+      .filter(k => publicSections.includes(k)) || ["about","events","membership"];
   const before = live || ({} as Content);
   return (
     <div className="deskEdit">
@@ -276,9 +276,10 @@ export function ContentEditor({
             />
           </div>
         )}
+        {kind==="home"&&<nav className="editorJump" aria-label="Homepage sections"><a href="#home-statistics"><T>Homepage statistics</T></a><a href="#community-statistics"><T>About community statistics</T></a><a href="#homepage-order"><T>Homepage order</T></a></nav>}
         <fieldset disabled={busy || item?.deleted} className="deskFields">
           <label>
-            {heading}
+            <T>{heading}</T>
             <input
               value={d.title}
               onChange={(e) =>
@@ -291,6 +292,7 @@ export function ContentEditor({
               }
             />
           </label>
+          <details className="adminAdvanced"><summary><T>Page address (advanced)</T></summary>
           <label>
             <T>{"URL slug"}</T><input
               disabled={
@@ -303,6 +305,7 @@ export function ContentEditor({
               }}
             />
           </label>
+          </details>
           {!["committee"].includes(kind) && (
             <details>
               <summary>বাংলা content (optional)</summary>
@@ -414,58 +417,41 @@ export function ContentEditor({
           )}
           {kind === "home" && (
             <>
+              <details className="adminAdvanced"><summary><T>Registration cards settings</T></summary>
               <SpotlightSettings
                 value={d.spotlight}
                 events={events}
                 onChange={(spotlight) => patch({ spotlight })}
               />
-              <section className="opBox">
+              </details>
+              <section className="opBox" id="home-statistics">
                 <h2><T>Homepage statistics</T></h2>
                 <p><T>Use club-reported totals, including historical activities. Save the draft and publish to update the public counters.</T></p>
                 <label><span><input type="checkbox" checked={clubStatistics(d.clubStats).enabled} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),enabled:e.target.checked}})}/>{" "}<T>Show statistics</T></span></label>
                 {([["committee","Committee members"],["members","Registered members"],["events","Events held"]] as const).map(([key,label])=><label key={key}><T>{label}</T><input type="number" min={0} max={1000000} step={1} required value={clubStatistics(d.clubStats)[key]} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),[key]:Number(e.target.value)}})}/></label>)}
                 {([["membersPlus","Show + after registered members"],["eventsPlus","Show + after events held"]] as const).map(([key,label])=><label key={key}><span><input type="checkbox" checked={clubStatistics(d.clubStats)[key]} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),[key]:e.target.checked}})}/>{" "}<T>{label}</T></span></label>)}
               </section>
-              <section className="opBox">
+              <section className="opBox" id="community-statistics">
                 <h2><T>About community statistics</T></h2>
                 <p><T>Committee and registered member numbers are shared with Homepage statistics. Leave rankings empty until confirmed.</T></p>
                 {([["founded","Official establishment",1900,2100],["followers","Community followers",0,100000000],["globalRank","Global ranking",1,100000000],["nationalRank","National ranking",1,100000000]] as const).map(([key,label,min,max])=><label key={key}><T>{label}</T><input type="number" min={min} max={max} step={1} required={key==="followers"} value={communityStatistics(d.communityStats)[key]??""} onChange={e=>patch({communityStats:{...communityStatistics(d.communityStats),[key]:e.target.value==="" && key!=="followers"?null:Number(e.target.value)}})}/></label>)}
                 {([["globalCompetition","Global competition name","globalRank"],["nationalCompetition","National competition name","nationalRank"]] as const).map(([key,label,rank])=><label key={key}><T>{label}</T><input value={communityStatistics(d.communityStats)[key]} maxLength={240} required={communityStatistics(d.communityStats)[rank]!==null} onChange={e=>patch({communityStats:{...communityStatistics(d.communityStats),[key]:e.target.value}})}/></label>)}
               </section>
-              <h2><T>{"Homepage order"}</T></h2>
-              {parts
-                .map((p, i) => (
-                  <div className="opButtons" key={p}>
-                    <strong>{p}</strong>
-                    <button
-                      disabled={!i}
-                      onClick={() =>
-                        patch({ sections: move(parts, i, i - 1).join(", ") })
-                      }
-                    >
-                      <T>{"Move up"}</T></button>
-                    <button
-                      onClick={() =>
-                        patch({
-                          sections: parts.filter((v) => v !== p).join(", "),
-                        })
-                      }
-                    >
-                      <T>{"Hide"}</T></button>
+              <section className="opBox homeSectionManager" id="homepage-order">
+                <h2><T>Homepage order</T></h2>
+                <p><T>Show, hide or move homepage sections. Your content is preserved.</T></p>
+                {parts.map((section,i)=><div className="homepageSectionRow" key={section}>
+                  <strong><T>{section.charAt(0).toUpperCase()+section.slice(1)}</T></strong>
+                  <div className="opButtons">
+                    <button disabled={!i} type="button" onClick={()=>patch({sections:move(parts,i,i-1).join(", ")})}><T>Move up</T></button>
+                    <button disabled={i===parts.length-1} type="button" onClick={()=>patch({sections:move(parts,i,i+1).join(", ")})}><T>Move down</T></button>
+                    <button type="button" onClick={()=>patch({sections:parts.filter(v=>v!==section).join(", ")})}><T>Hide</T></button>
                   </div>
-                ))}
-              {publicSections
-                .filter((p) => !parts.includes(p))
-                .map((p) => (
-                  <button
-                    key={p}
-                    onClick={() =>
-                      patch({ sections: [...parts, p].join(", ") })
-                    }
-                  >
-                    <T>{"Show"}</T>{p}
-                  </button>
-                ))}
+                </div>)}
+                <div className="adminHiddenSections">
+                  {publicSections.filter(p=>!parts.includes(p)).map(p=><button type="button" key={p} onClick={()=>patch({sections:[...parts,p].join(", ")})}>+ <T>Show</T> <T>{p.charAt(0).toUpperCase()+p.slice(1)}</T></button>)}
+                </div>
+              </section>
             </>
           )}
           {kind === "committee" && (
@@ -937,7 +923,7 @@ export function ContentEditor({
             <button onClick={() => show("")}><T>{"Cancel"}</T></button>
           </section>
         )}
-        <h3><T>{"Version history"}</T></h3>
+        <details className="adminAdvanced"><summary><T>Version history</T></summary>
         {history.map((v) => (
           <div key={v.revision}>
             <p>
@@ -953,6 +939,7 @@ export function ContentEditor({
               <T>{"Restore as draft"}</T></button>
           </div>
         ))}
+        </details>
       </aside>
     </div>
   );

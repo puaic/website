@@ -4,7 +4,8 @@ import { SiteFrame } from "../SiteFrame";
 import { EventDetail } from "../EventDetail";
 import { published } from "@/lib/server/cms";
 import { DeskForm } from "./DeskForm";
-import { Sidebar } from "./Sidebar";
+import { AdminPageNav, Sidebar } from "./Sidebar";
+import { LiveAdminDashboard } from "./Management";
 import { Publishing, ContentPreview, type Query } from "./Publishing";
 import { Tools } from "./Tools";
 import { AdminActivity } from "./AdminActivity";
@@ -100,6 +101,7 @@ export async function Workspace({
   const cms = cmsEnabled();
   if (cms && edit && /^preview\/[a-z0-9-]+$/.test(path))
     return <ContentPreview actor={actor} id={path.slice(8)} />;
+  const dashboard = cms && ["","dashboard","login"].includes(path);
   const content = cms && edit && /^content(?:\/|$)/.test(path);
   const tool =
     cms &&
@@ -203,7 +205,10 @@ export async function Workspace({
       </div>
       <div className={cms ? "deskLayout" : undefined}>
         <div className="opBody">
-          {content ? (
+          {cms && <AdminPageNav role={actor.role} />}
+          {dashboard ? (
+            <LiveAdminDashboard role={actor.role} />
+          ) : content ? (
             <Publishing path={path} actor={actor} query={query} />
           ) : tool ? (
             path === "inbox/membership" && actor.role === "owner" ? (
@@ -229,7 +234,7 @@ export async function Workspace({
                 <div>
                   <p className="eyebrow">
                     {mode === "overview" ? null : (
-                      <Link href="/admin">← All events</Link>
+                      <Link href="/admin/events">← All events</Link>
                     )}
                   </p>
                   <h1>

@@ -2,6 +2,26 @@ import { normalizeCopy } from "./bangla";
 
 // Admin chrome only. User-authored content, identifiers and form values stay unchanged.
 const pairs = `
+Dashboard|ড্যাশবোর্ড
+Choose a section to manage your website.|ওয়েবসাইট পরিচালনার জন্য একটি অংশ বেছে নিন।
+Manage|পরিচালনা
+Create, edit and manage event registrations|ইভেন্ট তৈরি, সম্পাদনা ও নিবন্ধন পরিচালনা
+Edit names, positions, order and photos|নাম, পদ, ক্রম ও ছবি সম্পাদনা
+Members, cards and recruitment campaigns|সদস্য, কার্ড ও সদস্য সংগ্রহ ক্যাম্পেইন
+Add, edit or remove album photos|অ্যালবামের ছবি যোগ, সম্পাদনা বা সরান
+Add project information, photos and links|প্রজেক্টের তথ্য, ছবি ও লিংক যোগ করুন
+Add project|প্রজেক্ট যোগ করুন
+Statistics, community ranking and section order|পরিসংখ্যান, র‍্যাঙ্কিং এবং সেকশনের ক্রম
+Edit statistics|পরিসংখ্যান সম্পাদনা
+Edit club introduction and photo|ক্লাবের পরিচিতি ও ছবি সম্পাদনা
+Community statistics|কমিউনিটির পরিসংখ্যান
+Read and manage incoming website messages|ওয়েবসাইটের বার্তা দেখুন ও পরিচালনা করুন
+Edit other public pages and contact information|অন্যান্য পেজ এবং যোগাযোগের তথ্য সম্পাদনা
+Website settings and advanced tools|ওয়েবসাইটের সেটিংস ও অতিরিক্ত টুল
+Page address (advanced)|পেজের ঠিকানা (অতিরিক্ত)
+Registration cards settings|রেজিস্ট্রেশন কার্ডের সেটিংস
+Show, hide or move homepage sections. Your content is preserved.|হোমপেজের সেকশন দেখান, লুকান বা সরান। তথ্য অক্ষত থাকবে।
+Areas|এআই বিষয়সমূহ
 Campus location|ক্যাম্পাসের অবস্থান
 Get directions|যাওয়ার পথ দেখুন
 Contact information|যোগাযোগের তথ্য
@@ -339,6 +359,14 @@ Venue|স্থান
 Address|ঠিকানা
 Achievements|অর্জন
 Institution|প্রতিষ্ঠান
+Club overview at a glance.|এক নজরে ক্লাবের সারসংক্ষেপ।
+Events this month|চলতি মাসের ইভেন্ট
+Recorded events held|সম্পন্ন নথিভুক্ত ইভেন্ট
+Active verified members|সক্রিয় যাচাইকৃত সদস্য
+Current committee|বর্তমান কমিটি
+Events by month|মাসভিত্তিক ইভেন্ট
+Completed events in the last six months · Dhaka time|গত ছয় মাসের সম্পন্ন ইভেন্ট · ঢাকা সময়
+Event data unavailable.|ইভেন্টের তথ্য পাওয়া যাচ্ছে না।
 `;
 export const adminBangla: Record<string, string> = Object.fromEntries(
   pairs.trim().split("\n").map(line => {
