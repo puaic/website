@@ -124,7 +124,7 @@ export async function Tools({
         </p>
         <p className="deskReview" role="status">
           {actor.fresh
-            ? "Recent Google sign-in verified. You can save access changes for up to five minutes from authentication."
+            ? "Recent Google sign-in verified. You can save access changes for up to one hour from authentication."
             : "Before changing access, select Reauthenticate at the top. Choose the same club Google account. If Google still reports an older sign-in, sign into that account again in a private browser window, then sign into this portal there. You do not need to sign out of this portal. Missing recent sign-in evidence blocks only sensitive actions."}
         </p>
         {[
@@ -193,6 +193,11 @@ export async function Tools({
     <>
       {member && (
         <div id="member-start">
+          <p className="deskReview" role="status">
+            {actor.fresh
+              ? "Google sign-in verified. Imports and exports are available for one hour from authentication."
+              : "Before confirming an import or exporting, verify your Google sign-in. If Reauthenticate only opens the account chooser, sign into the club account again in a private browser window and open this portal there."}
+          </p>
           <Members
             pending={items
               .slice(0, 25)

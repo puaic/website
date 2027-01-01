@@ -10,7 +10,7 @@ A new administrator needs both the operator allowlist (deployment setting) and a
 
 ## Recent sign-in for sensitive actions
 
-Use Google Auth Platform → Settings → Session age claims in the existing PUAIC project. The site requests OIDC auth_time on admin sign-in and Reauthenticate. It accepts only Google's verified timestamp from the past five minutes; missing or older evidence is denied. Reauthenticate returns to the same admin page. Do not disable MFA, the allowlist, or freshness checks to make a test pass.
+Use Google Auth Platform → Settings → Session age claims in the existing PUAIC project. The site requests OIDC auth_time on admin sign-in and Reauthenticate. It accepts only Google's verified timestamp from the past hour; missing, future or older evidence is denied. The authenticated admin session expires after one hour of inactivity. Genuine page interaction renews a still-valid signed session; no background timer renews idle sessions. Reauthentication evidence itself remains bounded by the original Google authentication time. Reauthenticate returns to the same admin page. Do not disable MFA, the allowlist, or freshness checks to make a test pass.
 
 Google cannot force a new Google Account password challenge from an OAuth client. If the provider still returns an old authentication time, sign into the authorized Google account in a separate private browser window, then open the admin portal in that window. This is separate from granting the role. Use the same Google account and complete its MFA personally.
 

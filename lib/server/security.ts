@@ -8,14 +8,22 @@ export type Actor = { id: string; role: Role; fresh?: boolean };
 export const googleSessionAgeClaims = JSON.stringify({
   id_token: { auth_time: { essential: true } },
 });
-export function recentAuth(stamp: unknown, now = Date.now()) {
+// The owner explicitly requested one hour of verified authentication.
+// Bound freshness to the original provider timestamp, never a rolling session.
+export const adminSessionWindowMs = 60 * 60 * 1000;
+export function recentAuth(stamp: unknown, now = Date.now()): stamp is number {
   return (
     typeof stamp === "number" &&
     Number.isFinite(stamp) &&
     stamp > 0 &&
     stamp <= now &&
-    now - stamp < 300000
+    now - stamp < adminSessionWindowMs
   );
+}
+// No request may revive an expired session. Only a still-valid, signed token
+// can receive a new activity timestamp. Provider freshness remains separate.
+export function nextAdminActivity(last: unknown, now = Date.now()) {
+  return recentAuth(last, now) ? now : null;
 }
 export function googleAuthenticationStamp(value: unknown) {
   return typeof value === "number" && Number.isSafeInteger(value) && value > 0
@@ -32,7 +40,7 @@ export function adminReturn(path: string) {
 export function requireFresh(actor: Actor) {
   if (!actor.fresh)
     throw new Problem(
-      "Google has not confirmed a recent sign-in. Sign into your Google account again, then use Reauthenticate before this action. No changes were saved.",
+      "Google has not confirmed a sign-in within the past hour. Sign in to the club Google account again in a private browser window, then return to the portal there. No changes were saved.",
       403,
     );
 }
