@@ -8,6 +8,7 @@ import { ImageUpload } from "./ImageUpload";
 import { RichField } from "./RichField";
 import { SpotlightSettings } from "./SpotlightSettings";
 import { clubStatistics } from "@/lib/club-stats";
+import { communityStatistics } from "@/lib/community-stats";
 import type { ClubEvent } from "@/lib/events";
 import { useState, useTransition } from "react";
 import {
@@ -424,6 +425,12 @@ export function ContentEditor({
                 <label><span><input type="checkbox" checked={clubStatistics(d.clubStats).enabled} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),enabled:e.target.checked}})}/>{" "}<T>Show statistics</T></span></label>
                 {([["committee","Committee members"],["members","Registered members"],["events","Events held"]] as const).map(([key,label])=><label key={key}><T>{label}</T><input type="number" min={0} max={1000000} step={1} required value={clubStatistics(d.clubStats)[key]} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),[key]:Number(e.target.value)}})}/></label>)}
                 {([["membersPlus","Show + after registered members"],["eventsPlus","Show + after events held"]] as const).map(([key,label])=><label key={key}><span><input type="checkbox" checked={clubStatistics(d.clubStats)[key]} onChange={e=>patch({clubStats:{...clubStatistics(d.clubStats),[key]:e.target.checked}})}/>{" "}<T>{label}</T></span></label>)}
+              </section>
+              <section className="opBox">
+                <h2><T>About community statistics</T></h2>
+                <p><T>Committee and registered member numbers are shared with Homepage statistics. Leave rankings empty until confirmed.</T></p>
+                {([["founded","Official establishment",1900,2100],["followers","Community followers",0,100000000],["globalRank","Global ranking",1,100000000],["nationalRank","National ranking",1,100000000]] as const).map(([key,label,min,max])=><label key={key}><T>{label}</T><input type="number" min={min} max={max} step={1} required={key==="followers"} value={communityStatistics(d.communityStats)[key]??""} onChange={e=>patch({communityStats:{...communityStatistics(d.communityStats),[key]:e.target.value==="" && key!=="followers"?null:Number(e.target.value)}})}/></label>)}
+                {([["globalCompetition","Global competition name","globalRank"],["nationalCompetition","National competition name","nationalRank"]] as const).map(([key,label,rank])=><label key={key}><T>{label}</T><input value={communityStatistics(d.communityStats)[key]} maxLength={240} required={communityStatistics(d.communityStats)[rank]!==null} onChange={e=>patch({communityStats:{...communityStatistics(d.communityStats),[key]:e.target.value}})}/></label>)}
               </section>
               <h2><T>{"Homepage order"}</T></h2>
               {parts

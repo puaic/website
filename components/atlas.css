@@ -1437,7 +1437,7 @@ body:has(.atlasViewer[open]) {
   background: #e1e9f5;
 }
 .atlas .homeFlow > #gallery .article .banner img {
-  object-fit: contain;
+  object-fit: cover;
 }
 .atlas .homeFlow > #gallery .article h3 {
   font-size: clamp(21px, 2.1vw, 32px);
@@ -1770,35 +1770,35 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
 .atlas .clubStats {
   background: #0b1640;
   color: white;
-  padding: clamp(22px,3.5vw,46px);
+  padding: clamp(15px,2vw,27px);
   border-radius: 12px;
   border-left: 5px solid #385dff;
   overflow: hidden;
 }
-.atlas .clubStatsHead { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:10px 24px; margin-bottom:22px; }
-.atlas .clubStatsHead h2 { font-size:clamp(26px,3.2vw,44px); margin:0; }
+.atlas .clubStatsHead { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:8px 18px; margin-bottom:14px; }
+.atlas .clubStatsHead h2 { font-size:clamp(24px,2.45vw,36px); margin:0; }
 .atlas .clubStatsHead p { color:#c5d3f1; font-size:14px; max-width:52ch; margin:0; }
 .atlas .clubStatsGrid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:clamp(10px,1.5vw,22px); margin:0; }
 .atlas .clubStat {
   position:relative; min-width:0; display:grid;
   grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto 1fr;
-  align-items:center; gap:14px 10px; padding:clamp(18px,2.4vw,32px);
+  align-items:center; gap:8px 10px; padding:clamp(13px,1.6vw,22px);
   background:linear-gradient(145deg,#1a2e63,#13234e);
   border:1px solid #3b578c; border-radius:12px;
   box-shadow:inset 0 1px 0 #688cc02b;
 }
-.atlas .clubStatIcon { grid-column:2;grid-row:1;color:#a7e7ff;margin:0;align-self:start; background:#243d70; padding:8px; width:44px;height:44px;border-radius:10px; }
-.atlas .clubStat dt { grid-column:1/-1;grid-row:2; align-self:start;color:#e3edff; font-weight:650; font-size:clamp(15px,1.6vw,19px); line-height:1.35; }
-.atlas .clubStatDetail {display:block;color:#a9bbde;font-size:12px;font-weight:500;margin-top:6px;}
+.atlas .clubStatIcon { grid-column:2;grid-row:1;color:#a7e7ff;margin:0;align-self:start; background:#243d70; padding:7px; width:36px;height:36px;border-radius:8px; }
+.atlas .clubStat dt { grid-column:1/-1;grid-row:2; align-self:start;color:#e3edff; font-weight:650; font-size:clamp(14px,1.4vw,17px); line-height:1.3; }
+.atlas .clubStatDetail {display:block;color:#a9bbde;font-size:12px;font-weight:500;margin-top:4px;}
 .atlas .clubStat dd { grid-column:1; grid-row:1; margin:0; min-width:0; }
-.atlas .clubStatNumber { font-variant-numeric:tabular-nums; letter-spacing:-.04em; font-weight:750; font-size:clamp(36px,4.8vw,70px); color:#a3eaff; line-height:1.12; overflow-wrap:anywhere; }
+.atlas .clubStatNumber { font-variant-numeric:tabular-nums; letter-spacing:-.04em; font-weight:750; font-size:clamp(32px,3.6vw,52px); color:#a3eaff; line-height:1.12; overflow-wrap:anywhere; }
 .clubStatsAccessible { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 @media (max-width:600px) {
-  .atlas .clubStats {padding:20px 16px;}
+  .atlas .clubStats {padding:16px 13px;}
   .atlas .clubStatsGrid {grid-template-columns:1fr;}
-  .atlas .clubStat {grid-template-columns:minmax(0,1fr) 38px;gap:9px 10px;padding:15px;}
-  .atlas .clubStatNumber {font-size:42px;}
-  .atlas .clubStatIcon {width:38px;height:38px;padding:7px;}
+  .atlas .clubStat {grid-template-columns:minmax(0,1fr) 32px;gap:5px 8px;padding:11px 13px;}
+  .atlas .clubStatNumber {font-size:35px;}
+  .atlas .clubStatIcon {width:32px;height:32px;padding:6px;}
 }
 
 /* Copyright stays on its own centered line on phones, desktop flex layout unchanged. */
@@ -1881,3 +1881,69 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   .atlas .pageHeading h1 { font-size: clamp(28px, 7.4vw, 36px); }
   .atlas .pageHeading::after { inset-inline-start: 32%; opacity: .14; }
 }
+
+.atlas .communityStats { margin: 0 0 22px; }
+.atlas .communityStats h2 { font-size:clamp(26px,3vw,40px); margin:0 0 20px; }
+.atlas .communityStatsGrid { display:grid; grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr)); gap:14px; margin:0; }
+.atlas .communityStat { min-width:0; display:grid; grid-template-columns:minmax(0,1fr) auto; grid-template-rows:auto auto; gap:9px 12px; padding:20px; background:#142957; color:#fff; border:1px solid #395b8e; border-radius:12px; }
+.atlas .communityStat svg { color:#a4e7ff; grid-row:1; grid-column:2; margin:4px 0; }
+.atlas .communityStat dd { grid-row:1;grid-column:1;margin:0;font-size:clamp(31px,3.4vw,48px);line-height:1.1;font-weight:760;font-variant-numeric:tabular-nums;color:#a3eaff; overflow-wrap:anywhere; }
+.atlas .communityStat dt { grid-column:1/-1;grid-row:2;color:#fff;font-weight:700;line-height:1.35; }
+.atlas .communityStat dt span { display:block;margin-top:5px;color:#cad7f1;font-size:12px;font-weight:500; }
+@media(max-width:600px){.atlas .communityStatsGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}.atlas .communityStat{padding:13px;gap:7px}.atlas .communityStat dd{font-size:clamp(26px,8vw,36px)}.atlas .communityStat svg{width:18px;height:18px}.atlas .communityStat dt{font-size:14px}}
+
+.atlas .contactLayout { display:grid; grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr); gap:clamp(18px,3vw,36px); align-items:start; }
+.atlas .contactLayout .panel { background:#f3f8ff; border:1px solid #b6c9e6; border-radius:13px; padding:clamp(20px,3vw,34px); box-shadow:0 8px 22px #122b4a0b; }
+.atlas .contactInfo h2, .atlas .campusLocation h2 { font-size:clamp(24px,2.6vw,34px); margin:0 0 8px; }
+.atlas .contactInfo > p { margin:0 0 20px; }
+.atlas .contactChannel { display:flex; align-items:flex-start; gap:14px; padding:17px 0; border-top:1px solid #c6d6ed; }
+.atlas .contactChannel > svg { color:#254cc9; flex:none; margin-top:3px; }
+.atlas .contactChannel > div { min-width:0; }
+.atlas .contactChannel h3, .atlas .contactSocialTitle { margin:0 0 7px; font-size:17px; }
+.atlas .contactChannel address { margin:0;font-style:normal;line-height:1.5;color:var(--muted); }
+.atlas .contactChannel a { color:#1d47bd; overflow-wrap:anywhere;text-decoration:underline;text-underline-offset:3px; }
+.atlas .contactSocialTitle { border-top:1px solid #c6d6ed;padding-top:20px; }
+.atlas .contactSocials { display:flex;flex-wrap:wrap;gap:9px; }
+.atlas .contactSocials .textLink { display:inline-flex;align-items:center; gap:5px; padding:8px 11px;border:1px solid #a9c2e8;border-radius:6px;color:#2346ad;margin:0;font-size:14px; }
+.atlas .contactMessageColumn { min-width:0;display:grid;gap:18px; }
+.atlas .contactMessageColumn .cmsMessage { margin:0; max-width:none; width:100%; }
+ .atlas .campusLocation { grid-column:1/-1; display:flex; align-items:center; gap:20px; background:#deedff; }
+.atlas .campusLocationIcon { color:#254cc9;background:#d4e5ff;border:1px solid #adc5ed; padding:16px; border-radius:12px; flex:none; }
+.atlas .campusLocation h2 { margin:0 0 5px; }
+.atlas .campusLocation p { font-weight:650; margin:0 0 4px; }
+.atlas .campusLocation address { color:var(--muted);font-style:normal;line-height:1.45; }
+.atlas .campusLocation .textLink { margin-left:auto;flex:none; }
+.atlas .contactLayout:not(:has(.contactMessageColumn)) .campusLocation { grid-column:auto; }
+@media(max-width:760px){.atlas .campusLocation{align-items:flex-start;flex-wrap:wrap;gap:13px;}.atlas .campusLocationIcon{padding:10px;}.atlas .campusLocation .textLink{margin:0;}}
+@media(max-width:760px){.atlas .contactLayout{grid-template-columns:1fr;}.atlas .contactLayout .panel{padding:19px;}.atlas .contactMessageColumn{gap:14px;}}
+
+@media(min-width:761px) {
+  .atlas .contactLayout:has(.contactMessageColumn) { grid-template-rows:auto 1fr; }
+  .atlas .contactLayout:has(.contactMessageColumn) .contactInfo { grid-column:1;grid-row:1; }
+  .atlas .contactLayout:has(.contactMessageColumn) .contactMessageColumn { grid-column:2;grid-row:1/3; }
+  .atlas .contactLayout:has(.contactMessageColumn) .campusLocation { grid-column:1;grid-row:2;align-items:flex-start;flex-wrap:wrap; }
+  .atlas .contactLayout:has(.contactMessageColumn) .campusLocation .textLink { margin:0; }
+  .atlas .contactLayout:not(:has(.contactMessageColumn)) { align-items:stretch; }
+}
+
+.atlas .contactSocials .contactSocialMark { width:16px;height:16px;flex:none; }
+.atlas .contactSocialMark[data-brand="Facebook"] { color:#1877f2; }
+.atlas .contactSocialMark[data-brand="GitHub"] { color:#18243a; }
+.atlas .contactSocialMark[data-brand="LinkedIn"] { color:#0a66c2; }
+.atlas .contactLayout { gap:clamp(14px,2vw,24px); }
+.atlas .contactLayout .campusLocation {
+  display:grid;grid-template-columns:44px minmax(0,1fr);align-content:start;align-items:start;gap:10px 13px;padding:clamp(17px,2.1vw,25px);
+}
+.atlas .campusLocation .campusLocationIcon { padding:9px;border-radius:9px;width:44px;height:44px;display:grid;place-items:center; }
+.atlas .campusLocation h2 { font-size:clamp(22px,2.1vw,29px);margin-bottom:5px; }
+.atlas .campusLocation address { font-size:15px; }
+.atlas .campusLocation .textLink { grid-column:2;margin:2px 0 0; }
+@media(min-width:761px){
+  .atlas .contactLayout:has(.contactMessageColumn) { align-items:stretch; }
+  .atlas .contactLayout:has(.contactMessageColumn) .contactMessageColumn { align-content:stretch;grid-template-rows:1fr; }
+}
+
+.atlas .campusMiniMap { grid-column:1/-1;margin:1px 0 0;min-width:0;position:relative; }
+.atlas .campusMapImage { display:block;width:100%;height:auto;border:1px solid #adc5df;border-radius:8px; }
+.atlas .campusMiniMap figcaption { font-size:11px;color:var(--muted);margin-top:4px;text-align:right; }
+.atlas .campusMiniMap figcaption a { text-decoration:underline; }

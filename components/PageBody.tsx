@@ -43,7 +43,7 @@ export function PageBody({
       </>
     ),
     contact: () => (
-      <Contact settings={site.items.find((i) => i.kind === "settings")?.data} />
+      <Contact settings={site.items.find((i) => i.kind === "settings")?.data} form={cmsEnabled() && !site.offline ? <MessageForm preview={preview} /> : (preview || process.env.NODE_ENV === "development") ? <MessageForm preview /> : undefined} />
     ),
     gallery: () => <PublishedGallery site={site} />,
     news: () => <Feed site={site} kind="news" />,
@@ -82,9 +82,6 @@ export function PageBody({
       />}</T>
       {d && <Blocks data={page === "about" ? { ...d, image: undefined } : d} />}
       <Content />
-      {cmsEnabled() && !site.offline && page === "contact" && (
-        <MessageForm preview={preview} />
-      )}
       {(preview || !site.offline) &&
         page === "membership" &&
         site.items

@@ -1,4 +1,5 @@
 import { T } from "@/components/Language";
+import Image from "next/image";
 import {
   BookOpen,
   Code2,
@@ -22,6 +23,7 @@ import {
 import { events } from "@/lib/events";
 import { Go, Title, Involve } from "./Sections";
 import { Picture } from "./Editorial";
+import { CommunityStats } from "./CommunityStats";
 import type { Content } from "@/lib/cms";
 import type { SiteData } from "@/lib/server/cms";
 const objectives = [
@@ -114,6 +116,7 @@ export function AboutPage({ site }: { site: SiteData }) {
   const latest = site.items.find(i => i.kind === "gallery" && i.data.image);
   return (
     <div className="flow aboutFlow">
+      <CommunityStats site={site} />
       <section className="aboutMission">
         <div>
           <h2><T>Why we exist</T></h2>
@@ -349,50 +352,44 @@ export function Membership({ open = false }: { open?: boolean } = {}) {
     </div>
   );
 }
+function SocialMark({name}:{name:string}) {
+  const paths:Record<string,string> = {
+    Facebook:"M8 0a8 8 0 0 0-1.25 15.9v-5.56H4.72V8h2.03V6.22c0-2.01 1.2-3.12 3.03-3.12.88 0 1.8.16 1.8.16v1.98h-1.01c-1 0-1.32.62-1.32 1.25V8h2.24l-.36 2.34H9.25v5.56A8 8 0 0 0 8 0Z",
+    GitHub:"M8 0C3.58 0 0 3.58 0 8c0 3.54 2.29 6.53 5.47 7.59.4.07.55-.17.55-.38 0-.19-.01-.82-.01-1.48-2.01.37-2.53-.49-2.69-.94-.09-.23-.48-.94-.82-1.13-.28-.15-.68-.52-.01-.53.63-.01 1.08.58 1.23.82.72 1.21 1.87.87 2.33.66.07-.52.28-.87.51-1.07-1.78-.2-3.64-.89-3.64-3.95 0-.87.31-1.59.82-2.15-.08-.2-.36-1.02.08-2.12 0 0 .67-.21 2.2.82a7.62 7.62 0 0 1 4.02 0c1.53-1.04 2.2-.82 2.2-.82.44 1.1.16 1.92.08 2.12.51.56.82 1.27.82 2.15 0 3.07-1.87 3.75-3.65 3.95.29.25.54.73.54 1.48 0 1.07-.01 1.93-.01 2.2 0 .21.15.46.55.38A8.01 8.01 0 0 0 16 8c0-4.42-3.58-8-8-8Z",
+    LinkedIn:"M0 1.15C0 .52.53 0 1.18 0h13.64C15.47 0 16 .52 16 1.15v13.7c0 .63-.53 1.15-1.18 1.15H1.18C.53 16 0 15.48 0 14.85V1.15Zm4.74 12.5V6.42H2.34v7.23h2.4Zm-1.2-8.21c.84 0 1.36-.55 1.36-1.24-.02-.71-.52-1.24-1.35-1.24s-1.37.53-1.37 1.24c0 .69.52 1.24 1.34 1.24h.02Zm3.36 8.21h2.4V9.61c0-.22.02-.43.08-.58.17-.43.57-.88 1.24-.88.88 0 1.23.67 1.23 1.65v3.85h2.4V9.52c0-2.22-1.18-3.25-2.76-3.25-1.27 0-1.84.7-2.16 1.2h-.02V6.42H6.9c.03.68 0 7.23 0 7.23Z",
+  };
+  return paths[name]? <svg className="contactSocialMark" data-brand={name} viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d={paths[name]}/></svg>:null;
+}
 export function Contact({
   settings,
-}: { settings?: { email?: string; address?: string } } = {}) {
+  form,
+}: { settings?: { email?: string; address?: string }; form?: React.ReactNode } = {}) {
   const email = settings?.email || defaultEmail,
     address = settings?.address || defaultAddress;
   return (
-    <div className="split contact">
-      <div>
-        <small><T>Presidency University AI Club</T></small>
-        <h2><T>Presidency University</T></h2>
-        <address>
-          <MapPin />
-          <T>{address}</T>
-        </address>
-        <a className="btn" href={"mailto:" + email}>
-          <Mail />
-          <T>{email}</T>
-        </a>
-        <div className="actions">
-          {socials.map(([name, url]) => (
-            <Go key={url} href={url}>
-              <T>{name}</T>
-            </Go>
-          ))}
+    <div className="contactLayout">
+      <section className="contactInfo panel" aria-labelledby="contactInfoTitle">
+        <h2 id="contactInfoTitle"><T>Contact information</T></h2>
+        <p><T>Presidency University AI Club</T></p>
+        <div className="contactChannel">
+          <Mail aria-hidden size={22}/>
+          <div><h3><T>Official email</T></h3><a href={"mailto:" + email}>{email}</a></div>
         </div>
-      </div>
-      <div className="panel">
-        <h3><T>Start a conversation</T></h3>
-        <p><T>Choose a subject to email the club.</T></p>
-        {[
-          "General inquiries",
-          "Events",
-          "Academic collaboration",
-          "Research collaboration",
-          "Sponsorship",
-        ].map((c) => (
-          <Go
-            href={"mailto:" + email + "?subject=" + encodeURIComponent(c)}
-            key={c}
-          >
-            <T>{c}</T>
-          </Go>
-        ))}
-      </div>
+        <h3 className="contactSocialTitle"><T>Connect with us</T></h3>
+        <div className="contactSocials">
+          {socials.map(([name, url]) => <Go key={url} href={url}><SocialMark name={name}/><T>{name}</T></Go>)}
+        </div>
+      </section>
+      {form && <div className="contactMessageColumn">{form}</div>}
+      <section className="campusLocation panel" aria-labelledby="campusLocationTitle">
+        <div className="campusLocationIcon"><MapPin aria-hidden size={23}/></div>
+        <div><h2 id="campusLocationTitle"><T>Campus location</T></h2><p><T>Presidency University</T></p><address><T>{address}</T></address></div>
+        <Go href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent("Presidency University, "+address)}><T>Get directions</T></Go>
+        <figure className="campusMiniMap">
+          <Image src="/campus-gulshan-map.webp" alt="Map of Presidency University on Road 92, Gulshan-2 and nearby streets" width={640} height={246} unoptimized className="campusMapImage"/>
+          <figcaption><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></figcaption>
+        </figure>
+      </section>
     </div>
   );
 }

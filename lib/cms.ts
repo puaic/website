@@ -31,6 +31,7 @@ export type Content = {
   bn?: Partial<Record<BilingualField, string>>;
   spotlight?: import("./spotlight").Preferences;
   clubStats?: import("./club-stats").ClubStatistics;
+  communityStats?: import("./community-stats").CommunityStatistics;
   title: string;
   slug: string;
   summary?: string;
