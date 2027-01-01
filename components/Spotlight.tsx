@@ -12,6 +12,7 @@ import {
   Play,
   CalendarDays,
   Activity,
+  Users,
 } from "lucide-react";
 import { clock, type FeedData, type Active } from "@/lib/spotlight";
 import { date } from "@/lib/events";
@@ -56,6 +57,7 @@ export function SpotlightProvider({
             .map((t) => Date.parse(t) - d.now + 80)
             .filter((t) => t > 0),
         ),
+        ...(d.campaigns || []).map(c => Date.parse(c.end) - d.now + 80).filter(t => t > 0),
       );
       timer = setTimeout(refresh, Math.max(delay, 400));
     }
@@ -77,7 +79,7 @@ export function SpotlightProvider({
         }
       } catch {
         if (active) {
-          set({ ...initial, events: [], offline: true });
+          set({ ...initial, events: [], campaigns: [], offline: true });
           clearTimeout(timer);
           timer = setTimeout(refresh, 55000);
         }
@@ -233,6 +235,55 @@ function calendar(e: Active) {
     "",
   ].join("\r\n");
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(text);
+}
+export function RegistrationSpotlights() {
+  const ctx = useContext(Context);
+  const base = ctx?.data.now ?? 0;
+  const [time, setTime] = useState({ base, now: base });
+  const hasCampaigns = !!ctx?.data.campaigns?.length;
+  useEffect(() => {
+    if (!hasCampaigns) return;
+    const start = performance.now();
+    const tick = () => setTime({ base, now: base + performance.now() - start });
+    const timer = setInterval(tick, 1000);
+    document.addEventListener("visibilitychange", tick);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", tick);
+    };
+  }, [base, hasCampaigns]);
+  const now = time.base === base ? time.now : base;
+  const campaigns = (ctx?.data.campaigns || []).filter(c => Date.parse(c.end) > now);
+  if (!ctx || ctx.data.offline || !campaigns.length) return <Spotlight />;
+  const hasEvents = ctx.data.settings.enabled && ctx.data.events.length > 0;
+  return (
+    <div className={"registrationSpotlights wrap" + (hasEvents ? " registrationsDual" : "")}>
+      {hasEvents && <Spotlight />}
+      <section className="spotlight campaignSpotlight" aria-label="Membership recruitment">
+        <div className="signalHead">
+          <span className="eyebrow"><Users size={17} /><T>Membership recruitment</T></span>
+          <div><Link href="/membership"><T>Membership</T><ArrowUpRight size={16} /></Link></div>
+        </div>
+        {campaigns.map(c => (
+          <article className="signalPanel campaignPanel" key={c.slug}>
+            <div>
+              <div className="signalStatus"><i className="pulse" /><T>Applications open</T></div>
+              <h2><T>{c.title}</T></h2>
+              <div className="signalFacts">
+                <span><CalendarDays /><T>Application deadline</T>: {date(c.end)}</span>
+              </div>
+              {!ctx.preview && <div className="signalActions">
+                <Link className="btn" href="/membership#membership-application">
+                  <T>Apply for membership</T><ArrowRight size={18} />
+                </Link>
+              </div>}
+            </div>
+            <Dial target={Date.parse(c.end)} now={base} label="Applications close in" />
+          </article>
+        ))}
+      </section>
+    </div>
+  );
 }
 export function Spotlight() {
   const ctx = useContext(Context);
