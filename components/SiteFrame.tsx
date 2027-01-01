@@ -24,7 +24,7 @@ export function SiteFrame({
       <a href="#main" className="skip">
         Skip to content
       </a>
-      <Header more={settings?.menu?.split(",").map((s) => s.trim())} />
+      <Header />
       {site.offline && (
         <p role="status" className="wrap notice">
           Live updates are unavailable. Only permanent club information is
@@ -36,12 +36,9 @@ export function SiteFrame({
       </main>
       <footer>
         <div className="wrap">
-          <div className="imprint" aria-hidden="true">
-            PUAIC<span>✳</span>
-          </div>
           <div className="foot">
             <div>
-              <Logo />
+              <div className="footerBrand" aria-hidden="true">PUAIC</div>
               <h2>{settings?.title || "Presidency University AI Club"}</h2>
               <p>
                 {settings?.footer ||
@@ -61,14 +58,13 @@ export function SiteFrame({
               <strong>Club</strong>
               <Link href="/about">About</Link>
               <Link href="/people">People</Link>
-              <Link href="/history">History</Link>
               <Link href="/membership">Membership</Link>
+              <Link href="/membership#benefits">Membership Benefits</Link>
             </div>
             <div>
               <strong>Explore</strong>
               <Link href="/events">Events</Link>
               <Link href="/projects">Projects</Link>
-              <Link href="/research">Research</Link>
               <Link href="/gallery">Gallery</Link>
               {site.items
                 .filter((i) => i.kind === "pages" && i.data.featured)

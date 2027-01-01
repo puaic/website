@@ -10,8 +10,6 @@ const pages = [
   "/membership",
   "/about",
   "/contact",
-  "/research",
-  "/history",
   "/credits",
   "/gallery",
   "/events/ai-horizons",
@@ -122,7 +120,9 @@ test("navigation, interests and filtering", async ({ page }) => {
   await page.goto("/");
   await page.keyboard.press("Tab");
   await expect(page.locator(".skip")).toBeFocused();
-  await page.getByRole("button", { name: "More", exact: true }).click();
+  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(page.locator("#more")).toBeVisible();
+  await expect(page.getByRole("link", { name: "Membership Benefits" })).toHaveCount(2);
   await page.keyboard.press("Escape");
   await expect(page.locator("#more")).toBeHidden();
   await page.getByRole("button", { name: /Computer vision/ }).click();
@@ -178,23 +178,70 @@ test("production boundaries or local-only form", async ({ page, request }) => {
   await page.getByText("Preview form").click();
   await expect(page.getByLabel("New question")).toBeVisible();
 });
-test("hero animates, pauses and respects reduced motion", async ({ page }) => {
+test("hero automatically animates without a pause button and respects reduced motion", async ({ page }) => {
+  for (const width of [1280, 390]) {
+    await page.setViewportSize({ width, height: 900 });
+    await page.emulateMedia({ reducedMotion: "no-preference" });
+    await page.goto("/");
+    await page.waitForSelector("canvas.live");
+    await expect(page.locator(".sculpture button")).toHaveCount(0);
+    expect(await page.locator(".hero").evaluate(el => getComputedStyle(el, "::before").backgroundImage)).not.toContain("flux.svg");
+    const canvas = page.locator(".sculpture canvas");
+    const frame = () => canvas.evaluate(el => (el as HTMLCanvasElement).toDataURL());
+    const first = await frame();
+    await expect.poll(frame).not.toBe(first);
+    await page.emulateMedia({ reducedMotion: "reduce" });
+    await page.waitForTimeout(200);
+    const still = await frame();
+    await page.waitForTimeout(200);
+    expect(await frame()).toBe(still);
+  }
+});
+
+test("compact footer retains club links and developer credit", async ({ page }) => {
   await page.goto("/");
-  await page.waitForSelector("canvas.live");
-  const frame = () =>
-    page
-      .locator("canvas")
-      .evaluate((el) => (el as HTMLCanvasElement).toDataURL().slice(-25000));
-  await page.waitForTimeout(200);
-  const first = await frame();
-  await page.waitForTimeout(140);
-  expect(await frame()).toBe(first);
-  await page.emulateMedia({ reducedMotion: "no-preference" });
-  await page.mouse.move(920, 340);
-  await page.waitForTimeout(320);
-  expect(await frame()).not.toBe(first);
-  await page.getByLabel("Pause animation").click();
-  const paused = await frame();
-  await page.waitForTimeout(180);
-  expect(await frame()).toBe(paused);
+  for (const width of [1440, 900, 390, 320]) {
+    await page.setViewportSize({ width, height: 900 });
+    const footer = page.locator("footer");
+    await expect(footer.locator(".imprint, .logo")).toHaveCount(0);
+    const brand = footer.locator(".footerBrand");
+    await expect(brand).toBeVisible();
+    expect(await brand.evaluate(el => parseFloat(getComputedStyle(el).fontSize))).toBeLessThanOrEqual(38);
+    await expect(footer.getByRole("link", { name: "Developer" })).toHaveAttribute("href", "https://www.golammonayem.com/");
+    for (const name of ["About", "People", "Projects", "Gallery", "Contact", "Back to top"])
+      await expect(footer.getByRole("link", { name })).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width === 1440) {
+      expect((await footer.boundingBox())!.height).toBeLessThan(325);
+    }
+  }
+});
+
+test("retired club sections are gone and Join leads to useful membership content", async ({ page, request }) => {
+  await page.goto("/");
+  await expect(page.locator('header a[href="/gallery"]')).toBeVisible();
+  await expect(page.locator('a[href="/research"], a[href="/history"], #research, #history')).toHaveCount(0);
+  await page.getByRole("button", { name: "Join", exact: true }).click();
+  await expect(page.locator("#more a")).toHaveCount(3);
+  await page.locator("#more").getByRole("link", { name: "Membership Benefits" }).click();
+  await expect(page).toHaveURL(/membership#benefits$/);
+  await expect(page.getByRole("heading", { name: "Make AI part of your university experience" })).toBeVisible();
+  await expect(page.locator(".benefitList li")).toHaveCount(4);
+  for (const [from, to] of [["/research", "/projects"], ["/research/example", "/projects"], ["/history", "/about"], ["/history.html", "/about"]]) {
+    const result = await request.get(from);
+    expect(new URL(result.url()).pathname).toBe(to);
+  }
+  const sitemap = await (await request.get("/sitemap.xml")).text();
+  expect(sitemap).not.toMatch(/<loc>[^<]*\/(?:research|history)(?:\/|<)/);
+  for (const width of [320, 390, 900, 981, 1024, 1440]) {
+    await page.setViewportSize({width, height: 900});
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    if (width > 980) {
+      expect(await page.evaluate(() => {
+        const nav = document.querySelector("header nav")!.getBoundingClientRect();
+        const logo = document.querySelector("header .logo")!.getBoundingClientRect();
+        return nav.left >= logo.right && nav.right <= innerWidth;
+      })).toBe(true);
+    }
+  }
 });

@@ -85,7 +85,7 @@ export function Story({ item }: { item: Publication }) {
   const d = item.data;
   return (
     <article className="wrap inner">
-      <small>{d.category || item.kind}</small>
+      {d.category && !/^project spotlight$/i.test(d.category.trim()) && <small>{d.category}</small>}
       <h1>{d.title}</h1>
       <p>{d.summary}</p>
       <Blocks data={d} />
@@ -118,9 +118,9 @@ export function Feed({
             <Picture src={d.image} alt={d.alt || d.title} focus={d.focus} />
           )}
           <div>
-            <small>
-              {d.category || (kind === "projects" ? "Project spotlight" : kind)}
-            </small>
+            {d.category && !/^project spotlight$/i.test(d.category.trim()) && (
+              <small>{d.category}</small>
+            )}
             <h3>
               <Link href={publicPath(kind, d.slug)}>{d.title}</Link>
             </h3>

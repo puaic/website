@@ -437,22 +437,6 @@ small {
   top: 52%;
   mask-image: radial-gradient(ellipse, #000, transparent 69%);
 }
-.field:not(:has(.live)) + .pause {
-  display: none;
-}
-.pause {
-  position: absolute;
-  bottom: 2%;
-  right: 13%;
-  border: 1px solid #8aaeff55;
-  background: #080d23a6;
-  border-radius: 50%;
-  width: 42px;
-  height: 42px;
-  display: grid;
-  place-items: center;
-  pointer-events: auto;
-}
 @keyframes rise {
   from {
     opacity: 0.65;

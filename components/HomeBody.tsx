@@ -8,7 +8,6 @@ import {
   About,
   Areas,
   Showcase,
-  Research,
   Involve,
   Title,
   Go,
@@ -18,16 +17,6 @@ import { Feed, Blocks } from "./Editorial";
 import { roster } from "@/lib/roster";
 import type { SiteData } from "@/lib/server/cms";
 import { publicEvents } from "@/lib/public-event";
-const chapterLabels: Record<string, string> = {
-  about: "About the club",
-  areas: "What we learn",
-  events: "Events & workshops",
-  projects: "Projects & student work",
-  research: "Research & innovation",
-  gallery: "Club in pictures",
-  people: "Club leadership",
-  membership: "Get involved",
-};
 export async function HomeBody({
   site,
   events,
@@ -59,7 +48,6 @@ export async function HomeBody({
         <Feed site={site} kind="projects" limit={3} />
       </>
     ),
-    research: <Research />,
     gallery: site.items.some((i) => i.kind === "gallery") && (
       <>
         <div className="between">
@@ -131,8 +119,8 @@ export async function HomeBody({
       <nav className="atlasIndex wrap" aria-label="Explore the club">
         {[
           ["/people", "People"],
-          ["/research", "Research"],
           ["/gallery", "Gallery"],
+          ["/membership", "Membership"],
         ].map(([url, name]) => (
           <Link key={url} href={url}>
             {name}
@@ -143,16 +131,15 @@ export async function HomeBody({
       <div id="explore" className="flow homeFlow">
         {d?.blocks?.length ? (
           <section className="homeChapter">
-            <div className="chapterLabel">Club updates</div>
+            <h2>Club updates</h2>
             <Blocks data={{ ...d, url: undefined }} />
           </section>
         ) : null}
         {order
-          .filter((k) => k !== "news")
+          .filter((k) => !["news", "history", "research"].includes(k))
           .map((k) =>
             content[k] ? (
               <section key={k} id={k} className="homeChapter">
-                <div className="chapterLabel">{chapterLabels[k]}</div>
                 {content[k]}
               </section>
             ) : null,

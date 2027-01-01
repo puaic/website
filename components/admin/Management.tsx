@@ -3,9 +3,7 @@ import {
   ChevronRight,
   Contact,
   FileText,
-  FlaskConical,
   FolderKanban,
-  History,
   House,
   Images,
   PanelTop,
@@ -69,22 +67,10 @@ export function WebsiteContent({ owner }: { owner: boolean }) {
             "content/intro/intro-about",
           ],
           [
-            History,
-            "History",
-            "Club background and milestones",
-            "content/intro/intro-history",
-          ],
-          [
             FolderKanban,
             "Projects",
             "Project descriptions, images and links",
             "content/projects",
-          ],
-          [
-            FlaskConical,
-            "Research",
-            "Research topics and publications",
-            "content/research",
           ],
           [
             Contact,
@@ -148,7 +134,7 @@ export function SettingsPage({ owner }: { owner: boolean }) {
                 [
                   SlidersHorizontal,
                   "Website settings",
-                  "Club details, navigation and footer",
+                  "Club details and footer",
                   "content/settings/settings",
                 ] as Row,
               ]

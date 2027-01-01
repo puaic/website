@@ -1,7 +1,7 @@
 import "server-only";
 import { people, appointments, currentTerm } from "../people";
 import { address, email, pages, projects, announcements } from "../content";
-import { sections, type Publication } from "../cms";
+import { publicSections, type Publication } from "../cms";
 export const baseline: Publication[] = [
   {
     id: "home",
@@ -18,7 +18,7 @@ export const baseline: Publication[] = [
       action: "Explore Events",
       destination: "/projects",
       secondary: "Discover Our Projects",
-      sections: sections.join(", "),
+      sections: publicSections.join(", "),
     },
   },
   {
@@ -31,7 +31,7 @@ export const baseline: Publication[] = [
       address,
       footer:
         "A student community for AI learning, research and practical projects.",
-      menu: "Research, Gallery, News, History, Membership",
+      menu: "Membership",
     },
   },
   ...Object.entries(pages).map(([slug, [title, summary]]) => ({

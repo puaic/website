@@ -147,10 +147,6 @@
   .scroll {
     display: none;
   }
-  .pause {
-    bottom: 9%;
-    right: 12%;
-  }
   .logo {
     width: 118px;
     height: 40px;
@@ -256,8 +252,5 @@
     animation: none !important;
     transition: none !important;
     scroll-behavior: auto !important;
-  }
-  .pause {
-    display: none;
   }
 }

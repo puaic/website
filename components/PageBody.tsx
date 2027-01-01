@@ -77,8 +77,8 @@ export function PageBody({
         page === "membership" &&
         site.items
           .filter((i) => i.kind === "campaign")
-          .map((i) => (
-            <section key={i.id}>
+          .map((i, index) => (
+            <section key={i.id} id={index === 0 ? "membership-application" : undefined}>
               <h2>{i.data.title}</h2>
               <p>{i.data.summary}</p>
               <MessageForm
