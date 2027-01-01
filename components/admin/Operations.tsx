@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { ImageUpload, PhotoPreview } from "./ImageUpload";
 import { useState, useEffect, useCallback, useRef } from "react";
 import { useRouter } from "next/navigation";
@@ -65,11 +66,9 @@ export function ShareTools({ slug }: { slug: string }) {
   return (
     <div className="opShare">
       <button onClick={() => share(false)}>
-        <Copy size={15} /> Copy link
-      </button>
+        <Copy size={15} /> <T>{"Copy link"}</T></button>
       <button onClick={() => share(true)}>
-        <QrCode size={16} /> QR code
-      </button>
+        <QrCode size={16} /> <T>{"QR code"}</T></button>
       <span role="status">{info}</span>
     </div>
   );
@@ -201,10 +200,9 @@ export function Editor({
     >
       <div>
         <section className="opBox">
-          <h2>Event details</h2>
+          <h2><T>{"Event details"}</T></h2>
           <label>
-            Title
-            <input
+            <T>{"Title"}</T><input
               name="title"
               value={title}
               onChange={(ev) => setTitle(ev.target.value)}
@@ -215,8 +213,7 @@ export function Editor({
           </label>
           <div className="opPair">
             <label>
-              URL slug
-              <input
+              <T>{"URL slug"}</T><input
                 name="slug"
                 value={slug}
                 onChange={(ev) => setCustomSlug(ev.target.value)}
@@ -231,8 +228,7 @@ export function Editor({
               />
             </label>
             <label>
-              Category
-              <input
+              <T>{"Category"}</T><input
                 name="category"
                 defaultValue={e?.category || "Workshop"}
                 maxLength={60}
@@ -241,8 +237,7 @@ export function Editor({
             </label>
           </div>
           <label>
-            Public venue · never enter a meeting password
-            <input
+            <T>{"Public venue · never enter a meeting password"}</T><input
               name="venue"
               defaultValue={e?.venue}
               maxLength={200}
@@ -250,8 +245,7 @@ export function Editor({
             />
           </label>
           <label>
-            Event description
-            <textarea
+            <T>{"Event description"}</T><textarea
               name="description"
               defaultValue={e?.description}
               maxLength={5000}
@@ -261,7 +255,7 @@ export function Editor({
           </label>
         </section>
         <section className="opBox">
-          <h2>Registration form</h2>
+          <h2><T>{"Registration form"}</T></h2>
           <p>
             Full name, email and privacy consent are required. Each save
             preserves prior responses with their original questions.
@@ -307,8 +301,7 @@ export function Editor({
                   <>
                     <div className="opPair">
                       <label>
-                        Question
-                        <input
+                        <T>{"Question"}</T><input
                           required
                           maxLength={140}
                           value={f.label}
@@ -318,8 +311,7 @@ export function Editor({
                         />
                       </label>
                       <label>
-                        Type
-                        <select
+                        <T>{"Type"}</T><select
                           value={f.kind}
                           onChange={(ev) =>
                             patch(i, {
@@ -331,15 +323,14 @@ export function Editor({
                           }
                         >
                           {kinds.map((k) => (
-                            <option key={k}>{k}</option>
+                            <option key={k} value={k}><T>{k}</T></option>
                           ))}
                         </select>
                       </label>
                     </div>
                     {hasOptions(f.kind) && (
                       <label>
-                        Choices, one per line
-                        <textarea
+                        <T>{"Choices, one per line"}</T><textarea
                           required
                           value={f.options?.join("\n") || ""}
                           onChange={(ev) =>
@@ -349,8 +340,7 @@ export function Editor({
                       </label>
                     )}
                     <label>
-                      Help text
-                      <input
+                      <T>{"Help text"}</T><input
                         maxLength={300}
                         value={f.description || ""}
                         onChange={(ev) =>
@@ -367,8 +357,7 @@ export function Editor({
                     disabled={locked}
                     onChange={(ev) => patch(i, { required: ev.target.checked })}
                   />
-                  Required
-                </label>
+                  <T>{"Required"}</T></label>
               </div>
             );
           })}
@@ -400,104 +389,20 @@ export function Editor({
                 ])
               }
             >
-              <Plus size={17} /> Add question
-            </button>
+              <Plus size={17} /> <T>{"Add question"}</T></button>
           </div>
         </section>
       </div>
       <aside className="opBox">
-        <h2>Schedule & access</h2>
-        <p>All times are in Dhaka (UTC+6).</p>
-        {times.map(([key, label]) => (
-          <label key={key}>
-            {label}
-            <input
-              required
-              type="datetime-local"
-              name={key}
-              defaultValue={e ? localTime(e[key]) : ""}
-            />
-          </label>
-        ))}
-        <label>
-          Capacity · {e?.booked || 0} reserved
-          <input
-            type="number"
-            name="capacity"
-            required
-            defaultValue={e?.capacity ?? 50}
-            min={Math.min(2000, Math.max(1, e?.booked || 0))}
-            max={2000}
-          />
-        </label>
-        <label>
-          Visibility
-          <select
-            name="stage"
-            defaultValue={
-              e?.options?.removed
-                ? "removed"
-                : e?.stage === "published" && e.options?.completed
-                  ? "completed"
-                  : e?.stage || "draft"
-            }
-          >
-            <option value="draft">Save a private draft</option>
-            <option value="published">Published</option>
-            {posters && (
-              <option value="completed">Completed · close registration</option>
-            )}
-            <option value="archived">
-              Archived · visible, registration closed
-            </option>
-            {posters && e && (
-              <option value="removed">
-                Unpublish / remove from website · keep applications
-              </option>
-            )}
-          </select>
-        </label>
-        {e?.options?.completed && (
-          <p>
-            To reopen, choose Published, set registration to scheduled and
-            confirm a new closing date and event schedule.
-          </p>
-        )}
-        {e?.options?.removed && (
-          <p>To restore this event, choose Published or Archived and save.</p>
-        )}
-        {posters && (
-          <>
+        {posters && <div className="eventBannerPanel">
             <label>
-              Feature on Homepage
-              <select
-                name="feature"
-                defaultValue={e?.options?.feature || "auto"}
-              >
-                <option value="auto">Automatic</option>
-                <option value="pin">Pin featured event</option>
-                <option value="hide">Hide from spotlight</option>
-              </select>
-            </label>
-            <label>
-              Event status
-              <select
-                name="state"
-                defaultValue={e?.options?.state || "scheduled"}
-              >
-                {["scheduled", "paused", "postponed", "cancelled"].map((k) => (
-                  <option key={k}>{k}</option>
-                ))}
-              </select>
-            </label>
-            <label>
-              Public poster
+              <T>{"Event banner (optional)"}</T><small><T>{"Choose or upload a banner now, or edit this event later to replace the default image."}</T></small>
               <select
                 name="poster"
                 value={poster}
                 onChange={(e) => setPoster(e.target.value)}
               >
-                <option value="">No poster</option>
+                <option value=""><T>{"Use default image"}</T></option>
                 {allPosters
                   .filter(
                     (p, i, all) => all.findIndex((x) => x.id === p.id) === i,
@@ -521,17 +426,95 @@ export function Editor({
                 setPoster(image.id);
               }}
             />
+        </div>}
+        <h2><T>{"Schedule & access"}</T></h2>
+        <p><T>{"All times are in Dhaka (UTC+6)."}</T></p>
+        {times.map(([key, label]) => (
+          <label key={key}>
+            <T>{label}</T>
+            <input
+              required
+              type="datetime-local"
+              name={key}
+              defaultValue={e ? localTime(e[key]) : ""}
+            />
+          </label>
+        ))}
+        <label>
+          Capacity · {e?.booked || 0} reserved
+          <input
+            type="number"
+            name="capacity"
+            required
+            defaultValue={e?.capacity ?? 50}
+            min={Math.min(2000, Math.max(1, e?.booked || 0))}
+            max={2000}
+          />
+        </label>
+        <label>
+          <T>{"Visibility"}</T><select
+            name="stage"
+            defaultValue={
+              e?.options?.removed
+                ? "removed"
+                : e?.stage === "published" && e.options?.completed
+                  ? "completed"
+                  : e?.stage || "draft"
+            }
+          >
+            <option value="draft"><T>{"Save a private draft"}</T></option>
+            <option value="published"><T>{"Published"}</T></option>
+            {posters && (
+              <option value="completed"><T>{"Completed · close registration"}</T></option>
+            )}
+            <option value="archived">
+              <T>{"Archived · visible, registration closed"}</T></option>
+            {posters && e && (
+              <option value="removed">
+                <T>{"Unpublish / remove from website · keep applications"}</T></option>
+            )}
+          </select>
+        </label>
+        {e?.options?.completed && (
+          <p>
+            To reopen, choose Published, set registration to scheduled and
+            confirm a new closing date and event schedule.
+          </p>
+        )}
+        {e?.options?.removed && (
+          <p>To restore this event, choose Published or Archived and save.</p>
+        )}
+        {posters && (
+          <>
             <label>
-              Fee information
-              <input
+              <T>{"Feature on Homepage"}</T><select
+                name="feature"
+                defaultValue={e?.options?.feature || "auto"}
+              >
+                <option value="auto"><T>{"Automatic"}</T></option>
+                <option value="pin"><T>{"Pin featured event"}</T></option>
+                <option value="hide"><T>{"Hide from spotlight"}</T></option>
+              </select>
+            </label>
+            <label>
+              <T>{"Event status"}</T><select
+                name="state"
+                defaultValue={e?.options?.state || "scheduled"}
+              >
+                {["scheduled", "paused", "postponed", "cancelled"].map((k) => (
+                  <option key={k} value={k}><T>{k}</T></option>
+                ))}
+              </select>
+            </label>
+            <label>
+              <T>{"Fee information"}</T><input
                 name="fee"
                 maxLength={140}
                 defaultValue={e?.options?.fee}
               />
             </label>
             <label>
-              Eligibility
-              <input
+              <T>{"Eligibility"}</T><input
                 name="eligibility"
                 maxLength={140}
                 defaultValue={e?.options?.eligibility}
@@ -551,7 +534,7 @@ export function Editor({
                   name={k}
                   defaultChecked={e?.options?.[k]}
                 />
-                {v}
+                <T>{v}</T>
               </label>
             ))}
           </>
@@ -661,7 +644,7 @@ export function Participants({
         {canExport && (
           <div className="opLinks">
             {batch > 0 && (
-              <button onClick={() => batchTo(0)}>Reset batch</button>
+              <button onClick={() => batchTo(0)}><T>{"Reset batch"}</T></button>
             )}
             {(["xlsx", "csv"] as const).map((f) => (
               <button
@@ -686,8 +669,7 @@ export function Participants({
         }}
       >
         <label>
-          Search registrations
-          <input
+          <T>{"Search registrations"}</T><input
             maxLength={120}
             type="search"
             placeholder="Name, email, student ID or reference"
@@ -696,8 +678,7 @@ export function Participants({
           />
         </label>
         <label>
-          Status
-          <select
+          <T>{"Status"}</T><select
             value={filter}
             onChange={(ev) => {
               choose(ev.target.value);
@@ -705,15 +686,14 @@ export function Participants({
               batchTo(0);
             }}
           >
-            <option value="">All statuses</option>
+            <option value=""><T>{"All statuses"}</T></option>
             <option>pending</option>
             <option>approved</option>
             <option>rejected</option>
           </select>
         </label>
         <button className="btn">
-          <Search size={16} /> Search
-        </button>
+          <Search size={16} /> <T>{"Search"}</T></button>
       </form>
       <p role="status">
         {message ||
@@ -735,7 +715,7 @@ export function Participants({
             <strong>{date(r.submitted)}</strong>
             <p className="opRef">{r.reference}</p>
             <details>
-              <summary>View answers</summary>
+              <summary><T>{"View answers"}</T></summary>
               {r.answers.map((a) => (
                 <p key={a.id}>
                   <strong>{a.label}</strong>
@@ -750,8 +730,7 @@ export function Participants({
               disabled={busy}
               onClick={() => decide(r.reference, "rejected")}
             >
-              Cancel and release seat
-            </button>
+              <T>{"Cancel and release seat"}</T></button>
           )}
           {r.status === "pending" && event.stage !== "archived" && (
             <div className="opLinks">
@@ -759,26 +738,22 @@ export function Participants({
                 disabled={busy}
                 onClick={() => decide(r.reference, "approved")}
               >
-                Approve
-              </button>
+                <T>{"Approve"}</T></button>
               <button
                 disabled={busy}
                 onClick={() => decide(r.reference, "rejected")}
               >
-                Reject
-              </button>
+                <T>{"Reject"}</T></button>
             </div>
           )}
         </article>
       ))}
       <div className="opSub">
         <button disabled={!page || busy} onClick={() => go(page - 1)}>
-          Previous
-        </button>
-        Page {page + 1}
+          <T>{"Previous"}</T></button>
+        <T>{"Page"}</T>{page + 1}
         <button disabled={!data?.more || busy} onClick={() => go(page + 1)}>
-          Next
-        </button>
+          <T>{"Next"}</T></button>
       </div>
     </>
   );

@@ -1,5 +1,7 @@
 "use client";
 import { useState } from "react";
+import { T, useLanguage } from "@/components/Language";
+import { adminRosterSummary } from "@/lib/admin-bangla";
 import { useRouter } from "next/navigation";
 import {
   columns,
@@ -59,7 +61,8 @@ export function Members({
   pending: { code: string; revision: number; name: string; campaign: string }[];
 }) {
   const router = useRouter();
-  const [directory, setDirectory] = useState(false),
+  const {t, lang} = useLanguage();
+  const directory = false,
     [q, search] = useState(""),
     [filter, filterBy] = useState("all"),
     [page, show] = useState(0),
@@ -139,37 +142,8 @@ export function Members({
     run({ action: "list", directory, q, filter, page: n, format });
   return (
     <section className="opBox memberDesk">
-      <h2>Member records</h2>
+      <div className="memberHead"><h2><T>{"Member records"}</T></h2><button className="memberPrimary" type="button" disabled={busy} onClick={() => edit(null)}><T>{"Add member"}</T></button></div>
       <fieldset disabled={busy} style={{ border: 0, padding: 0, minWidth: 0 }}>
-        <div className="opButtons memberTabs">
-          <button
-            onClick={() => {
-              clear();
-              setDirectory(false);
-              preview(undefined);
-              file("");
-              search("");
-              filterBy("all");
-            }}
-            aria-pressed={!directory}
-          >
-            Club members
-          </button>
-          <button
-            onClick={() => {
-              clear();
-              setDirectory(true);
-              preview(undefined);
-              file("");
-              search("");
-              filterBy("all");
-            }}
-            aria-pressed={directory}
-          >
-            Private student directory
-          </button>
-          {!directory && <button onClick={() => edit(null)}>Add member</button>}
-        </div>
         {directory ? (
           <p>
             Private directory · Authorized enrollment data only. Importing here
@@ -177,10 +151,7 @@ export function Members({
           </p>
         ) : (
           <p>
-            Club members · Approval creates a member record. Student ID lookup
-            shows only active members who consented. Phone is private. Edit the
-            designation if a member holds a committee role.
-          </p>
+            <T>{"Club members · Approval creates a member record. Student ID lookup shows only active members who consented. Phone is private. Edit the designation if a member holds a committee role."}</T></p>
         )}
         {editing !== undefined && (
           <form
@@ -202,7 +173,7 @@ export function Members({
               });
             }}
           >
-            <h3>{editing ? "Edit or renew membership" : "New member"}</h3>
+            <h3><T>{editing ? "Edit or renew membership" : "New member"}</T></h3>
             {(
               [
                 ["full_name", "Full name"],
@@ -217,7 +188,7 @@ export function Members({
               .filter(([key]) => key !== "email" || !!editing?.email)
               .map(([key, label]) => (
                 <label key={key}>
-                  {label}
+                  <T>{label}</T>
                   <input
                     name={key}
                     type={
@@ -245,18 +216,13 @@ export function Members({
                 name="consent"
                 defaultChecked={editing?.consent}
               />
-              Member has explicitly consented to public verification of their
-              name, designation and active status by Student ID, and name,
-              masked ID, department, term, role and status by membership card.
-            </label>
+              <T>{"Member has explicitly consented to public verification of their name, designation and active status by Student ID, and name, masked ID, department, term, role and status by membership card."}</T></label>
             <p>
-              To renew, update the term. Reactivate inactive records separately.
-            </p>
+              <T>{"To renew, update the term. Reactivate inactive records separately."}</T></p>
             <div className="opButtons">
-              <button>Save member</button>
+              <button><T>{"Save member"}</T></button>
               <button type="button" onClick={() => edit(undefined)}>
-                Cancel
-              </button>
+                <T>{"Cancel"}</T></button>
             </div>
           </form>
         )}
@@ -268,10 +234,9 @@ export function Members({
           }}
         >
           <label>
-            Search by name, email, Student ID or membership ID
-            <input
+            <T>{"Search by name, email, Student ID or membership ID"}</T><input
               type="search"
-              placeholder="Name, email or ID"
+              placeholder={t("Name, email or ID")}
               value={q}
               onChange={(e) => {
                 clear();
@@ -281,8 +246,7 @@ export function Members({
           </label>
           {!directory && (
             <label>
-              Status
-              <select
+              <T>{"Status"}</T><select
                 value={filter}
                 onChange={(e) => {
                   clear();
@@ -290,130 +254,26 @@ export function Members({
                 }}
               >
                 {["all", ...states].map((s) => (
-                  <option key={s}>{s}</option>
+                  <option key={s} value={s}><T>{s}</T></option>
                 ))}
               </select>
             </label>
           )}
           <div className="opButtons">
-            <button>{q ? "Search" : "Show records"}</button>
+            <button className="memberPrimary"><T>{q ? "Search" : "Show records"}</T></button>
             {["csv", "xlsx"].map((f) => (
               <button type="button" key={f} onClick={() => load(0, f)}>
-                Export {f === "csv" ? "CSV" : "Excel"}
+                <T>Export</T> {f === "csv" ? "CSV" : "Excel"}
               </button>
             ))}
           </div>
         </form>
         {!directory && <div className="opButtons">
-          <button type="button" onClick={() => run({ action: "list", directory: false, q: "", filter: "all", page: 0, format: "csv", importReady: true })}>Download import-ready CSV</button>
+          <button type="button" onClick={() => run({ action: "list", directory: false, q: "", filter: "all", page: 0, format: "csv", importReady: true })}><T>{"Download import-ready CSV"}</T></button>
         </div>}
-        {loaded && !items.length && <p>No matching records.</p>}
-        {!!items.length && (
-          <form
-            key={page}
-            onSubmit={(e) => {
-              e.preventDefault();
-              const f = new FormData(e.currentTarget),
-                targets = f
-                  .getAll("pick")
-                  .map((i) => target(items[Number(i)] as Member));
-              if (
-                targets.length &&
-                confirm(
-                  "Set " +
-                    targets.length +
-                    " membership(s) to " +
-                    f.get("status") +
-                    "?",
-                )
-              )
-                void run({
-                  action: "status",
-                  targets,
-                  status: f.get("status"),
-                });
-            }}
-          >
-            {items.map((m, i) => (
-              <div
-                className="opBox"
-                key={("code" in m ? m.code : m.student_id) + "-" + m.revision}
-              >
-                <strong>{m.full_name}</strong>
-                {m.email ? " · " + m.email : ""}
-                <p>
-                  {m.student_id} {m.department}
-                  {"phone" in m && m.phone ? " · Phone: " + m.phone : ""}
-                </p>
-                {"code" in m && (
-                  <>
-                    <label>
-                      <input name="pick" type="checkbox" value={i} />
-                      Select {m.full_name} · {m.status}
-                    </label>
-                    <p>
-                      {m.code} · {m.term} · {m.member_role} ·{" "}
-                      {m.consent ? "Verification enabled" : "Private"}
-                    </p>
-                    <div className="opButtons">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          edit(m);
-                          document
-                            .getElementById("member-start")
-                            ?.scrollIntoView();
-                        }}
-                      >
-                        Edit / renew
-                      </button>
-                      {m.status === "active" && m.consent && (
-                        <button
-                          type="button"
-                          onClick={() =>
-                            run({ action: "card", target: target(m) }, m)
-                          }
-                        >
-                          Download QR card
-                        </button>
-                      )}
-                    </div>
-                  </>
-                )}
-              </div>
-            ))}
-            {!directory && (
-              <>
-                <label>
-                  Set selected records to
-                  <select name="status">
-                    {states.map((s) => (
-                      <option key={s}>{s}</option>
-                    ))}
-                  </select>
-                </label>
-                <button>Apply status</button>
-              </>
-            )}
-            <div className="opButtons">
-              {page > 0 && (
-                <button type="button" onClick={() => load(page - 1)}>
-                  Previous
-                </button>
-              )}
-              {more && (
-                <button type="button" onClick={() => load(page + 1)}>
-                  Next
-                </button>
-              )}
-            </div>
-          </form>
-        )}
         <details key={String(directory)}>
           <summary>
-            {directory
-              ? "Import private directory CSV"
-              : "Import approved members from CSV"}
+            <T>Import approved members from CSV</T>
           </summary>
           {!directory && (
             <label>
@@ -426,23 +286,15 @@ export function Members({
                   file("");
                 }}
               />{" "}
-              Use full legacy roster format
-            </label>
+              <T>{"Use full legacy roster format"}</T></label>
           )}
           {simple ? (
             <>
               <p>
-                Google Sheets: File → Download → Comma-separated values (.csv).
-                Format Student ID and phone columns as plain text before
-                exporting to keep leading zeros. Only import people already
-                approved by the committee; extra columns are ignored.
-              </p>
+                <T>{"Google Sheets: File → Download → Comma-separated values (.csv). Format Student ID and phone columns as plain text before exporting to keep leading zeros. Only import people already approved by the committee; extra columns are ignored."}</T></p>
               <code>{simpleRosterColumns}</code>
               <p>
-                Student ID, full name and designation are required. Names and
-                phone formatting are cleaned. Duplicate IDs inside the CSV or invalid
-                required fields stop the import. Existing Student IDs are skipped unless you choose to fill missing phones. Conflicting identities are flagged for review.
-              </p>
+                <T>{"Student ID, full name and designation are required. Names and phone formatting are cleaned. Duplicate IDs inside the CSV or invalid required fields stop the import. Existing Student IDs are skipped unless you choose to fill missing phones. Conflicting identities are flagged for review."}</T></p>
               <div className="opButtons">
                 <button
                   type="button"
@@ -455,18 +307,16 @@ export function Members({
                     )
                   }
                 >
-                  Download CSV template
-                </button>
+                  <T>{"Download CSV template"}</T></button>
               </div>
               <label>
-                Membership term
-                <input
+                <T>{"Membership term"}</T><input
                   value={term}
                   onChange={(e) => {
                     setTerm(e.target.value);
                     preview(undefined);
                   }}
-                  placeholder="e.g. Spring 2027"
+                  placeholder={t("e.g. Spring 2027")}
                   maxLength={160}
                 />
               </label>
@@ -475,15 +325,13 @@ export function Members({
                   setAllowMissingPhone(e.target.checked);
                   preview(undefined);
                 }} />{" "}
-                Allow missing phone numbers (optional for approved members). Blank or absent phone cells are saved as missing; invalid numbers still stop import.
-              </label>
+                <T>{"Allow missing phone numbers (optional for approved members). Blank or absent phone cells are saved as missing; invalid numbers still stop import."}</T></label>
               <label>
                 <input type="checkbox" checked={fillMissingPhone} onChange={(e) => {
                   setFillMissingPhone(e.target.checked);
                   preview(undefined);
                 }} />{" "}
-                Fill previously missing phone numbers when the existing Student ID and name match. Other saved fields stay unchanged.
-              </label>
+                <T>{"Fill previously missing phone numbers when the existing Student ID and name match. Other saved fields stay unchanged."}</T></label>
               <label>
                 <input
                   type="checkbox"
@@ -493,11 +341,7 @@ export function Members({
                     preview(undefined);
                   }}
                 />{" "}
-                I confirm every new member has explicitly consented to public
-                name/designation/status verification by Student ID and
-                membership-card details. Otherwise imported members stay
-                private.
-              </label>
+                <T>{"I confirm every new member has explicitly consented to public name/designation/status verification by Student ID and membership-card details. Otherwise imported members stay private."}</T></label>
             </>
           ) : (
             <>
@@ -533,14 +377,13 @@ export function Members({
             disabled={!csv || (simple && !term.trim())}
             onClick={() => run(importCommand())}
           >
-            Preview import
-          </button>
+            <T>{"Preview import"}</T></button>
           {plan && (
             <>
-              <p>{plan.summary}</p>
+              <p>{adminRosterSummary(plan.summary, lang)}</p>
               {plan.preview.map((m) => (
                 <p key={m.student_id || m.email || m.full_name}>
-                  {m.change} · {m.full_name}
+                  <T>{m.change}</T> · {m.full_name}
                   {m.email ? " · " + m.email : ""} · {m.student_id}
                   {m.phone ? " · " + m.phone : ""}
                   {m.department ? " · " + m.department : ""}
@@ -551,21 +394,116 @@ export function Members({
                 onClick={() => {
                   if (
                     !simple ||
-                    confirm(
-                      "Confirm these are approved club members? Only new members and explicitly selected missing phones are saved.",
-                    )
+                    confirm(t("Confirm these are approved club members? Only new members and explicitly selected missing phones are saved."))
                   )
                     void run({ ...importCommand(), confirm: plan.digest });
                 }}
               >
-                Confirm import
-              </button>
+                <T>{"Confirm import"}</T></button>
             </>
           )}
         </details>
+        {loaded && !items.length && <p><T>{"No matching records."}</T></p>}
+        {!!items.length && (
+          <form
+            className="memberList"
+            key={page}
+            onSubmit={(e) => {
+              e.preventDefault();
+              const f = new FormData(e.currentTarget),
+                targets = f
+                  .getAll("pick")
+                  .map((i) => target(items[Number(i)] as Member));
+              if (
+                targets.length &&
+                confirm(
+                  "Set " +
+                    targets.length +
+                    " membership(s) to " +
+                    f.get("status") +
+                    "?",
+                )
+              )
+                void run({
+                  action: "status",
+                  targets,
+                  status: f.get("status"),
+                });
+            }}
+          >
+            {items.map((m, i) => (
+              <div
+                className="opBox memberRow"
+                key={("code" in m ? m.code : m.student_id) + "-" + m.revision}
+              >
+                <strong>{m.full_name}</strong>
+                {m.email ? " · " + m.email : ""}
+                <p>
+                  {m.student_id} {m.department}
+                  {"phone" in m && m.phone ? " · Phone: " + m.phone : ""}
+                </p>
+                {"code" in m && (
+                  <>
+                    <label>
+                      <input name="pick" type="checkbox" value={i} />
+                      <T>{"Select"}</T>{m.full_name} · <span className={"memberState " + m.status}><T>{m.status}</T></span>
+                    </label>
+                    <p>
+                      {m.code} · {m.term} · {m.member_role} ·{" "}
+                      <T>{m.consent ? "Verification enabled" : "Private"}</T>
+                    </p>
+                    <div className="opButtons">
+                      <button
+                        type="button"
+                        onClick={() => {
+                          edit(m);
+                          document
+                            .getElementById("member-start")
+                            ?.scrollIntoView();
+                        }}
+                      >
+                        <T>{"Edit / renew"}</T></button>
+                      {m.status === "active" && m.consent && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            run({ action: "card", target: target(m) }, m)
+                          }
+                        >
+                          <T>{"Download QR card"}</T></button>
+                      )}
+                    </div>
+                  </>
+                )}
+              </div>
+            ))}
+            {!directory && (
+              <>
+                <label>
+                  <T>{"Set selected records to"}</T><select name="status">
+                    {states.map((s) => (
+                      <option key={s} value={s}><T>{s}</T></option>
+                    ))}
+                  </select>
+                </label>
+                <button><T>{"Apply status"}</T></button>
+              </>
+            )}
+            <div className="opButtons">
+              {page > 0 && (
+                <button type="button" onClick={() => load(page - 1)}>
+                  <T>{"Previous"}</T></button>
+              )}
+              {more && (
+                <button type="button" onClick={() => load(page + 1)}>
+                  <T>{"Next"}</T></button>
+              )}
+            </div>
+          </form>
+        )}
         {!!pending.length && (
           <details>
-            <summary>Approve applications on this page</summary>
+            <summary><T>{"Approve applications on this page"}</T></summary>
             <form
               onSubmit={(e) => {
                 e.preventDefault();
@@ -585,12 +523,12 @@ export function Members({
                   {p.name} · {p.campaign}
                 </label>
               ))}
-              <button>Approve selected</button>
+              <button><T>{"Approve selected"}</T></button>
             </form>
           </details>
         )}
       </fieldset>
-      <p role="status">{busy ? "Working…" : msg}</p>
+      <p role="status">{busy ? <T>Working…</T> : <T>{adminRosterSummary(msg, lang)}</T>}</p>
     </section>
   );
 }

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { useState } from "react";
 import { baseFields } from "@/lib/demo";
 import type { Field } from "@/lib/events";
@@ -39,8 +40,7 @@ export function Builder() {
             notify("Template saved for this page only.");
           }}
         >
-          Save template
-        </button>
+          <T>{"Save template"}</T></button>
         <button
           disabled={!template}
           onClick={() => {
@@ -51,16 +51,14 @@ export function Builder() {
               set(template);
           }}
         >
-          Restore template
-        </button>
+          <T>{"Restore template"}</T></button>
         <button
           onClick={() => {
             set(fields.map((f) => ({ ...f, id: crypto.randomUUID() })));
             notify("Working on a new in-memory copy.");
           }}
         >
-          Duplicate form
-        </button>
+          <T>{"Duplicate form"}</T></button>
       </div>
       <p role="status">{message}</p>
       {preview ? (
@@ -76,23 +74,20 @@ export function Builder() {
                   {i + 1}. {f.label} {f.required ? "*" : ""} · {f.kind}
                 </summary>
                 <label>
-                  Question
-                  <input
+                  <T>{"Question"}</T><input
                     value={f.label}
                     onChange={(e) => patch({ label: e.target.value })}
                   />
                 </label>
                 <label>
-                  Description
-                  <input
+                  <T>{"Description"}</T><input
                     value={f.description || ""}
                     onChange={(e) => patch({ description: e.target.value })}
                   />
                 </label>
                 {f.options ? (
                   <label>
-                    Options, one per line
-                    <textarea
+                    <T>{"Options, one per line"}</T><textarea
                       value={f.options.join("\n")}
                       onChange={(e) =>
                         patch({ options: e.target.value.split("\n") })
@@ -127,34 +122,29 @@ export function Builder() {
                     checked={!!f.required}
                     onChange={() => patch({ required: !f.required })}
                   />{" "}
-                  Required
-                </label>
+                  <T>{"Required"}</T></label>
                 <div className="actions">
                   <button disabled={!i} onClick={() => move(i, -1)}>
-                    Move up
-                  </button>
+                    <T>{"Move up"}</T></button>
                   <button
                     disabled={i === fields.length - 1}
                     onClick={() => move(i, 1)}
                   >
-                    Move down
-                  </button>
+                    <T>{"Move down"}</T></button>
                   <button
                     onClick={() => {
                       if (confirm("Remove this question?"))
                         set(fields.filter((v) => v !== f));
                     }}
                   >
-                    Remove
-                  </button>
+                    <T>{"Remove"}</T></button>
                 </div>
               </details>
             );
           })}
           <div className="actions">
             <label>
-              Field type
-              <select
+              <T>{"Field type"}</T><select
                 value={kind}
                 onChange={(e) => pick(e.target.value as Field["kind"])}
               >
@@ -179,8 +169,7 @@ export function Builder() {
                 ])
               }
             >
-              Add field
-            </button>
+              <T>{"Add field"}</T></button>
           </div>
         </>
       )}

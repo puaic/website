@@ -1,5 +1,7 @@
 import { notFound } from "next/navigation";
 import { configured } from "@/lib/server/security";
+import { LanguageProvider } from "@/components/Language";
+import { adminBangla } from "@/lib/admin-bangla";
 import { Workspace } from "@/components/admin/Workspace";
 import { connection } from "next/server";
 import { environment, verifiedTarget } from "@/lib/server/db";
@@ -52,7 +54,7 @@ export default async function AdminPreview({
     return (
       <>
         {flag}
-        <Workspace path={requested} query={await searchParams} />
+        <LanguageProvider custom={adminBangla}><Workspace path={requested} query={await searchParams} /></LanguageProvider>
       </>
     );
   }
@@ -60,7 +62,7 @@ export default async function AdminPreview({
     return (
       <>
         {flag}
-        <Workspace path={requested} query={await searchParams} />
+        <LanguageProvider custom={adminBangla}><Workspace path={requested} query={await searchParams} /></LanguageProvider>
       </>
     );
   if (process.env.NODE_ENV !== "development") notFound();

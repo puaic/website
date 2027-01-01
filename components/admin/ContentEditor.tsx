@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 import { moveAppointment } from "@/lib/committee-order";
 import Link from "@/components/FeedbackLink";
 import { PhotoPreview, type UploadedImage } from "./ImageUpload";
@@ -209,9 +210,9 @@ export function ContentEditor({
             onChange(e.target.value);
         }}
       >
-        <option value="">No image</option>
+        <option value=""><T>{"No image"}</T></option>
         {value && ![...uploaded, ...assets].some((a) => a.id === value) && (
-          <option value={value}>Current saved image</option>
+          <option value={value}><T>{"Current saved image"}</T></option>
         )}
         {[...uploaded, ...assets]
           .filter((a, i, all) => all.findIndex((x) => x.id === a.id) === i)
@@ -263,12 +264,11 @@ export function ContentEditor({
         <h1>{d.title || (kind === "gallery" ? "Add photos" : "Untitled")}</h1>
         {kind === "settings" && (
           <Link className="textLink" href="/admin/content/intro/intro-contact">
-            Edit Contact page introduction
-          </Link>
+            <T>{"Edit Contact page introduction"}</T></Link>
         )}
         {kind === "people" && d.title && (
           <div className="profileSample">
-            <h2>Member card preview</h2>
+            <h2><T>{"Member card preview"}</T></h2>
             <ProfileCard
               person={identity({ kind, id: item?.id || "new", data: d })}
             />
@@ -290,8 +290,7 @@ export function ContentEditor({
             />
           </label>
           <label>
-            URL slug
-            <input
+            <T>{"URL slug"}</T><input
               disabled={
                 (!!item && (fixed || kind === "committee")) || kind === "event"
               }
@@ -317,13 +316,12 @@ export function ContentEditor({
           )}
           {kind === "people" && (
             <label>
-              Profile type
-              <select
+              <T>{"Profile type"}</T><select
                 value={d.category}
                 onChange={(e) => patch({ category: e.target.value })}
               >
-                <option value="student">Student</option>
-                <option value="faculty">Faculty</option>
+                <option value="student"><T>{"Student"}</T></option>
+                <option value="faculty"><T>{"Faculty"}</T></option>
               </select>
             </label>
           )}
@@ -361,7 +359,7 @@ export function ContentEditor({
             }
             return (
               <label key={k}>
-                {kind === "people" && k === "subtitle"
+                <T>{kind === "people" && k === "subtitle"
                   ? "Academic program"
                   : kind === "people" && k === "highlight"
                     ? "Batch"
@@ -369,7 +367,7 @@ export function ContentEditor({
                       ? "Completion summary"
                       : kind === "event" && k === "body"
                         ? "Highlights"
-                        : labels[k] || k[0].toUpperCase() + k.slice(1)}
+                        : labels[k] || k[0].toUpperCase() + k.slice(1)}</T>
                 {k === "body" ? (
                   <RichField
                     value={value}
@@ -419,7 +417,7 @@ export function ContentEditor({
                 events={events}
                 onChange={(spotlight) => patch({ spotlight })}
               />
-              <h2>Homepage order</h2>
+              <h2><T>{"Homepage order"}</T></h2>
               {parts
                 .map((p, i) => (
                   <div className="opButtons" key={p}>
@@ -430,8 +428,7 @@ export function ContentEditor({
                         patch({ sections: move(parts, i, i - 1).join(", ") })
                       }
                     >
-                      Move up
-                    </button>
+                      <T>{"Move up"}</T></button>
                     <button
                       onClick={() =>
                         patch({
@@ -439,8 +436,7 @@ export function ContentEditor({
                         })
                       }
                     >
-                      Hide
-                    </button>
+                      <T>{"Hide"}</T></button>
                   </div>
                 ))}
               {publicSections
@@ -452,7 +448,7 @@ export function ContentEditor({
                       patch({ sections: [...parts, p].join(", ") })
                     }
                   >
-                    Show {p}
+                    <T>{"Show"}</T>{p}
                   </button>
                 ))}
             </>
@@ -464,8 +460,8 @@ export function ContentEditor({
                 stay in the archive.
               </p>
               <div className="opButtons">
-                <Link href="/admin/content/people">Manage profiles</Link>
-                <Link href="/admin/content/people/new">Add person</Link>
+                <Link href="/admin/content/people"><T>{"Manage profiles"}</T></Link>
+                <Link href="/admin/content/people/new"><T>{"Add person"}</T></Link>
               </div>
               {assignments.map((a, i) => {
                 const update = (change: Partial<typeof a>) =>
@@ -477,12 +473,11 @@ export function ContentEditor({
                 return (
                   <div className="opBox" key={i}>
                     <label>
-                      Person
-                      <select
+                      <T>{"Person"}</T><select
                         value={a.personId}
                         onChange={(e) => update({ personId: e.target.value })}
                       >
-                        <option value="">Choose a published person</option>
+                        <option value=""><T>{"Choose a published person"}</T></option>
                         {people.map((p) => (
                           <option key={p.id} value={p.id}>
                             {p.label}
@@ -491,8 +486,7 @@ export function ContentEditor({
                       </select>
                     </label>
                     <label>
-                      Group
-                      <select
+                      <T>{"Group"}</T><select
                         value={a.group}
                         onChange={(e) => update({ group: e.target.value })}
                       >
@@ -502,15 +496,13 @@ export function ContentEditor({
                       </select>
                     </label>
                     <label>
-                      Position
-                      <input
+                      <T>{"Position"}</T><input
                         value={a.role}
                         onChange={(e) => update({ role: e.target.value })}
                       />
                     </label>
                     <label>
-                      Display order
-                      <input
+                      <T>{"Display order"}</T><input
                         type="number"
                         value={a.order}
                         onChange={(e) =>
@@ -565,8 +557,7 @@ export function ContentEditor({
                         );
                       })}
                       <Link href={"/admin/content/people/" + a.personId}>
-                        Edit name & photo
-                      </Link>
+                        <T>{"Edit name & photo"}</T></Link>
                     </div>
                     <button
                       onClick={() =>
@@ -575,8 +566,7 @@ export function ContentEditor({
                         })
                       }
                     >
-                      Remove assignment
-                    </button>
+                      <T>{"Remove assignment"}</T></button>
                   </div>
                 );
               })}
@@ -595,14 +585,13 @@ export function ContentEditor({
                   })
                 }
               >
-                + Add appointment
-              </button>
+                <T>{"+ Add appointment"}</T></button>
             </>
           )}
           {!["committee", "settings", "campaign", "home"].includes(kind) && (
             <>
               <div>
-                <span>{kind === "intro" && d.slug === "about" ? "About page photo" : album ? "Album cover" : "Image"}</span>
+                <span><T>{kind === "intro" && d.slug === "about" ? "About page photo" : album ? "Album cover" : "Image"}</T></span>
                 {kind === "intro" && d.slug === "about" && <p>Choose or upload a club photo, then save and publish. This image appears at the top of About. If left empty, the first published gallery photo is used.</p>}
                 {picker(d.image || "", (image, alt) =>
                   patch({ image, ...(alt ? { alt } : {}) }),
@@ -620,12 +609,10 @@ export function ContentEditor({
                       patch({ image: "", alt: "", caption: "" });
                   }}
                 >
-                  Remove photo
-                </button>
+                  <T>{"Remove photo"}</T></button>
               )}
               <label>
-                Image description
-                <input
+                <T>{"Image description"}</T><input
                   value={d.alt || ""}
                   onChange={(e) => patch({ alt: e.target.value })}
                 />
@@ -639,18 +626,17 @@ export function ContentEditor({
                 checked={!!d.featured}
                 onChange={(e) => patch({ featured: e.target.checked })}
               />{" "}
-              {kind === "pages" ? "Show in footer" : "Feature first"}
+              <T>{kind === "pages" ? "Show in footer" : "Feature first"}</T>
             </label>
           )}
           {!["settings", "people", "committee", "campaign"].includes(kind) && (
             <>
               {album ? (
                 <>
-                  <h2>Album photos</h2>
+                  <h2><T>{"Album photos"}</T></h2>
                   {d.image && (
                     <label>
-                      Cover caption
-                      <input
+                      <T>{"Cover caption"}</T><input
                         maxLength={240}
                         value={d.caption || ""}
                         onChange={(e) => patch({ caption: e.target.value })}
@@ -669,7 +655,7 @@ export function ContentEditor({
                   </small>
                 </>
               ) : (
-                <h2>Content blocks</h2>
+                <h2><T>{"Content blocks"}</T></h2>
               )}
               <div className={album ? "albumEditor" : "deskFields"}>
                 {blocks.map((b, i) => (
@@ -701,7 +687,7 @@ export function ContentEditor({
                     }}
                   >
                     <label>
-                      Block {i + 1}
+                      <T>{"Block"}</T>{i + 1}
                       <select
                         value={b.kind}
                         onChange={(e) => {
@@ -754,8 +740,7 @@ export function ContentEditor({
                         {album && (
                           <>
                             <label>
-                              Caption
-                              <input
+                              <T>{"Caption"}</T><input
                                 maxLength={240}
                                 value={b.caption || ""}
                                 onChange={(e) =>
@@ -786,8 +771,7 @@ export function ContentEditor({
                                   })
                                 }
                               >
-                                Set as cover
-                              </button>
+                                <T>{"Set as cover"}</T></button>
                             )}
                           </>
                         )}
@@ -815,19 +799,16 @@ export function ContentEditor({
                           patch({ blocks: move(blocks, i, i - 1) })
                         }
                       >
-                        Up
-                      </button>
+                        <T>{"Up"}</T></button>
                       <button
                         disabled={i === blocks.length - 1}
                         onClick={() =>
                           patch({ blocks: move(blocks, i, i + 1) })
                         }
                       >
-                        Down
-                      </button>
+                        <T>{"Down"}</T></button>
                       <button onClick={() => patch({ blocks: [...blocks, b] })}>
-                        Duplicate
-                      </button>
+                        <T>{"Duplicate"}</T></button>
                       <button
                         onClick={() =>
                           (b.kind !== "image" ||
@@ -837,8 +818,7 @@ export function ContentEditor({
                           patch({ blocks: blocks.filter((_, j) => j !== i) })
                         }
                       >
-                        Remove
-                      </button>
+                        <T>{"Remove"}</T></button>
                     </div>
                   </section>
                 ))}
@@ -853,14 +833,13 @@ export function ContentEditor({
                   })
                 }
               >
-                + Add block
-              </button>
+                <T>{"+ Add block"}</T></button>
             </>
           )}
         </fieldset>
       </div>
       <aside className="deskRail">
-        <h2>Publication</h2>
+        <h2><T>{"Publication"}</T></h2>
         <p>
           {item?.deleted
             ? "In recycle bin"
@@ -884,8 +863,7 @@ export function ContentEditor({
               disabled={busy || !dirty}
               onClick={() => send("save")}
             >
-              Save draft
-            </button>
+              <T>{"Save draft"}</T></button>
           )}
           {item && !dirty && !item.deleted && (
             <>
@@ -895,27 +873,24 @@ export function ContentEditor({
                 rel="noreferrer"
                 href={"/admin/preview/" + item.id}
               >
-                Preview ↗
-              </a>
+                <T>{"Preview ↗"}</T></a>
               {kind !== "committee" && (
                 <button
                   disabled={busy || item.live === item.version}
                   onClick={() => show("publish")}
                 >
-                  Publish
-                </button>
+                  <T>{"Publish"}</T></button>
               )}
               {kind === "committee" && (
                 <button onClick={() => show("activate")}>
-                  Publish committee
-                </button>
+                  <T>{"Publish committee"}</T></button>
               )}
               {!fixed && (
                 <>
                   {item.live && (
-                    <button onClick={() => show("withdraw")}>Unpublish</button>
+                    <button onClick={() => show("withdraw")}><T>{"Unpublish"}</T></button>
                   )}
-                  <button onClick={() => show("trash")}>Remove</button>
+                  <button onClick={() => show("trash")}><T>{"Remove"}</T></button>
                 </>
               )}
             </>
@@ -923,7 +898,7 @@ export function ContentEditor({
         </div>
         {review && (
           <section className="deskReview">
-            <h3>Confirm {review}</h3>
+            <h3><T>{"Confirm"}</T>{review}</h3>
             <p>
               {review === "activate"
                 ? "This will switch the active committee."
@@ -942,12 +917,12 @@ export function ContentEditor({
               ) : null;
             })}
             <button disabled={busy} onClick={() => send(review)}>
-              Confirm {review}
+              <T>{"Confirm"}</T>{review}
             </button>{" "}
-            <button onClick={() => show("")}>Cancel</button>
+            <button onClick={() => show("")}><T>{"Cancel"}</T></button>
           </section>
         )}
-        <h3>Version history</h3>
+        <h3><T>{"Version history"}</T></h3>
         {history.map((v) => (
           <div key={v.revision}>
             <p>
@@ -960,8 +935,7 @@ export function ContentEditor({
                   send("restore", v.revision);
               }}
             >
-              Restore as draft
-            </button>
+              <T>{"Restore as draft"}</T></button>
           </div>
         ))}
       </aside>

@@ -1,4 +1,5 @@
 "use client";
+import { T } from "@/components/Language";
 
 import { useEffect, useState } from "react";
 
@@ -40,5 +41,5 @@ export function AdminActivity() {
     };
   }, []);
   if (!expired) return null;
-  return <p className="deskReview" role="alert">Your admin session expired. Sign in again before saving.</p>;
+  return <p className="deskReview" role="alert"><T>{"Your admin session expired. Sign in again before saving."}</T></p>;
 }
