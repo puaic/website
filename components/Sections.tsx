@@ -50,7 +50,6 @@ export function Title({
 export function Intro({
   title,
   copy,
-  kind = "events",
 }: {
   title: string;
   copy: string;
@@ -58,10 +57,7 @@ export function Intro({
   kind?: string;
 }) {
   return (
-    <div className="intro">
-      <div className="atlasPlate" aria-hidden="true">
-        <Pattern kind={kind} />
-      </div>
+    <div className="intro compactIntro">
       <h1><T>{title}</T></h1>
       <p><T>{copy}</T></p>
     </div>

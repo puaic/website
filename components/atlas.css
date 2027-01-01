@@ -401,35 +401,6 @@
     margin: 0;
     color: var(--muted);
   }
-  & .atlasPlate {
-    grid-column: 2;
-    grid-row: 1/3;
-    position: relative;
-    isolation: isolate;
-    background: radial-gradient(ellipse at 55% 45%, #203c87, #050823 82%);
-    aspect-ratio: 2.55;
-    overflow: hidden;
-    border-radius: 120px 4px 120px 4px;
-  }
-  & .atlasPlate .pattern {
-    width: 100%;
-    height: 100%;
-    opacity: 1;
-    mask-image: none;
-    z-index: 0;
-  }
-  & .page-people .atlasPlate {
-    border-radius: 50%;
-  }
-  & .page-projects .atlasPlate,
-  & .page-gallery .atlasPlate {
-    border-radius: 4px;
-    clip-path: polygon(0 0, 91% 0, 100% 18%, 100% 100%, 9% 100%, 0 82%);
-  }
-  & .page-contact .atlasPlate,
-  & .page-membership .atlasPlate {
-    border-radius: 200px;
-  }
   & .title h2,
   & .between h2 {
     font: 850 clamp(29px, 3.4vw, 50px)/1.02 var(--sans);
@@ -835,16 +806,22 @@
     padding: 18px;
   }
   & .photos {
-    grid-auto-flow: dense;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    grid-auto-flow: row;
     gap: clamp(8px, 1vw, 18px);
   }
-  & .photos button {
-    border: 0;
-    min-height: clamp(165px, 18vw, 330px);
+  & .photos button,
+  & .photos button:first-child {
+    grid-column: auto;
+    grid-row: auto;
+    min-height: 0;
+    min-width: 0;
+    aspect-ratio: 4 / 3;
+    border: 1px solid #b8cae4;
+    border-radius: 8px;
   }
-  & .photos button:only-child {
-    grid-column: 1/-1;
-    aspect-ratio: 2;
+  & .photos img {
+    object-fit: contain;
   }
   & .photoExpand {
     position: absolute;
@@ -1039,13 +1016,6 @@
     & .page-about .intro {
       grid-template-columns: 1fr 1fr;
     }
-    & .page-research .atlasPlate,
-    & .page-about .atlasPlate {
-      grid-row: 2;
-      aspect-ratio: 4;
-      border-radius: 0;
-      background: transparent;
-    }
     & .page-research .intro h1,
     & .page-about .intro h1 {
       grid-column: 1 / -1;
@@ -1057,16 +1027,6 @@
       grid-row: 2;
       align-self: center;
       font-size: clamp(18px, 1.4vw, 22px);
-    }
-    & .page-gallery .intro {
-      background: var(--night);
-      color: white;
-      padding: 4%;
-      --ice: #a5efff;
-      --muted: #ccd9f9;
-    }
-    & .page-gallery .intro .atlasPlate {
-      background: none;
     }
     & .eventRow {
       grid-template-columns: 20% 13% minmax(0, 1fr) 17% 28px;
@@ -1257,21 +1217,6 @@
     }
     & .intro p {
       font-size: 17px;
-    }
-    & .atlasPlate {
-      order: 1;
-      width: 100%;
-      aspect-ratio: 3.3;
-      margin-top: 10px;
-      border-radius: 48px 3px 48px 3px;
-    }
-    & .page-people .atlasPlate {
-      border-radius: 80px;
-    }
-    & .intro .atlasPlate .pattern {
-      width: 100%;
-      mask-image: none;
-      opacity: 1;
     }
     & .inner,
     & .profilePage {
@@ -1755,3 +1700,47 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   border: 1px solid #d8a2a2;
 }
 .atlas .verifiedFailure :is(p,h3,strong) { color: #8f3030; }
+
+
+/* A page title introduces the content, rather than a standalone artwork. */
+.atlas .intro.compactIntro {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 12px;
+  padding-bottom: clamp(20px, 2.4vw, 32px);
+  margin-bottom: clamp(22px, 2.4vw, 34px);
+}
+.atlas .intro.compactIntro::before { display: none; }
+.atlas .intro.compactIntro p { max-width: 65ch; }
+.atlas .page-gallery .intro.compactIntro {
+  background: var(--night);
+  color: white;
+  padding: clamp(22px, 3.5vw, 46px);
+  border: 0;
+  border-radius: 8px;
+  --muted: #ccd9f9;
+}
+.atlas .album + .album {
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  margin-top: 30px;
+}
+.atlas .album h2 { font-size: clamp(22px, 2.8vw, 36px); margin: 22px 0 16px; }
+@media (max-width: 980px) {
+  .atlas .photos { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+}
+@media (max-width: 600px) {
+  .atlas .photoExpand { bottom: 7px; right: 7px; width: 28px; height: 28px; padding: 6px; }
+}
+
+/* Give functional content a visible edge even on low-contrast displays. */
+.atlas .inner :is(.panel, .eventRow, .project, .article) {
+  border-inline-color: #8ea2c7;
+  border-bottom-color: #8ea2c7;
+  box-shadow: 0 5px 16px #18336914, 0 1px 3px #1833690f;
+}
+.atlas .inner :is(input:not([type="radio"], [type="checkbox"]), textarea, select) {
+  border-color: #5f759d;
+  background: #f9fbff;
+}
