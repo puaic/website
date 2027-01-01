@@ -16,9 +16,11 @@ const states: Record<string, string> = {
 export function Registration({
   fields,
   target,
+  deadlineBanner,
 }: {
   fields: Field[];
   target?: { slug: string; version: number; waitlist?: boolean };
+  deadlineBanner?: React.ReactNode;
 }) {
   const {t} = useLanguage();
   const [pending, setPending] = useState(false),
@@ -79,6 +81,8 @@ export function Registration({
           )}
         </>
       )}</T>
+      <div className={deadlineBanner ? "eventApplicationCard" : undefined}>
+      {deadlineBanner}
       <form
         hidden={state !== "Form"}
         method="dialog"
@@ -233,6 +237,7 @@ export function Registration({
         </button>
         <p role="status"><T>{message}</T></p>
       </form>
+      </div>
     </div>
   );
 }

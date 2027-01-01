@@ -6,6 +6,11 @@ test("Open membership campaign places the form before club benefits without enab
  await expect(page.locator(".membershipFaq")).toBeVisible();
  await expect(page.getByText("Applications open",{exact:true})).toHaveCount(0);
  const campaign=page.locator("#membership-application");
+ const banner=campaign.locator(".membershipDeadlineBanner");
+ await expect(banner.locator(".digits b")).toHaveCount(4);
+ await expect(banner.getByText("Application deadline",{exact:false})).toBeVisible();
+ const original=await banner.locator(".digits").innerText();
+ await expect.poll(()=>banner.locator(".digits").innerText()).not.toBe(original);
  await expect(campaign.getByRole("heading",{name:"Apply for membership"})).toBeVisible();
  await expect(campaign.getByRole("button",{name:"Preview only"})).toBeDisabled();
  for(const width of [390,800,1440]){
@@ -13,6 +18,8 @@ test("Open membership campaign places the form before club benefits without enab
   const field=await campaign.locator('input[name="name"]').boundingBox();
   const benefits=await page.locator("#benefits").boundingBox();
   expect(field!.y).toBeLessThan(benefits!.y);expect(field!.y).toBeLessThan(900);
+  const b=await banner.boundingBox();expect(b!.y+b!.height).toBeLessThan(field!.y);
+  const body=await campaign.locator(".membershipApplicationBody").boundingBox();expect(Math.abs(b!.y+b!.height-body!.y)).toBeLessThan(1);
   expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
  }
 });

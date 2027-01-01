@@ -478,6 +478,8 @@ Train models and solve practical problems.|মডেল প্রশিক্ষ
 See student projects|ছাত্রদের প্রকল্প দেখো
 Find your team|নিজের দল খুঁজে নাও
 Meet peers, share ideas and organize events.|সহপাঠীদের সঙ্গে পরিচয়, ধারণা বিনিময় ও আয়োজন।
+Registration deadline|নিবন্ধনের শেষ সময়
+Registration closes in|নিবন্ধনের বাকি সময়
 `;
 const curated = Object.fromEntries(pairs.trim().split("\n").map(line=>{const i=line.indexOf("|");return [normalizeCopy(line.slice(0,i)),line.slice(i+1)];})) as Record<string,string>;
 export function translateCopy(value:string, extra:Record<string,string> = {}):string {

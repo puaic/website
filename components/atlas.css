@@ -2041,3 +2041,26 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   .atlas .topics button:last-child{grid-column:1/-1;justify-content:center}
   .atlas .topics article{border-radius:10px;overflow:hidden}
 }
+
+/* The same campaign deadline shown on Home, now directly above the application. */
+.atlas .membershipDeadlineBanner{grid-column:1/-1;display:grid;grid-template-columns:minmax(0,1.15fr) minmax(0,1fr);align-items:center;gap:16px;padding:clamp(18px,2.6vw,32px);border:1px solid #354a79;border-radius:12px;background:#0a1437;min-width:0}
+.atlas .membershipDeadlineBanner h2{margin:0 0 8px;font:750 clamp(23px,2.8vw,37px)/1.15 var(--sans);letter-spacing:-.025em;color:#fff}
+.atlas .membershipDeadlineBanner p{font-size:14px;line-height:1.4;margin:0;color:#cbdaf8}
+.atlas .membershipDeadlineBanner .spotClock{min-width:0;gap:12px;background:transparent;border:0;padding:0}
+.atlas .membershipDeadlineBanner .spotClock svg{width:clamp(42px,6vw,76px);flex:none}
+.atlas .membershipDeadlineBanner .digits b{font-size:clamp(25px,3vw,42px)}
+.atlas .membershipDeadlineBanner .digits span{font-size:11px}
+.atlas .membershipDeadlineBanner .membershipClosed{color:#f2c0ae;font-weight:700}
+@media(max-width:800px){.atlas .membershipDeadlineBanner{grid-template-columns:minmax(0,1fr);gap:12px;padding:16px}.atlas .membershipDeadlineBanner h2{font-size:23px}.atlas .membershipDeadlineBanner .spotClock{background:#142549;border:1px solid #354a79;border-radius:8px;padding:10px;gap:9px}.atlas .membershipDeadlineBanner .spotClock svg{width:43px}.atlas .membershipDeadlineBanner .digits b{font-size:27px}.atlas .membershipDeadlineBanner .digits span{font-size:10px}}
+
+/* Visually attach the deadline header to the application body. */
+.atlas .membershipCampaignOpen{display:block;overflow:hidden;border:1px solid #bdcde5;border-radius:12px;background:#f9fbff}
+.atlas .membershipCampaignOpen>.membershipDeadlineBanner{border:0;border-radius:0;margin:0}
+.atlas .membershipApplicationBody{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);padding:clamp(16px,2.5vw,28px);align-items:start}
+.atlas .membershipCampaignOpen .membershipCampaignIntro{padding:0}
+.atlas .membershipApplicationBody .cmsMessage{border:0;border-radius:0;box-shadow:none;background:transparent;margin:0;padding:0;max-width:none}
+@media(max-width:800px){.atlas .membershipApplicationBody{grid-template-columns:minmax(0,1fr);gap:12px;padding:14px}.atlas .membershipApplicationBody .cmsMessage{padding:0}}
+
+.atlas .eventApplicationCard{overflow:hidden;border:1px solid #bdcde5;border-radius:12px;background:#f9fbff}
+.atlas .eventApplicationCard>.membershipDeadlineBanner{border:0;border-radius:0;margin:0}
+.atlas .formPage .eventApplicationCard>form.panel{background:transparent;border:0;border-radius:0;box-shadow:none;margin:0;padding:clamp(16px,2.5vw,28px)}
