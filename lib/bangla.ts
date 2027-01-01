@@ -262,7 +262,6 @@ Membership recruitment|সদস্য সংগ্রহ
 Application deadline|আবেদনের শেষ সময়
 Applications close in|আবেদনের বাকি সময়
 Applications closed|আবেদন বন্ধ
-Apply with the form below. An organizer reviews each application before membership is issued.|নিচের ফর্মে আবেদন করুন। সদস্যপদ দেওয়ার আগে একজন আয়োজক প্রতিটি আবেদন যাচাই করবেন।
 The application form appears here when a new intake opens. Organizers can also add an approved member directly.|নতুন সদস্য নেওয়া শুরু হলে আবেদন ফর্ম এখানে দেখা যাবে। আয়োজকেরা অনুমোদিত সদস্যকেও সরাসরি যোগ করতে পারেন।
 Event registration is separate. Check each event for its own eligibility and registration window.|আয়োজনের নিবন্ধন আলাদা। প্রতিটি আয়োজনের যোগ্যতা ও নিবন্ধনের সময় দেখে নিন।
 Apply for membership|সদস্যপদের জন্য আবেদন

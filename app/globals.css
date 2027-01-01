@@ -64,3 +64,24 @@ button[aria-busy="true"] {
 .cmsMessage textarea {
   min-height: 120px;
 }
+
+/* Registration first when a membership intake is active. */
+.membershipCampaignOpen{display:grid;grid-template-columns:minmax(0,.85fr) minmax(0,1.15fr);gap:clamp(16px,3vw,40px);align-items:start;margin:22px 0 40px;scroll-margin-top:105px}
+.membershipCampaignIntro{padding:22px 0;min-width:0}
+.membershipCampaignIntro h2{margin:10px 0 12px;font-size:clamp(25px,3.3vw,39px);line-height:1.16}
+.membershipCampaignOpen .cmsMessage{margin:0;width:100%;max-width:none}
+@media(max-width:800px){.membershipCampaignOpen{grid-template-columns:minmax(0,1fr);gap:12px;margin:14px 0 28px}.membershipCampaignIntro{padding:0}.membershipCampaignIntro h2{font-size:24px;margin:7px 0}.membershipCampaignIntro p{font-size:14px;margin:0}.membershipCampaignOpen .cmsMessage{padding:15px}}
+
+.page-membership .membershipInfoGrid{gap:16px;align-items:stretch}
+.membershipInfoGrid>div{min-width:0;padding:clamp(15px,2.3vw,24px);background:#f5f8ff;border:1px solid #d2def0;border-radius:12px;box-shadow:0 4px 12px #14365b08}
+.membershipInfoGrid h2{font-size:clamp(19px,2vw,25px);line-height:1.25;color:#173665;margin:0 0 12px}
+.membershipInfoGrid li{margin:7px 0;line-height:1.55;color:#29456a}
+.membershipInfoGrid p{margin:0;line-height:1.65;color:#29456a}
+.membershipFaq{padding:clamp(15px,2.3vw,24px);border:1px solid #d2def0;border-radius:12px;background:#f5f8ff}
+.membershipFaq h2{font-size:clamp(20px,2vw,26px);color:#173665;margin:0 0 12px}
+.membershipFaq details{border-top:1px solid #d2def0;padding:12px 0}
+.membershipFaq summary{cursor:pointer;font-weight:600;color:#173665}
+@media(max-width:740px){.page-membership .membershipInfoGrid{grid-template-columns:minmax(0,1fr);gap:12px}}
+
+.membershipBenefitsOpen .benefitList{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 24px}
+@media(max-width:740px){.membershipBenefitsOpen .benefitList{grid-template-columns:minmax(0,1fr)}}
