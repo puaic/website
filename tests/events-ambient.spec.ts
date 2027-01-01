@@ -1,30 +1,20 @@
 import {test,expect} from "@playwright/test";
-test("Events neural particles connect locally, move independently and stop for reduced motion",async({page})=>{
-  await page.setViewportSize({width:1440,height:900});
-  await page.emulateMedia({reducedMotion:"no-preference"});
+test("Interior pages no longer render the moving particle background; events remain usable",async({page})=>{
   await page.goto("/events");
   const field=page.locator(".ambientNeuralCanvas");
-  await expect(field).toHaveAttribute("data-ready","true");
-  await expect(field).toHaveCSS("pointer-events","none");
-  await expect(field).toHaveCSS("position","fixed");
-  const a=await field.evaluate((c:HTMLCanvasElement)=>c.toDataURL());
-  await page.waitForTimeout(500);
-  expect(await field.evaluate((c:HTMLCanvasElement)=>c.toDataURL())).not.toBe(a);
+  await expect(field).toHaveCount(0);
   await page.getByRole("searchbox").fill("qa-no-such-event");
   await expect(page.getByText("No matching events.")).toBeVisible();
   await page.getByRole("button",{name:"Clear filters"}).click();
-  for(const width of [390,900,1440]){
-    await page.setViewportSize({width,height:900});
-    expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
-    if(width===390||width===1440)await page.screenshot({path:`test-results/events-ambient-${width}.png`});
+  if(await page.locator(".eventRow").count()) await expect(page.locator(".eventRow").first()).toHaveCSS("border-radius","10px");
+  for (const route of ["/about","/people","/projects","/events","/membership","/verify","/gallery","/contact","/"]) {
+    await page.goto(route);
+    for (const width of [390,1440]) {
+      await page.setViewportSize({width,height:900});
+      await expect(field).toHaveCount(0);
+      expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+    }
   }
-  await page.emulateMedia({reducedMotion:"reduce"});
-  await page.waitForTimeout(200);
-  const still=await field.evaluate((c:HTMLCanvasElement)=>c.toDataURL());
-  await page.waitForTimeout(500);
-  expect(await field.evaluate((c:HTMLCanvasElement)=>c.toDataURL())).toBe(still);
-  for (const route of ["/about","/people","/projects"]) { await page.goto(route); await expect(field).toHaveAttribute("data-ready","true"); }
-  for (const route of ["/","/verify","/membership","/contact","/gallery"]) { await page.goto(route); await expect(field).toHaveCount(0); }
 });
 
 test("Interior headings identify the current page and preserve responsive layout", async ({page})=>{

@@ -37,3 +37,21 @@ test("Community facts and contact redesign remain compact and usable",async({pag
   if(width!==900)await contact.screenshot({path:`test-results/contact-${width}.png`});
  }
 });
+
+test("Campus map only makes an external request after the visitor opens it",async({page})=>{
+ let requests=0;
+ await page.route("https://www.openstreetmap.org/export/embed.html?**",async route=>{
+  requests++; await route.fulfill({contentType:"text/html",body:"<!doctype html><title>Map preview fixture</title><p>Map content</p>"});
+ });
+ await page.goto("/contact");
+ const map=page.locator(".campusMiniMap");
+ await expect(map.locator("iframe")).toHaveCount(0);
+ expect(requests).toBe(0);
+ await map.getByRole("button",{name:"Open interactive map"}).click();
+ await expect(map.locator("iframe")).toBeVisible();
+ await expect(map.locator("iframe")).toHaveAttribute("src",/marker=23\.7964068/);
+ await expect.poll(()=>requests).toBe(1);
+ await map.getByRole("button",{name:"Back to static map"}).click();
+ await expect(map.locator("iframe")).toHaveCount(0);
+ await expect(map.locator("img")).toBeVisible();
+});

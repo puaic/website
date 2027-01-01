@@ -1,5 +1,5 @@
 import { T } from "@/components/Language";
-import Image from "next/image";
+import { CampusMap } from "./CampusMap";
 import {
   BookOpen,
   Code2,
@@ -385,10 +385,7 @@ export function Contact({
         <div className="campusLocationIcon"><MapPin aria-hidden size={23}/></div>
         <div><h2 id="campusLocationTitle"><T>Campus location</T></h2><p><T>Presidency University</T></p><address><T>{address}</T></address></div>
         <Go href={"https://www.google.com/maps/dir/?api=1&destination="+encodeURIComponent("Presidency University, "+address)}><T>Get directions</T></Go>
-        <figure className="campusMiniMap">
-          <Image src="/campus-gulshan-map.webp" alt="Map of Presidency University on Road 92, Gulshan-2 and nearby streets" width={640} height={246} unoptimized className="campusMapImage"/>
-          <figcaption><a href="https://www.openstreetmap.org/copyright">© OpenStreetMap contributors</a></figcaption>
-        </figure>
+        <CampusMap />
       </section>
     </div>
   );

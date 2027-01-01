@@ -16,7 +16,6 @@ import {
 } from "@/components/Club";
 import { Intro, Go, PageHeading } from "@/components/Sections";
 import { Directory } from "@/components/Directory";
-import { AiNetwork } from "./AiNetwork";
 export function PageBody({
   site,
   page,
@@ -61,10 +60,8 @@ export function PageBody({
     ),
   };
   const Content = content[page];
-  const ambient = !preview && ["about", "people", "projects"].includes(page);
   return (
-    <div className={"wrap inner page-" + page + (ambient ? " publicAmbient" : "") }>
-      {ambient && <AiNetwork />}
+    <div className={"wrap inner page-" + page}>
       <T>{page === "about" ? (
         <><PageHeading title={d?.title || title} trail="About" /><AboutIntro title="Learning AI together"
           copy={d?.summary === "The official student organization for artificial intelligence in the Department of Computer Science & Engineering at Presidency University." || !d?.summary

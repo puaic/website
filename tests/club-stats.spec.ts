@@ -12,6 +12,7 @@ test("club count-up is readable before events, responsive, and reduced-motion sa
   for(const width of [390,900,1440]){
     await page.setViewportSize({width,height:900});
     expect(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth)).toBeTruthy();
+    if(width===390){ const boxes=await section.locator(".clubStat").evaluateAll(cards=>cards.map(card=>card.getBoundingClientRect().top)); expect(new Set(boxes).size).toBe(1); await expect(section.locator(".clubStat").nth(1)).toHaveCSS("border-inline-start-width","1px"); }
     await section.screenshot({path:`test-results/club-stats-${width}.png`});
   }
   await page.emulateMedia({reducedMotion:"no-preference"});

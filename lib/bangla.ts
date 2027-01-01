@@ -1,6 +1,8 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+Open interactive map|ইন্টারঅ্যাক্টিভ ম্যাপ খুলুন
+Back to static map|স্থির ম্যাপে ফিরে যান
 Campus location|ক্যাম্পাসের অবস্থান
 Get directions|যাওয়ার পথ দেখুন
 Contact information|যোগাযোগের তথ্য
