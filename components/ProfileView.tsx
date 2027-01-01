@@ -14,7 +14,6 @@ import { origin, projects } from "@/lib/content";
 import { Academic, ProfileCard } from "@/components/Directory";
 import { ProfileActions } from "@/components/ProfileActions";
 import { Monogram } from "@/components/Monogram";
-import { Pattern, interestArt } from "@/components/Pattern";
 import { Projects } from "@/components/Sections";
 function Background({ p, directory }: { p: Profile; directory: Profile[] }) {
   const rows: [string, string[] | undefined][] = [
@@ -156,7 +155,6 @@ export function ProfileView({
         {p.clubRole && <Link href={section}>{p.category}</Link>}
       </nav>
       <article className={"identity " + p.profileType}>
-        <Pattern kind={interestArt(p.researchInterests)} />
         <div className="frame">
           <Monogram person={p} large />
         </div>
