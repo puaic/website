@@ -1744,3 +1744,24 @@ html[lang="bn"] .atlas .mast nav { gap: clamp(7px, 1.2vw, 20px); }
   border-color: #5f759d;
   background: #f9fbff;
 }
+
+/* Topic-specific vector art: sharp at any viewport, no image fetch or looping animation. */
+.atlas .topics > * { min-width: 0; }
+.atlas .topics article { animation: none; min-height: 0; }
+.atlas .topicVisual {
+  gap: 14px;
+  padding: clamp(8px,1.8vw,18px);
+  background: linear-gradient(155deg,#08142f,#11294e);
+  border: 1px solid #354a77;
+  border-radius: 12px;
+  overflow: hidden;
+}
+.atlas .topics .topicArtwork { display:block; width:100%; height:auto; aspect-ratio: 640 / 260; margin:0; }
+.atlas .topicSteps { width:100%; padding: 11px 8px; border-top: 1px solid #425477; gap:9px; }
+.atlas .topicSteps span { font-weight: 575; }
+@media (max-width:600px) {
+  .atlas .topicVisual { padding: 8px; }
+  .atlas .topicSteps { gap: 7px; padding: 9px 0 2px; }
+  .atlas .topicSteps span { font-size: 12px; gap: 5px; }
+  .atlas .topics article { padding: 15px; }
+}

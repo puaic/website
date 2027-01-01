@@ -14,10 +14,10 @@ import {
   ArrowLeft,
   ImageOff,
   Expand,
-  Database, BrainCircuit, Camera, MessageSquare, BarChart3, Sparkles, Bot,
 } from "lucide-react";
 import { topics, type Photo } from "@/lib/content";
 import { LanguageSwitch } from "./Language";
+import { TopicArtwork } from "./TopicArtwork";
 export function Media({
   src,
   alt,
@@ -182,17 +182,17 @@ export function Header() {
   );
 }
 const topicVisuals = [
-  { Icon: Database, color: "#91e5d7", steps: ["Example data", "Train a model", "Make a prediction"] },
-  { Icon: BrainCircuit, color: "#a7b6ff", steps: ["Input", "Network layers", "Result"] },
-  { Icon: Camera, color: "#ffcf9c", steps: ["Camera image", "Find patterns", "Recognize objects"] },
-  { Icon: MessageSquare, color: "#b9e4ff", steps: ["Text", "Understand context", "Useful response"] },
-  { Icon: BarChart3, color: "#b5edaf", steps: ["Raw data", "Clean and explore", "Make a decision"] },
-  { Icon: Sparkles, color: "#e2bcff", steps: ["Your prompt", "Generate content", "Review the result"] },
-  { Icon: Bot, color: "#f4dd92", steps: ["Sensors", "Decision", "Movement"] },
+  { color: "#91e5d7", steps: ["Example data", "Train a model", "Make a prediction"] },
+  { color: "#a7b6ff", steps: ["Input", "Network layers", "Result"] },
+  { color: "#ffcf9c", steps: ["Camera image", "Find patterns", "Recognize objects"] },
+  { color: "#b9e4ff", steps: ["Text", "Understand context", "Useful response"] },
+  { color: "#b5edaf", steps: ["Raw data", "Clean and explore", "Make a decision"] },
+  { color: "#e2bcff", steps: ["Your prompt", "Generate content", "Review the result"] },
+  { color: "#f4dd92", steps: ["Sensors", "Decision", "Movement"] },
 ];
 export function Topics() {
   const [index, set] = useState(0);
-  const {Icon, color, steps} = topicVisuals[index];
+  const {color, steps} = topicVisuals[index];
   return (
     <div className="topics">
       <div>
@@ -202,11 +202,10 @@ export function Topics() {
             aria-pressed={index === i}
             onClick={(e) => {
               set(i);
-              if (innerWidth <= 600)
-                e.currentTarget.scrollIntoView({
-                  block: "nearest",
-                  inline: "center",
-                });
+              if (innerWidth <= 600) {
+                const button = e.currentTarget, strip = button.parentElement;
+                if (strip) strip.scrollTo({ left: strip.scrollLeft + button.getBoundingClientRect().left - strip.getBoundingClientRect().left - (strip.clientWidth-button.clientWidth)/2, behavior: "instant" });
+              }
             }}
           >
             <span aria-hidden="true"><T>{i + 1}</T></span>
@@ -215,9 +214,9 @@ export function Topics() {
           </button>
         ))}
       </div>
-      <article aria-live="polite" key={index}>
+      <article aria-live="polite">
         <div className="topicVisual" style={{ "--topic-accent": color } as CSSProperties}>
-          <Icon size={62} aria-hidden />
+          <TopicArtwork index={index} />
           <div className="topicSteps">
             {steps.map((step, i) => <span key={step}>{i > 0 && <ArrowRight size={17} aria-hidden />}<T>{step}</T></span>)}
           </div>
