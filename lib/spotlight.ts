@@ -59,9 +59,11 @@ export type Active = Pick<
   limited: boolean;
   alt?: string;
 };
+export type CampaignSpotlight = { title: string; slug: string; start: string; end: string };
 export type FeedData = {
   now: number;
   events: Active[];
+  campaigns?: CampaignSpotlight[];
   settings: Preferences;
   offline?: boolean;
 };

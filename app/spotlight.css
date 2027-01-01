@@ -416,3 +416,28 @@
     transition: none;
   }
 }
+
+/* Live campaigns share the existing hero-adjacent spotlight, not the static chapters. */
+.registrationSpotlights {
+  padding-top: clamp(40px, 5vw, 84px);
+}
+.registrationSpotlights > .spotlight, .registrationSpotlights > .spotlight.wrap {
+  margin: 0;
+  width: 100%;
+  padding-top: 0;
+  min-width: 0;
+}
+.registrationSpotlights .signalHead .eyebrow { display: flex; align-items: center; gap: 8px; }
+.campaignPanel + .campaignPanel { margin-top: 16px; }
+.campaignPanel { min-height: 220px; }
+@media (min-width: 981px) {
+  .registrationsDual { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 22px; align-items: stretch; }
+  .registrationsDual > .spotlight { display: flex; flex-direction: column; }
+  .registrationsDual > .spotlight > .signalPanel { flex: 1; }
+  .registrationsDual .signalPanel { grid-template-columns: minmax(0, 1fr); padding: clamp(20px, 2.6vw, 40px); gap: 20px; }
+  .registrationsDual .signalPanel h2 { font-size: clamp(27px, 2.7vw, 42px); }
+  .registrationsDual .spotClock { max-width: 100%; }
+}
+@media (max-width: 980px) {
+  .registrationsDual > .campaignSpotlight { margin-top: 26px; }
+}

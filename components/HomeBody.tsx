@@ -1,5 +1,5 @@
 import { T } from "@/components/Language";
-import { Spotlight, SpotlightProvider, Indicator } from "./Spotlight";
+import { RegistrationSpotlights, SpotlightProvider, Indicator } from "./Spotlight";
 import { feed } from "@/lib/server/spotlight";
 import { cmsEnabled } from "@/lib/server/cms";
 import Link from "@/components/FeedbackLink";
@@ -70,7 +70,7 @@ export async function HomeBody({
   ];
   return (
     <SpotlightProvider
-      initial={{ ...feed(items, d?.spotlight), offline: site.offline }}
+      initial={{ ...feed(items, d?.spotlight, undefined, site.items), offline: site.offline }}
       preview={preview || !cmsEnabled()}
     >
       <link
@@ -116,7 +116,7 @@ export async function HomeBody({
           </div>
         </div>
       </section>
-      <Spotlight />
+      <RegistrationSpotlights />
       <nav className="atlasIndex wrap" aria-label="Explore the club">
         {[
           ["/people", "People"],

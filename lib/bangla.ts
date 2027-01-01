@@ -232,6 +232,9 @@ Grow your network and leadership|পরিচিতি ও নেতৃত্ব
 Learn from peers and faculty, and help organize club activities.|সহপাঠী ও শিক্ষকদের কাছ থেকে শিখুন এবং ক্লাবের কার্যক্রম আয়োজনে সাহায্য করুন।
 Application status|আবেদনের অবস্থা
 Applications open|আবেদন চলছে
+Membership recruitment|সদস্য সংগ্রহ
+Application deadline|আবেদনের শেষ সময়
+Applications close in|আবেদনের বাকি সময়
 Applications closed|আবেদন বন্ধ
 Apply with the form below. An organizer reviews each application before membership is issued.|নিচের ফর্মে আবেদন করুন। সদস্যপদ দেওয়ার আগে একজন আয়োজক প্রতিটি আবেদন যাচাই করবেন।
 The application form appears here when a new intake opens. Organizers can also add an approved member directly.|নতুন সদস্য নেওয়া শুরু হলে আবেদন ফর্ম এখানে দেখা যাবে। আয়োজকেরা অনুমোদিত সদস্যকেও সরাসরি যোগ করতে পারেন।
