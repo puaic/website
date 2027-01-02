@@ -503,7 +503,7 @@
 .atlas .campaignSpotlight .signalStatus i{background:#65dfa1}
 
 
-/* Paper cap wraps over the top and right edges of the card. */
+/* Paper ribbon wraps over the top and right edges of the card. */
 .atlas .signalPanel.openRibbonCard{padding-top:78px;overflow:visible}
 .atlas .signalPanel.openRibbonCard::before{
   inset:0;transform:none;animation:none;border-radius:inherit;
@@ -512,7 +512,6 @@
 .atlas .openRibbonCard .openRibbon{
   position:absolute;z-index:3;top:-7px;right:-7px;width:167px;height:128px;
   overflow:hidden;pointer-events:none;
-  background:linear-gradient(215deg,#fff 0 44%,transparent 45%) left top 7px / calc(100% - 7px) calc(100% - 7px) no-repeat;
 }
 .atlas .openRibbonCard .openRibbon::before,
 .atlas .openRibbonCard .openRibbon::after{content:"";position:absolute;width:8px;height:8px;background:#8393a2}
@@ -522,13 +521,13 @@
   position:absolute;z-index:2;top:39px;right:-43px;width:222px;height:33px;
   display:flex;align-items:center;justify-content:center;
   padding:0 6px;transform:rotate(35deg);border-radius:0;
-  background:linear-gradient(#fff 0%,#f8faf9 70%,#dce7e5 100%);
+  background:linear-gradient(#fff 0 84%,#e0e8ed 84% 100%);
   color:#087443;font-size:14px;font-weight:800;
-  box-shadow:0 4px 8px #0005;white-space:nowrap;
+  box-shadow:0 3px 8px #0003;white-space:nowrap;
 }
 @media(max-width:580px){
   .atlas .signalPanel.openRibbonCard{padding-top:76px}
-  .atlas .openRibbonCard .openRibbon{top:-6px;right:-6px; width:153px;height:116px}
+  .atlas .openRibbonCard .openRibbon{top:-6px;right:-6px;width:153px;height:116px}
   .atlas .openRibbonCard .signalStatus .openBadge{
     top:35px;right:-46px;width:213px;height:30px;font-size:12px;
   }
