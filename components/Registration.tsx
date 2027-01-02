@@ -1,6 +1,7 @@
 "use client";
 import { T, useLanguage } from "@/components/Language";
 import { useState } from "react";
+import { rememberSubmission } from "./AppliedStatus";
 import { validate, type Field, type EventSession } from "@/lib/events";
 import { SESSION_FIELD, FEE_FIELD, sessionOption, sessionLeft, seriesFee } from "@/lib/event-series";
 const states: Record<string, string> = {
@@ -134,6 +135,7 @@ export function Registration({
                 /^[0-9A-F]{24}$/.test(result.reference)
               ) {
                 confirm(result.reference);
+                rememberSubmission("event",target.slug);
                 if (typeof BroadcastChannel !== "undefined") {
                   const channel = new BroadcastChannel("puaic-events");
                   channel.postMessage("refresh");

@@ -1,6 +1,11 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+Applied|আবেদন করা হয়েছে
+Application submitted on this browser; not approval.|এই ব্রাউজার থেকে আবেদন জমা হয়েছে; অনুমোদন নয়।
+Application period|আবেদনের সময়সীমা
+Time passed|সময় পেরিয়েছে
+Applications close on|আবেদনের শেষ সময়
 Former Advisors & Moderators|সাবেক উপদেষ্টা ও মডারেটরগণ
 Former Presidents & Vice Presidents|সাবেক সভাপতি ও সহ-সভাপতিগণ
 Former Secretaries & Joint Secretaries|সাবেক সম্পাদক ও যুগ্ম সম্পাদকগণ

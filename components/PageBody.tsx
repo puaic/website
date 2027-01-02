@@ -95,6 +95,7 @@ export function PageBody({
                 <div className="membershipCampaignIntro"><p><T>{i.data.summary}</T></p></div>
                 <MessageForm
                   campaign={i.id}
+                  receiptSlug={i.data.slug||i.id}
                   questions={i.data.questions}
                   preview={preview}
                   previewSuccess={preview && previewSuccess}

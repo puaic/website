@@ -23,3 +23,10 @@
 .reg :global(.clockProgress){stroke:#168e86}
 
 .reg :global(.clockSeconds){stroke:#168e86}
+
+.reg :global(.spotClock .clockHands),.reg :global(.spotClock .clockCenter){stroke:#93621a}
+.reg :global(.spotClock .clockCenter){fill:#93621a}
+.reg :global(.spotClock .clockSeconds){stroke:#b17a28}
+.reg :global(.spotClock .clockProgress){stroke:#4385c6}
+
+.reg :global(.spotClock .clockTicks){stroke:#214f7c;opacity:1}

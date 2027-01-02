@@ -2,14 +2,17 @@
 import { T } from "@/components/Language";
 import { useEffect, useRef, useState } from "react";
 import Link from "next/link";
+import { rememberSubmission } from "./AppliedStatus";
 export function MessageForm({
   campaign,
+  receiptSlug,
   questions = "",
   preview = false,
   previewSuccess = false,
   previewDuplicate = false,
 }: {
   campaign?: string;
+  receiptSlug?: string;
   questions?: string;
   preview?: boolean;
   previewSuccess?: boolean;
@@ -68,7 +71,7 @@ export function MessageForm({
             }),
           });
           const data = await response.json();
-          if (response.status === 201 && data.received === true) finish(true);
+          if (response.status === 201 && data.received === true) {finish(true);if(campaign&&receiptSlug)rememberSubmission("membership",receiptSlug);}
           else if (campaign && response.status === 409 && data.error === "An application already exists for this campaign.") setDuplicate(true);
           else notify(data.error || "Unable to confirm submission.");
         } catch {

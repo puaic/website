@@ -522,14 +522,14 @@
   display:flex;align-items:center;justify-content:center;
   padding:0 6px;transform:rotate(35deg);border-radius:0;
   background:linear-gradient(#fff 0 84%,#e0e8ed 84% 100%);
-  color:#087443;font-size:15px;font-weight:800;
+  color:#087443;font-family:var(--display);font-size:16px;font-weight:700;letter-spacing:-.015em;
   box-shadow:0 3px 8px #0003;white-space:nowrap;
 }
 @media(max-width:580px){
   .atlas .signalPanel.openRibbonCard{padding-top:76px}
-  .atlas .openRibbonCard .openRibbon{top:-9px;right:-6px;width:153px;height:119px}
+  .atlas .openRibbonCard .openRibbon{top:-9px;right:-6px;width:160px;height:123px}
   .atlas .openRibbonCard .signalStatus .openBadge{
-    top:32px;right:-46px;width:213px;height:36px;font-size:13px;
+    top:32px;right:-42px;width:213px;height:36px;font-size:14px;
   }
 }
 
@@ -540,3 +540,25 @@
 @keyframes openStatusPulse{50%{opacity:.45;box-shadow:0 0 0 3px #13945125}}
 @media(prefers-reduced-motion:reduce){.atlas .openRibbonCard .openBadge::before{animation:none}}
 @media(max-width:580px){.atlas .openRibbonCard .openBadge::before{width:6px;height:6px;margin-right:5px}}
+
+
+/* A completed submission is a device-local receipt, never an approval. */
+.atlas .openRibbonCard .appliedBadge::before{
+ content:"✓";width:auto;height:auto;margin-right:5px;border-radius:0;
+ color:#087443;background:none;animation:none;box-shadow:none;
+}
+.atlas .registrationsDual .campaignPanel .instruments{padding-bottom:16px}
+.atlas .registrationsDual .campaignProgress .signalMeter i{background:linear-gradient(90deg,#548de0,#7ed5f6)}
+.atlas .registrationsDual .campaignProgress small{color:#c4d8f5}
+/* Local palette exploration follows the approved moving clock mechanism. */
+.atlas .spotClock svg{stroke:#4584bd;background:#fff;border-radius:50%}
+.atlas .spotClock .clockHands,.atlas .spotClock .clockCenter{stroke:#194676}
+.atlas .spotClock .clockCenter{fill:#194676}
+.atlas .spotClock .clockSeconds{stroke:#a66519}
+.atlas .spotClock .clockProgress{stroke:#176cae}
+
+.atlas .registrationsDual .signalSeats small{font-size:10.5px;letter-spacing:.015em;line-height:1.35}
+.atlas .registrationsDual .signalSeats>div{font-size:11.5px}
+.atlas .registrationsDual .signalMeter{height:6px}
+
+.atlas .spotClock .clockTicks{stroke:#214f7c;opacity:1}

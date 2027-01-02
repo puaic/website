@@ -17,21 +17,25 @@ import { clock, type FeedData, type Active } from "@/lib/spotlight";
 import { date } from "@/lib/events";
 import { Media } from "./Interactive";
 import { Share } from "./EventTools";
+import { AppliedStatus } from "./AppliedStatus";
 import Link from "@/components/FeedbackLink";
 const Context = createContext<{
   data: FeedData;
   index: number;
   select: (n: number) => void;
   preview: boolean;
+  previewApplied: boolean;
 } | null>(null);
 export function SpotlightProvider({
   initial,
   children,
   preview = false,
+  previewApplied = false,
 }: {
   initial: FeedData;
   children: React.ReactNode;
   preview?: boolean;
+  previewApplied?: boolean;
 }) {
   const [data, set] = useState(initial),
     [index, select] = useState(0);
@@ -117,6 +121,7 @@ export function SpotlightProvider({
         index: index % Math.max(data.events.length, 1),
         select,
         preview,
+        previewApplied: preview&&previewApplied,
       }}
     >
       {children}
@@ -178,7 +183,8 @@ export function Dial({
           cx="50"
           cy="50"
           r="46"
-          strokeDasharray="1 3.817"
+          className="clockTicks"
+          strokeDasharray="1.5 3.317"
           strokeWidth="5"
         />
         <circle cx="50" cy="50" r="37" strokeWidth="3" opacity=".2" />
@@ -241,6 +247,12 @@ function calendar(e: Active) {
   ].join("\r\n");
   return "data:text/calendar;charset=utf-8," + encodeURIComponent(text);
 }
+function CampaignProgress({start,end,now}:{start:string;end:string;now:number}){
+ const a=Date.parse(start),b=Date.parse(end);
+ if(!Number.isFinite(a)||!Number.isFinite(b)||b<=a)return null;
+ const elapsed=Math.max(0,Math.min(100,Math.floor((now-a)/(b-a)*100)));
+ return <div className="signalSeats campaignProgress"><div><strong><T>Application period</T></strong><span>{elapsed}% <T>Time passed</T></span></div><div className="signalMeter" role="meter" aria-label="Application period elapsed" aria-valuemin={0} aria-valuemax={100} aria-valuenow={elapsed}><i style={{width:elapsed+"%"}}/></div><small><T>Applications close on</T> {date(end)}</small></div>;
+}
 export function RegistrationSpotlights() {
   const ctx = useContext(Context);
   const base = ctx?.data.now ?? 0;
@@ -268,7 +280,7 @@ export function RegistrationSpotlights() {
         {campaigns.map(c => (
           <article className="signalPanel campaignPanel openRibbonCard" key={c.slug}>
             <div className="signalCopy">
-              <div className="signalStatus"><i className="pulse" /><div className="openRibbon"><span className="openBadge"><T>Applications open</T></span></div></div>
+              <div className="signalStatus"><i className="pulse" /><div className="openRibbon"><AppliedStatus kind="membership" slug={c.slug} label="Applications open" previewApplied={ctx.previewApplied}/></div></div>
               <h2><T>{c.title}</T></h2>
               <div className="signalFacts">
                 <span><CalendarDays /><T>Application deadline</T>: {date(c.end)}</span>
@@ -279,7 +291,7 @@ export function RegistrationSpotlights() {
                 </Link>}
               </div>
             </div>
-            {hasEvents ? <div className="instruments"><Dial target={Date.parse(c.end)} now={base} label="Applications close in" /></div> : <Dial target={Date.parse(c.end)} now={base} label="Applications close in" />}
+            {hasEvents ? <div className="instruments"><Dial target={Date.parse(c.end)} now={base} label="Applications close in" /><CampaignProgress start={c.start} end={c.end} now={now}/></div> : <Dial target={Date.parse(c.end)} now={base} label="Applications close in" />}
           </article>
         ))}
       </section>
@@ -403,7 +415,7 @@ export function Spotlight() {
           <div className="signalStatus">
             <i className={t.live ? "pulse" : ""} />
             {(t.live || !e.options?.seriesPeriod) && <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>}
-            {t.open ? <div className="openRibbon"><span className="openBadge"><T>{e.status}</T></span></div> : <span><T>{e.status}</T></span>}
+            {t.open ? <div className="openRibbon"><AppliedStatus kind="event" slug={e.slug} label={e.status} previewApplied={ctx.previewApplied}/></div> : <span><T>{e.status}</T></span>}
           </div>
           <h2><T>{e.title}</T></h2>
           {!e.options?.seriesPeriod && <p><T>{e.description}</T></p>}
