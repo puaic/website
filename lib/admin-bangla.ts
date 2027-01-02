@@ -2,6 +2,23 @@ import { normalizeCopy } from "./bangla";
 
 // Admin chrome only. User-authored content, identifiers and form values stay unchanged.
 const pairs = `
+Download approved applications|অনুমোদিত আবেদন ডাউনলোড
+Only approved requests · all campaigns|শুধু অনুমোদিত আবেদন · সব ক্যাম্পেইন
+Unable to download approved applications.|অনুমোদিত আবেদন ডাউনলোড করা যায়নি।
+Membership requests|সদস্যপদের আবেদন
+Total applications|মোট আবেদন
+Pending review|পর্যালোচনার অপেক্ষায়
+Approved|অনুমোদিত
+Waitlisted|অপেক্ষমাণ
+Rejected|প্রত্যাখ্যাত
+Archived|আর্কাইভ করা
+New|নতুন
+Read|পড়া হয়েছে
+View requests|আবেদন দেখুন
+All applications|সব আবেদন
+All campaigns · includes archived applications|সব ক্যাম্পেইন · আর্কাইভ করা আবেদনসহ
+new|নতুন
+read|পড়া হয়েছে
 Dashboard|ড্যাশবোর্ড
 Choose a section to manage your website.|ওয়েবসাইট পরিচালনার জন্য একটি অংশ বেছে নিন।
 Manage|পরিচালনা

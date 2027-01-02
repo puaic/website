@@ -8,6 +8,8 @@ import { AdminPageNav, Sidebar } from "./Sidebar";
 import { LiveAdminDashboard } from "./Management";
 import { Publishing, ContentPreview, type Query } from "./Publishing";
 import { Tools } from "./Tools";
+import { MembershipRequestSummary } from "./MembershipRequests";
+import { membershipRequestCounts, requestFilter } from "@/lib/membership-requests";
 import { AdminActivity } from "./AdminActivity";
 import { LanguageSwitch, T } from "@/components/Language";
 import { cmsEnabled } from "@/lib/server/cms";
@@ -99,6 +101,7 @@ export async function Workspace({
     edit = rights.includes("edit"),
     review = rights.includes("review");
   const cms = cmsEnabled();
+  const requestCounts = cms && actor.role === "owner" ? membershipRequestCounts(await rows<{status:string;n:number|string}>(db(), "SELECT status,COUNT(*) AS n FROM cms_inbox WHERE kind='membership' GROUP BY status")) : undefined;
   if (cms && edit && /^preview\/[a-z0-9-]+$/.test(path))
     return <ContentPreview actor={actor} id={path.slice(8)} />;
   const dashboard = cms && ["","dashboard","login"].includes(path);
@@ -205,7 +208,7 @@ export async function Workspace({
       </div>
       <div className={cms ? "deskLayout" : undefined}>
         <div className="opBody">
-          {cms && <AdminPageNav role={actor.role} />}
+          {cms && <AdminPageNav role={actor.role} membershipPending={requestCounts?.pending} />}
           {dashboard ? (
             <LiveAdminDashboard role={actor.role} />
           ) : content ? (
@@ -214,15 +217,16 @@ export async function Workspace({
             path === "inbox/membership" && actor.role === "owner" ? (
               <>
                 <h1><T>{"Membership"}</T></h1>
+                {requestCounts && <MembershipRequestSummary counts={requestCounts} filter={requestFilter(query.requestStatus)} />}
+                <Tools
+                  actor={actor}
+                  path={path}
+                  query={{ page: query.applications, requestStatus: query.requestStatus }}
+                />
                 <Publishing
                   path="content/campaign"
                   actor={actor}
                   query={query}
-                />
-                <Tools
-                  actor={actor}
-                  path={path}
-                  query={{ page: query.applications }}
                 />
               </>
             ) : (
