@@ -230,7 +230,10 @@ export async function Publishing({
           </Link>
         )}
       </div>
-      {section === "alumni" && actor.role === "owner" && <LegacyAlumniImport/>}
+      {section === "alumni" && <>
+        {actor.role === "owner" && <LegacyAlumniImport/>}
+        <section className="alumniImportBox"><h2><T>Alumni hierarchy</T></h2><p><T>Profiles are listed in their public role order. Edit any member to change their former role, photo, batch or display position. Lower positions appear first within each role; publish the saved draft to update the website.</T></p></section>
+      </>}
       {section === "committee" && (
         <div className="opButtons">
           <Link href="/admin/content/people"><T>{"Edit names & photos"}</T></Link>
@@ -288,7 +291,7 @@ export async function Publishing({
               <small className="adminRecordKind"><T>{modules[i.kind as Kind]}</T></small>
               {i.kind === "alumni" && i.data.image && <div className="adminAlumniThumbnail"><Picture src={i.data.image} alt={i.data.alt || i.data.title} focus={i.data.focus} sizes="90px"/></div>}
               <h3>{i.data.title}</h3>
-              {i.kind === "alumni" && <p><T>{i.data.designation?"Former "+i.data.designation:alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p>}
+              {i.kind === "alumni" && <><p><T>{i.data.designation?"Former "+i.data.designation:alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p><small className="adminRecordKind"><T>Display order</T>: {i.data.alumniOrder??100} · <T>Within role</T></small></>}
               <div>
                 <div className="opButtons">
                   <Link className="btn" href={"/admin/content/" + i.kind + "/" + i.id}>

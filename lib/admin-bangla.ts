@@ -2,6 +2,13 @@ import { normalizeCopy } from "./bangla";
 
 // Admin chrome only. User-authored content, identifiers and form values stay unchanged.
 const pairs = `
+Alumni hierarchy|প্রাক্তন সদস্যদের ক্রম
+Display order|প্রদর্শনের ক্রম
+Within role|একই পদের মধ্যে
+Profiles are listed in their public role order. Edit any member to change their former role, photo, batch or display position. Lower positions appear first within each role; publish the saved draft to update the website.|সদস্যরা ওয়েবসাইটের পদক্রমে সাজানো। Edit থেকে পদ, ছবি, ব্যাচ বা ক্রম বদলান। একই পদের ছোট ক্রম আগে থাকবে; draft প্রকাশ করলে ওয়েবসাইট আপডেট হবে।
+Former Advisors & Moderators|সাবেক উপদেষ্টা ও মডারেটরগণ
+Former Presidents & Vice Presidents|সাবেক সভাপতি ও সহ-সভাপতিগণ
+Former Secretaries & Joint Secretaries|সাবেক সম্পাদক ও যুগ্ম সম্পাদকগণ
 Alumni|প্রাক্তন সদস্য
 Former Advisors|সাবেক উপদেষ্টাগণ
 Former Advisor|সাবেক উপদেষ্টা

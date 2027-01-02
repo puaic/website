@@ -1,30 +1,28 @@
-.alumniDirectory{display:grid;gap:32px;padding:8px 0 38px}
-.alumniGroup{border:1px solid #dce4f2;background:#fff;border-radius:16px;padding:22px 24px 26px}
-.alumniGroup h2{font-size:clamp(20px,2.2vw,26px);text-align:center;margin:0 0 20px;color:#162c54;letter-spacing:-.02em}
-.alumniGrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(136px,164px));justify-content:center;gap:16px}
-.alumniCard{background:#f8faff;border:1px solid #e2e8f2;border-radius:12px;overflow:hidden;text-align:center;min-width:0}
-.alumniPhoto{position:relative;aspect-ratio:4/5;background:linear-gradient(145deg,#e5edfa,#d0dff4);display:grid;place-items:center;overflow:hidden}
+/* Alumni directory: concise role rows instead of tall stacked panels. */
+.alumniDirectory{display:grid;gap:12px;padding:4px 0 24px}
+.alumniGroup{display:grid;grid-template-columns:minmax(160px,220px) minmax(0,1fr);align-items:center;gap:18px;border:1px solid #dce4f2;background:#fff;border-radius:12px;padding:12px 16px}
+.alumniGroup h2{font-size:clamp(17px,1.65vw,22px);text-align:left;margin:0;color:#162c54;letter-spacing:-.02em}
+.alumniGrid{display:flex;flex-wrap:wrap;justify-content:flex-start;gap:12px;min-width:0}
+.alumniCard{flex:0 1 125px;width:125px;max-width:100%;background:#f8faff;border:1px solid #e2e8f2;border-radius:9px;overflow:hidden;text-align:center;min-width:0}
+.alumniPhoto{position:relative;aspect-ratio:1/1;background:linear-gradient(145deg,#e5edfa,#d0dff4);display:grid;place-items:center;overflow:hidden}
 .alumniPhoto img{object-fit:cover}
-.alumniPhoto>span{color:#365b9b;font-size:clamp(28px,5vw,46px);font-weight:700}
-.alumniDetails{padding:12px 8px 14px;display:grid;gap:4px;overflow-wrap:anywhere}
-.alumniDetails h3{font-size:15px;line-height:1.3;color:#18294c;margin:0}
+.alumniPhotoWhite{background:#fff}.alumniPhotoWhite img{object-fit:contain;background:#fff}
+.alumniPhoto>span{color:#365b9b;font-size:clamp(26px,4vw,38px);font-weight:700}
+.alumniDetails{padding:8px 5px 9px;display:grid;gap:3px;overflow-wrap:anywhere}
+.alumniDetails h3{font-size:14px;line-height:1.25;color:#18294c;margin:0}
 .alumniDetails p{font-size:12px;color:#345b9a;font-weight:650;line-height:1.3;margin:0}
-.alumniDetails small{font-size:12px;color:#596a81;line-height:1.3}
-.alumniEmpty{background:#fff;border:1px solid #dce4f2;border-radius:16px;padding:26px;text-align:center;margin-bottom:40px}
-@media(max-width:520px){.alumniDirectory{gap:18px}.alumniGroup{padding:16px 12px 18px;border-radius:12px}.alumniGroup h2{margin-bottom:14px}.alumniGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.alumniGrid:has(> :only-child){grid-template-columns:minmax(0,150px)}.alumniDetails{padding:10px 5px 12px}.alumniDetails h3{font-size:14px}}
-@media(min-width:981px) and (max-width:1200px){.atlas .mast nav{gap:clamp(9px,1.1vw,16px);white-space:nowrap}}
-
-/* Compact, centered portrait rows; no oversized empty column when only one person is listed. */
-.alumniGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
-.alumniCard{flex:0 1 146px;width:146px;max-width:100%}
-.alumniGroup{padding:18px 20px 22px}
-.alumniPhoto{aspect-ratio:1/1}
-@media(max-width:520px){
-  .alumniGroup{padding:13px 10px 15px}
-  .alumniGrid{display:flex;gap:8px}
-  .alumniCard{flex:0 1 calc((100% - 16px)/3);min-width:96px;max-width:112px;width:auto}
-  .alumniGrid:has(> :only-child){display:flex}
-  .alumniDetails{padding:8px 4px 9px;gap:3px}
-  .alumniDetails h3{font-size:13px}
-  .alumniDetails p,.alumniDetails small{font-size:11px}
+.alumniDetails small{font-size:11px;color:#596a81;line-height:1.3}
+.alumniEmpty{background:#fff;border:1px solid #dce4f2;border-radius:12px;padding:18px;text-align:center;margin-bottom:24px}
+.atlas .page-alumni .pageHeading{padding:clamp(16px,2.2vw,30px) clamp(18px,3vw,40px);margin-bottom:16px}
+.atlas .page-alumni .pageDescription{margin-bottom:18px}
+@media(max-width:720px){
+ .alumniGroup{grid-template-columns:1fr;padding:10px;gap:9px}
+ .alumniGroup h2{text-align:center;font-size:17px}
+ .alumniGrid{justify-content:center;gap:8px}
+ .alumniCard{flex:0 1 calc((100% - 16px)/3);min-width:96px;max-width:112px;width:auto}
+ .alumniGroup:has(.alumniGrid > :only-child){grid-template-columns:minmax(0,1fr) 112px;gap:12px;align-items:center;text-align:left}
+ .alumniGroup:has(.alumniGrid > :only-child) h2{text-align:left;padding-left:4px}
+ .alumniGroup:has(.alumniGrid > :only-child) .alumniCard{flex:0 0 112px}
+ .alumniDetails h3{font-size:13px}.alumniDetails p,.alumniDetails small{font-size:11px}
 }
+@media(min-width:981px) and (max-width:1200px){.atlas .mast nav{gap:clamp(9px,1.1vw,16px);white-space:nowrap}}

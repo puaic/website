@@ -18,6 +18,7 @@ import {
   type Content,
 } from "../cms";
 import { baseline } from "./baseline";
+import { alumniRoles } from "../alumni";
 
 export const cmsEnabled = () => process.env.CMS_ENABLED === "1";
 type Row = {
@@ -83,12 +84,16 @@ export async function catalog(
       " AND LOCATE(LOWER(?),LOWER(JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.title'))))>0";
     args.push(search);
   }
+  // Alumni admin follows the same role order and numeric position as the public page.
+  const ordering = kind === "alumni"
+    ? "CASE JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.category')) " + alumniRoles.map(([key],i)=>"WHEN '"+key+"' THEN "+i).join(" ") + " ELSE 99 END, COALESCE(CAST(JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.alumniOrder')) AS UNSIGNED),100), JSON_UNQUOTE(JSON_EXTRACT(v.payload,'$.title')), d.id"
+    : "d.updated_at DESC,d.id";
   const list = await rows<Row>(
     db(),
     select +
       "d.version_no WHERE " +
       filter +
-      " ORDER BY d.updated_at DESC,d.id LIMIT 26 OFFSET " +
+      " ORDER BY " + ordering + " LIMIT 26 OFFSET " +
       page * 25,
     args,
   );

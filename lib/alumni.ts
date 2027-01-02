@@ -25,3 +25,21 @@ export function groupAlumni(items: Publication[]) {
         || a.data.title.localeCompare(b.data.title) || a.id.localeCompare(b.id)),
   })).filter(g => g.people.length > 0);
 }
+
+// Combine adjacent former roles into compact tiers while keeping individual
+// roles and the ordering within each role unchanged.
+export const alumniTiers = [
+  ["advisory", "Former Advisors & Moderators", ["advisor","moderator","co-moderator"]],
+  ["leadership", "Former Presidents & Vice Presidents", ["president","vice-president"]],
+  ["secretariat", "Former Secretaries & Joint Secretaries", ["secretary","joint-secretary"]],
+  ["treasury", "Former Treasurers", ["treasurer"]],
+  ["panel-member", "Former Panel Members", ["panel-member"]],
+  ["member", "Former Members", ["member"]],
+] as const;
+export function groupAlumniTiers(items: Publication[]) {
+  const groups=groupAlumni(items);
+  return alumniTiers.map(([key,title,roles])=>({
+    key,title,
+    people:roles.flatMap(role=>groups.find(g=>g.key===role)?.people??[]),
+  })).filter(t=>t.people.length>0);
+}
