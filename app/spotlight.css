@@ -498,6 +498,6 @@
 
 /* Only open statuses receive the green accent; retain the existing action colors. */
 .atlas .signalStatus .openBadge{
-  border:0;padding:3px 8px;border-radius:5px;background:#15543e;color:#dcffed;
+  border:0;padding:3px 8px;border-radius:5px;background:#b9eb8f;color:#25451e;
 }
-.atlas .campaignSpotlight .signalStatus i{background:#79e6aa}
+.atlas .campaignSpotlight .signalStatus i{background:#b9eb8f}
