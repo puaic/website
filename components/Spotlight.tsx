@@ -266,9 +266,9 @@ export function RegistrationSpotlights() {
       {hasEvents && <Spotlight />}
       <section className="spotlight campaignSpotlight" aria-label="Membership recruitment">
         {campaigns.map(c => (
-          <article className="signalPanel campaignPanel" key={c.slug}>
+          <article className="signalPanel campaignPanel openRibbonCard" key={c.slug}>
             <div className="signalCopy">
-              <div className="signalStatus"><i className="pulse" /><span className="openBadge"><T>Applications open</T></span></div>
+              <div className="signalStatus"><i className="pulse" /><div className="openRibbon"><span className="openBadge"><T>Applications open</T></span></div></div>
               <h2><T>{c.title}</T></h2>
               <div className="signalFacts">
                 <span><CalendarDays /><T>Application deadline</T>: {date(c.end)}</span>
@@ -398,12 +398,12 @@ export function Spotlight() {
           </Link>
         </div>
       </div>}
-      <article className="signalPanel" key={e.slug}>
+      <article className={"signalPanel" + (t.open ? " openRibbonCard" : "")} key={e.slug}>
         <div className="signalCopy">
           <div className="signalStatus">
             <i className={t.live ? "pulse" : ""} />
-            <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>
-            <span className={t.open ? "openBadge" : undefined}><T>{e.status}</T></span>
+            {(t.live || !e.options?.seriesPeriod) && <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>}
+            {t.open ? <div className="openRibbon"><span className="openBadge"><T>{e.status}</T></span></div> : <span><T>{e.status}</T></span>}
           </div>
           <h2><T>{e.title}</T></h2>
           {!e.options?.seriesPeriod && <p><T>{e.description}</T></p>}

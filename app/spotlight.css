@@ -501,3 +501,42 @@
   border:0;padding:3px 8px;border-radius:5px;background:#fff;color:#087443;font-weight:750;
 }
 .atlas .campaignSpotlight .signalStatus i{background:#65dfa1}
+
+
+/* Paper ribbon wraps over the top and right edges of the card. */
+.atlas .signalPanel.openRibbonCard{padding-top:78px;overflow:visible}
+.atlas .signalPanel.openRibbonCard::before{
+  inset:0;transform:none;animation:none;border-radius:inherit;
+}
+.atlas .openRibbonCard .signalStatus i{display:none}
+.atlas .openRibbonCard .openRibbon{
+  position:absolute;z-index:3;top:-12px;right:-7px;width:167px;height:133px;
+  overflow:hidden;pointer-events:none;
+}
+.atlas .openRibbonCard .openRibbon::before,
+.atlas .openRibbonCard .openRibbon::after{content:"";position:absolute;width:8px;height:8px;background:#8393a2}
+.atlas .openRibbonCard .openRibbon::before{top:0;left:0;width:12px;height:13px;clip-path:polygon(0 100%,100% 0,100% 100%)}
+.atlas .openRibbonCard .openRibbon::after{right:0;bottom:0;clip-path:polygon(0 0,100% 0,0 100%)}
+.atlas .openRibbonCard .signalStatus .openBadge{
+  position:absolute;z-index:2;top:35px;right:-43px;width:222px;height:41px;
+  display:flex;align-items:center;justify-content:center;
+  padding:0 6px;transform:rotate(35deg);border-radius:0;
+  background:linear-gradient(#fff 0 84%,#e0e8ed 84% 100%);
+  color:#087443;font-size:15px;font-weight:800;
+  box-shadow:0 3px 8px #0003;white-space:nowrap;
+}
+@media(max-width:580px){
+  .atlas .signalPanel.openRibbonCard{padding-top:76px}
+  .atlas .openRibbonCard .openRibbon{top:-9px;right:-6px;width:153px;height:119px}
+  .atlas .openRibbonCard .signalStatus .openBadge{
+    top:32px;right:-46px;width:213px;height:36px;font-size:13px;
+  }
+}
+
+.atlas .openRibbonCard .openBadge::before{
+  content:"";flex:none;width:7px;height:7px;margin-right:6px;
+  border-radius:50%;background:#139451;animation:openStatusPulse 2s ease-in-out infinite;
+}
+@keyframes openStatusPulse{50%{opacity:.45;box-shadow:0 0 0 3px #13945125}}
+@media(prefers-reduced-motion:reduce){.atlas .openRibbonCard .openBadge::before{animation:none}}
+@media(max-width:580px){.atlas .openRibbonCard .openBadge::before{width:6px;height:6px;margin-right:5px}}
