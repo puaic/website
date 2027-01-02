@@ -448,3 +448,56 @@
 .campaignSpotlight .campaignPanel h2{font-size:clamp(27px,3vw,48px);margin:12px 0 12px;line-height:1.12}
 .campaignSpotlight .signalFacts{margin:14px 0}
 .campaignSpotlight .signalActions .btn{min-height:44px}
+
+
+/* Keep countdown groups distinct, even inside narrow desktop cards. */
+.spotClock{min-width:0}
+.spotClock>div{container-type:inline-size}
+.spotClock svg{flex:none;width:clamp(42px,20%,92px)}
+.spotClock .digits{grid-template-columns:repeat(4,minmax(0,1fr));gap:clamp(4px,1vw,10px);width:100%}
+.spotClock .digits>div{min-width:0;text-align:center}
+.spotClock .digits b{font-size:clamp(18px,12cqi,42px);letter-spacing:-.035em;white-space:nowrap}
+.spotClock .digits span{font-size:clamp(9px,4cqi,12px);letter-spacing:0}
+.spotClock .digits>div:first-child b{font-size:clamp(17px,11cqi,42px)}
+
+.atlas .registrationsDual .signalPanel{
+  border:1px solid #354a79;border-radius:12px;
+  padding:clamp(20px,2.6vw,36px);
+  display:flex;flex-direction:column;align-items:stretch;gap:22px;
+}
+.atlas .registrationsDual .signalPanel h2{font-size:clamp(27px,2.7vw,40px);line-height:1.12;margin:12px 0}
+.atlas .registrationsDual .signalFacts{margin:14px 0;gap:8px}
+.atlas .registrationsDual .signalActions .btn{min-height:44px}
+.atlas .registrationsDual .campaignPanel .signalCopy{display:block}
+.atlas .registrationsDual .instruments{
+  padding:16px;border:1px solid #5478a780;border-radius:10px;
+  background:linear-gradient(130deg,#203c65,#14284c);
+  box-shadow:none;gap:12px;margin-top:auto;min-width:0;
+}
+.atlas .registrationsDual .spotClock{background:none;border:0;padding:0;gap:10px;max-width:100%}
+.atlas .registrationsDual .spotClock svg{width:clamp(42px,18%,76px)}
+.atlas .registrationsDual .spotClock small{color:#d4e5ff}
+.atlas .registrationsDual .signalSeats{padding-top:12px;font-size:12px}
+.atlas .registrationsDual .signalMeter{margin:7px 0 4px}
+@media(min-width:981px){
+  .registrationsDual{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .atlas .registrationsDual .campaignPanel .instruments{padding-bottom:76px}
+}
+@media(max-width:580px){
+  .atlas .registrationsDual .signalPanel{gap:16px;padding:18px}
+  .atlas .registrationsDual .campaignPanel .signalActions{margin:10px 0 0}
+  .atlas .registrationsDual .instruments{padding:12px}
+}
+
+.spotClock .clockHands{stroke:#bce9ff}
+.spotClock .clockCenter{stroke:#bce9ff;fill:#bce9ff}
+.spotClock .clockProgress{stroke:#68e4cf}
+
+.spotClock .clockSeconds{stroke:#68e4cf}
+
+
+/* Only open statuses receive the green accent; retain the existing action colors. */
+.atlas .signalStatus .openBadge{
+  border:0;padding:3px 8px;border-radius:5px;background:#fff;color:#087443;font-weight:750;
+}
+.atlas .campaignSpotlight .signalStatus i{background:#65dfa1}
