@@ -37,7 +37,7 @@ test("Verified former roster preview uses all 15 original photos and excludes cu
  await expect(page.locator("#alumni-advisory + .alumniGrid .alumniCard")).toHaveCount(2);
  await expect(page.locator("#alumni-leadership + .alumniGrid .alumniCard")).toHaveCount(3);
  await expect(page.locator("#alumni-secretariat + .alumniGrid .alumniCard")).toHaveCount(2);
- await expect(page.locator(".alumniPhotoWhite img")).toHaveCount(1);
+ await expect(page.locator(".alumniPhotoMatched img")).toHaveCount(1);
  await expect(page.locator(".alumniCard").filter({hasText:"Golam Monayem"})).toHaveCount(0);
  await expect(page.getByText("Shihab Sarar",{exact:true})).toBeVisible();
  await expect(page.getByText("Former General Secretary",{exact:true})).toBeVisible();

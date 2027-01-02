@@ -12,7 +12,7 @@ export function Alumni({ items }: { items: Publication[] }) {
       <h2 id={"alumni-"+key}><T>{title}</T></h2>
       <div className="alumniGrid">
         {people.map(({id,data:d}) => <article className="alumniCard" key={id}>
-          <div className={"alumniPhoto"+(d.slug==="md-joynal-abedin"?" alumniPhotoWhite":"")}>
+          <div className={"alumniPhoto"+(d.slug==="md-joynal-abedin"?" alumniPhotoMatched":"")}>
             {d.image ? <Media src={d.image.startsWith("v") ? socialPortrait(d.image)! : d.image} alt={d.alt || d.title} focus={d.focus || "50% 35%"} sizes="(max-width: 520px) 42vw, 164px"/> : <span aria-hidden="true">{initials(d.title)}</span>}
           </div>
           <div className="alumniDetails">
