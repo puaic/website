@@ -1,6 +1,9 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+Former Advisors & Moderators|সাবেক উপদেষ্টা ও মডারেটরগণ
+Former Presidents & Vice Presidents|সাবেক সভাপতি ও সহ-সভাপতিগণ
+Former Secretaries & Joint Secretaries|সাবেক সম্পাদক ও যুগ্ম সম্পাদকগণ
 Alumni|প্রাক্তন সদস্য
 Former Advisors|সাবেক উপদেষ্টাগণ
 Former Advisor|সাবেক উপদেষ্টা

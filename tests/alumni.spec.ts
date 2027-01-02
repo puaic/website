@@ -2,8 +2,8 @@ import {test,expect} from "@playwright/test";
 test("Alumni cards group former roles with responsive one or many profiles",async({page})=>{
  test.skip(!!process.env.PRODUCTION_CHECK,"local preview");
  await page.goto("/admin/alumni-preview");
- await expect(page.getByRole("heading",{name:"Former Moderators",exact:true})).toBeVisible();
- await expect(page.locator("#alumni-president + .alumniGrid .alumniCard")).toHaveCount(3);
+ await expect(page.getByRole("heading",{name:"Former Advisors & Moderators",exact:true})).toBeVisible();
+ await expect(page.locator("#alumni-leadership + .alumniGrid .alumniCard")).toHaveCount(4);
  await expect(page.locator("#alumni-panel-member + .alumniGrid .alumniCard")).toHaveCount(5);
  for(const width of [320,390,768,1024,1440]){
    await page.setViewportSize({width,height:900});
@@ -34,6 +34,10 @@ test("Verified former roster preview uses all 15 original photos and excludes cu
  test.skip(!!process.env.PRODUCTION_CHECK,"local preview");
  await page.goto("/admin/alumni-import-preview");
  await expect(page.locator(".alumniCard")).toHaveCount(15);
+ await expect(page.locator("#alumni-advisory + .alumniGrid .alumniCard")).toHaveCount(2);
+ await expect(page.locator("#alumni-leadership + .alumniGrid .alumniCard")).toHaveCount(3);
+ await expect(page.locator("#alumni-secretariat + .alumniGrid .alumniCard")).toHaveCount(2);
+ await expect(page.locator(".alumniPhotoMatched img")).toHaveCount(1);
  await expect(page.locator(".alumniCard").filter({hasText:"Golam Monayem"})).toHaveCount(0);
  await expect(page.getByText("Shihab Sarar",{exact:true})).toBeVisible();
  await expect(page.getByText("Former General Secretary",{exact:true})).toBeVisible();
