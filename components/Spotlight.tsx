@@ -337,7 +337,7 @@ export function Spotlight() {
     pause(true);
     select((idx + n + count) % count);
   };
-  const unit = e.options?.team ? "team slot" : "seat";
+  const unit = e.options?.team ? "team slot" : e.options?.seriesPeriod ? "session seat" : "seat";
   return (
     <section
       id="spotlight"
@@ -398,7 +398,7 @@ export function Spotlight() {
         <div className="signalCopy">
           <div className="signalStatus">
             <i className={t.live ? "pulse" : ""} />
-            <T>{t.live ? "Happening Now" : e.category}</T>
+            <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>
             <span><T>{e.status}</T></span>
           </div>
           <h2><T>{e.title}</T></h2>
@@ -406,7 +406,7 @@ export function Spotlight() {
           <div className="signalFacts">
             <span>
               <CalendarDays />
-              {date(e.start)} — {date(e.end)}
+              {e.options?.seriesPeriod || (date(e.start)+" - "+date(e.end))}
             </span>
             {e.venue && (
               <span>
@@ -432,10 +432,10 @@ export function Spotlight() {
           </div>
           {!ctx.preview && (
             <div className="signalLinks">
-              <a href={calendar(e)} download={e.slug + ".ics"}>
+              {!e.options?.seriesPeriod&&<a href={calendar(e)} download={e.slug + ".ics"}>
                 <CalendarPlus size={16} /><T>
                 Add to calendar
-              </T></a>
+              </T></a>}
               <Share url={link} />
             </div>
           )}
@@ -446,7 +446,7 @@ export function Spotlight() {
               <Media key={e.image} src={e.image} alt={e.alt || e.title} />
             </div>
           )}
-          {p.timer && (
+          {p.timer && (!e.options?.seriesPeriod||t.open||e.status==="Opening soon") && (
             <Dial target={t.target} now={ctx.data.now} label={t.label} />
           )}
           {p.seats !== "hidden" && (

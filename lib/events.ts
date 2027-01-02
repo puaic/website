@@ -1,3 +1,4 @@
+
 export type Field = {
   id: string;
   label: string;
@@ -19,7 +20,26 @@ export type Field = {
   min?: number;
   max?: number;
 };
+export type EventSessionTheme = "electronics" | "programming" | "learning" | "models" | "innovation" | "general";
+export type EventSession = {
+  id: string;
+  capacity: number;
+  fee: number;
+  title: string;
+  summary: string;
+  practice?: string;
+  tools?: string;
+  theme: EventSessionTheme;
+  minutes: number;
+  date?: string;
+  image?: string;
+  alt?: string;
+};
 export type EventOptions = {
+  sessions?: EventSession[];
+  seriesPeriod?: string;
+  seriesLearning?: string;
+  seriesBundleFee?: number;
   removed?: boolean;
   completed?: boolean;
   feature?: "auto" | "pin" | "hide";
@@ -34,6 +54,7 @@ export type EventOptions = {
   alt?: string;
 };
 export type ClubEvent = {
+  sessionBooked?: Record<string, number>;
   options?: EventOptions;
   slug: string;
   title: string;
@@ -106,6 +127,7 @@ export function phase(e: ClubEvent, now = Date.now()) {
   return "Upcoming";
 }
 export function remaining(e: ClubEvent) {
+  if(e.options?.sessions?.length)return e.options.sessions.reduce((sum,s)=>sum+Math.max(0,s.capacity-(e.sessionBooked?.[s.id]||0)),0);
   return e.options?.unlimited || e.capacity == null
     ? undefined
     : Math.max(0, e.capacity - (e.booked ?? 0));

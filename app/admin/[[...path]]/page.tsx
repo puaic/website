@@ -90,6 +90,13 @@ export default async function AdminPreview({
     const site={...baseline,items:[...baseline.items,{id:"demo-membership",kind:"campaign" as const,data:{title:"Membership Campaign - preview",slug:"demo-membership",...demoCampaignWindow(),summary:"Join the club to learn AI, build projects and collaborate with fellow students.",questions:"Why would you like to join PUAIC?\nWhich AI topics interest you?"}}]};
     return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><PageBody site={site} page="membership" preview previewSuccess={requested === "membership-success-preview"} previewDuplicate={requested === "membership-duplicate-preview"}/></SiteFrame></>;
   }
+  if (requested === "foundation-editor-preview") {
+    const {Editor}=await import("@/components/admin/Operations");
+    const {foundationSessions}=await import("@/lib/foundation-sessions");
+    const {standard}=await import("@/lib/registration");
+    const event={title:"AI Club Foundation Sessions",description:"Five practical sessions on electronics, programming, machine learning and AI innovation.",slug:"foundation-sessions-2027",year:2027,category:"Workshop series",venue:"Presidency University · venue TBA",stage:"draft" as const,published:false,open:false,start:"2027-01-13T00:00:00Z",end:"2027-02-12T17:59:00Z",opens:"2026-12-31T18:00:00Z",deadline:"2027-01-12T17:59:00Z",capacity:150,booked:0,form:{version:0,fields:standard},options:{sessions:foundationSessions,seriesBundleFee:200,seriesPeriod:"Jan–Feb 2027 · dates TBA",seriesLearning:"Hands-on activities and Kahoot quizzes."}};
+    return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW — no live data or writes.</p><Editor initial={event} posters={[]} previewOnly/></div></div></main></LanguageProvider></>;
+  }
   if (requested === "alumni-editor-preview" || requested === "alumni-framing-preview") {
     const {ContentEditor}=await import("@/components/admin/ContentEditor");
     const {LegacyAlumniImport}=await import("@/components/admin/LegacyAlumniImport");

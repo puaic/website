@@ -118,7 +118,7 @@ export function EventRow({ event: e }: { event: ClubEvent }) {
           <Pattern kind={e.category === "Workshop" ? "about" : "events"} />
         )}</T>
       </div>
-      <span className="mono"><T>{date(e.start, e.year)}</T></span>
+      <span className="mono"><T>{e.options?.seriesPeriod||date(e.start, e.year)}</T></span>
       <div>
         <small><T>{e.category}</T></small>
         <h3><T>{e.title}</T></h3>
@@ -171,7 +171,7 @@ export function Showcase({
           </div>
           <div>
             <small>
-              <T>{featured.category}</T> · <T>{date(featured.start, featured.year)}</T>
+              <T>{featured.category}</T> · <T>{featured.options?.seriesPeriod||date(featured.start, featured.year)}</T>
             </small>
             <h3><T>{featured.title}</T></h3>
             <p>

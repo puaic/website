@@ -1,7 +1,8 @@
 "use client";
 import { T, useLanguage } from "@/components/Language";
 import { useState } from "react";
-import { validate, type Field } from "@/lib/events";
+import { validate, type Field, type EventSession } from "@/lib/events";
+import { SESSION_FIELD, FEE_FIELD, sessionOption, sessionLeft, seriesFee } from "@/lib/event-series";
 const states: Record<string, string> = {
   "Opening soon":
     "Registration has not started. Check the opening time on the event page.",
@@ -17,12 +18,15 @@ export function Registration({
   fields,
   target,
   deadlineBanner,
+  series,
 }: {
   fields: Field[];
   target?: { slug: string; version: number; waitlist?: boolean };
   deadlineBanner?: React.ReactNode;
+  series?:{sessions:EventSession[];booked?:Record<string,number>;bundle?:number};
 }) {
   const {t} = useLanguage();
+  const [picked,setPicked]=useState<string[]>([]);
   const [pending, setPending] = useState(false),
     [reference, confirm] = useState("");
   const [state, choose] = useState("Form");
@@ -160,14 +164,25 @@ export function Registration({
       >
         <h2><T>{target ? "Event registration" : "Registration preview"}</T></h2>
         <p>
-          <T>{count}</T><T> of </T><T>{fields.length}</T><T> fields completed · * Required
+          <T>{count}</T><T> of </T><T>{fields.filter(f=>f.id!==FEE_FIELD).length}</T><T> fields completed · * Required
         </T></p>
         <progress
           aria-label={t("Form progress")}
-          max={fields.length || 1}
+          max={fields.filter(f=>f.id!==FEE_FIELD).length || 1}
           value={count}
         />
         {fields.map((f) => {
+          if(f.id===FEE_FIELD)return null;
+          if(f.id===SESSION_FIELD&&series){
+            const allAvailable=series.sessions.every(item=>sessionLeft(item,series.booked)>0);
+            const allOptions=series.sessions.map(sessionOption);
+            return <div className="fieldRow" key={f.id}><fieldset><legend>Select your sessions *</legend>
+            {series.bundle!==undefined&&<label><input type="checkbox" disabled={!allAvailable} checked={picked.length===allOptions.length} onChange={e=>setPicked(e.target.checked?allOptions:[])}/> Full series — BDT {series.bundle}</label>}
+            {series.sessions.map(item=>{const option=sessionOption(item),left=sessionLeft(item,series.booked);return <label key={item.id}><input type="checkbox" name={SESSION_FIELD} value={option} disabled={left===0} checked={picked.includes(option)} onChange={ev=>setPicked(prev=>ev.target.checked?[...prev,option]:prev.filter(v=>v!==option))}/> {item.title} — {left} of {item.capacity} seats · BDT {item.fee}</label>})}
+            <div className="notice"><strong>Total fee: BDT {seriesFee(series.sessions,picked,series.bundle)}</strong><p>Registration is subject to organizer review. This form does not collect payment.</p></div>
+            {errors[f.id]&&<p className="error" role="alert">{errors[f.id]}</p>}
+            </fieldset></div>;
+          }
           const attrs = {
             name: f.id,
             required: f.required,
