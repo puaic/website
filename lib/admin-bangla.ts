@@ -33,6 +33,15 @@ Add alumni member|প্রাক্তন সদস্য যোগ করু�
 Additional role or detail (optional)|অতিরিক্ত পদ বা তথ্য (ঐচ্ছিক)
 Manage former members, roles, batches and photos|প্রাক্তন সদস্য, পদ, ব্যাচ ও ছবি পরিচালনা
 Lower numbers appear first; role groups always follow the alumni hierarchy.|ছোট সংখ্যা আগে দেখাবে; পদগুলোর ক্রম নির্ধারিত থাকবে।
+View Events|ইভেন্ট দেখুন
+Recruitment|সদস্য সংগ্রহ
+Active campaign|চলমান ক্যাম্পেইন
+Registration closes|আবেদন শেষ হবে
+Not currently open|বর্তমানে আবেদন বন্ধ
+Unpublished changes|অপ্রকাশিত পরিবর্তন
+Manage recruitment dates and application forms.|সদস্য সংগ্রহের সময় ও আবেদন ফর্ম পরিচালনা করুন।
+No campaigns yet.|এখনও ক্যাম্পেইন নেই।
+Live campaign status is unavailable.|লাইভ ক্যাম্পেইনের অবস্থা এখন পাওয়া যাচ্ছে না।
 Download approved applications|অনুমোদিত আবেদন ডাউনলোড
 Only approved requests · all campaigns|শুধু অনুমোদিত আবেদন · সব ক্যাম্পেইন
 Unable to download approved applications.|অনুমোদিত আবেদন ডাউনলোড করা যায়নি।

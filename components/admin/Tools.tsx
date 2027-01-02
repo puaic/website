@@ -192,6 +192,7 @@ export async function Tools({
   );
   return (
     <>
+      <section className={member?"membershipApplicationsPanel":undefined}>
       {member ? <div id="membership-applications" className="requestListHeading"><h2><T>Membership applications</T></h2><a href="?requestStatus=all#membership-applications"><T>All applications</T></a></div> : <h1><T>{"Contact inbox"}</T></h1>}
       {!items.length && <p><T>{"No submissions on this page."}</T></p>}
       {items.slice(0, 25).map((r) => (
@@ -233,8 +234,9 @@ export async function Tools({
         </details>
       ))}
       {nav(items.length)}
+      </section>
       {member && (
-        <div id="member-start">
+        <div id="member-start" className="membershipMemberPanel">
           <p className="deskReview" role="status">
             <T>{"Import, export and QR cards are available while signed in."}</T></p>
           <Members

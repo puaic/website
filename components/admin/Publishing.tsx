@@ -1,4 +1,5 @@
 import { alumniRoleLabel } from "@/lib/alumni";
+import { MembershipCampaignPanel } from "./MembershipRequests";
 import { T } from "@/components/Language";
 import { GalleryGrid, WebsiteContent } from "./Management";
 import { provider } from "@/lib/server/media";
@@ -190,6 +191,10 @@ export async function Publishing({
     search,
     page,
   );
+  if (section === "campaign") {
+    const site=await published();
+    return <MembershipCampaignPanel items={result.items} active={site.items.filter(i=>i.kind==="campaign")} offline={site.offline} more={result.more} page={page}/>;
+  }
   const source =
     query.source === "events"
       ? "events"
