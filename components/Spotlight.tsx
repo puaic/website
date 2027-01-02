@@ -402,7 +402,7 @@ export function Spotlight() {
         <div className="signalCopy">
           <div className="signalStatus">
             <i className={t.live ? "pulse" : ""} />
-            <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>
+            {(t.live || !e.options?.seriesPeriod) && <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>}
             <span className={t.open ? "openBadge" : undefined}><T>{e.status}</T></span>
           </div>
           <h2><T>{e.title}</T></h2>
