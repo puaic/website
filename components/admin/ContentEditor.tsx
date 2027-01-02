@@ -1,4 +1,5 @@
 "use client";
+import { PortraitControls } from "./PortraitControls";
 import { alumniRoles } from "@/lib/alumni";
 import { T } from "@/components/Language";
 import { moveAppointment } from "@/lib/committee-order";
@@ -263,7 +264,7 @@ export function ContentEditor({
       .filter(k => publicSections.includes(k)) || ["about","events","membership"];
   const before = live || ({} as Content);
   return (
-    <div className="deskEdit">
+    <div className="deskEdit" data-kind={kind}>
       <div>
         <p className="eyebrow">
           {modules[kind]} · {item ? "Revision " + item.version : "New draft"}
@@ -283,6 +284,7 @@ export function ContentEditor({
         )}
         {kind==="home"&&<nav className="editorJump" aria-label="Homepage sections"><a href="#home-statistics"><T>Homepage statistics</T></a><a href="#community-statistics"><T>About community statistics</T></a><a href="#homepage-order"><T>Homepage order</T></a></nav>}
         <fieldset disabled={busy || item?.deleted} className="deskFields">
+          {(kind==="alumni"||kind==="people")&&<h2 className="editorIdentityHeading"><T>Profile details</T></h2>}
           <label>
             <T>{heading}</T>
             <input
@@ -344,7 +346,7 @@ export function ContentEditor({
             const date = k === "start" || k === "end",
               value = String(d[k] || "");
             if (k === "focus") {
-              if (kind === "alumni" && !d.image) return null;
+              if (kind === "alumni" || kind === "people") return null;
               const focus = (value || "50% 35%")
                 .split(" ")
                 .map((v) => parseInt(v, 10));
@@ -603,12 +605,14 @@ export function ContentEditor({
           )}
           {!["committee", "settings", "campaign", "home"].includes(kind) && (
             <>
-              <div>
+              <div className={kind==="alumni"||kind==="people"?"editorPhotoSection":undefined}>
+                {(kind==="alumni"||kind==="people")&&<h2><T>Portrait & framing</T></h2>}
                 <span><T>{kind === "intro" && d.slug === "about" ? "About page photo" : album ? "Album cover" : "Image"}</T></span>
                 {kind === "intro" && d.slug === "about" && <p>Choose or upload a club photo, then save and publish. This image appears at the top of About. If left empty, the first published gallery photo is used.</p>}
                 {picker(d.image || "", (image, alt) =>
-                  patch({ image, ...(alt ? { alt } : {}) }),
+                  patch({ image, ...(alt ? { alt } : {}), ...(["people","alumni"].includes(kind)&&image!==d.image?{photoZoom:100,photoPanX:0,photoPanY:0,focus:"50% 35%"}:{}) }),
                 )}
+                {d.image && (kind==="people"||kind==="alumni") && <PortraitControls kind={kind} data={d} onChange={patch}/>}
               </div>
               {d.image && (
                 <button

@@ -90,9 +90,10 @@ export default async function AdminPreview({
     const site={...baseline,items:[...baseline.items,{id:"demo-membership",kind:"campaign" as const,data:{title:"Membership Campaign - preview",slug:"demo-membership",...demoCampaignWindow(),summary:"Join the club to learn AI, build projects and collaborate with fellow students.",questions:"Why would you like to join PUAIC?\nWhich AI topics interest you?"}}]};
     return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><PageBody site={site} page="membership" preview previewSuccess={requested === "membership-success-preview"} previewDuplicate={requested === "membership-duplicate-preview"}/></SiteFrame></>;
   }
-  if (requested === "alumni-editor-preview") {
+  if (requested === "alumni-editor-preview" || requested === "alumni-framing-preview") {
     const {ContentEditor}=await import("@/components/admin/ContentEditor");
-    return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW · changes disabled</p><ContentEditor kind="alumni" people={[]} assets={[]} events={[]} history={[]} previewOnly /></div></div></main></LanguageProvider></>;
+    const {LegacyAlumniImport}=await import("@/components/admin/LegacyAlumniImport");
+    return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW · changes disabled</p>{requested==="alumni-framing-preview"&&<LegacyAlumniImport preview/>}<ContentEditor kind="alumni" people={[]} assets={[]} events={[]} history={[]} previewOnly initial={requested==="alumni-framing-preview"?{title:"Sample President",slug:"sample-president",category:"president",image:"/alumni/shihab-sarar.webp",alt:"Sample president",alumniOrder:1}:undefined} /></div></div></main></LanguageProvider></>;
   }
   if (requested === "alumni-import-preview") {
     const {PageBody}=await import("@/components/PageBody");

@@ -1,5 +1,6 @@
 "use client";
 import Image from "next/image";
+import { portraitTransform } from "@/lib/portrait-framing";
 import { useState } from "react";
 import { initials, type Person } from "@/lib/people";
 import {
@@ -36,7 +37,7 @@ export function Monogram({
           }
           alt={large ? p.fullName : ""}
           fill
-          style={{ objectPosition: p.imagePosition || "50% 35%" }}
+          style={{ objectPosition: p.imagePosition || "50% 35%", transform:portraitTransform(p) }}
           sizes={
             thumbnail
               ? "44px"

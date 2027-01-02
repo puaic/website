@@ -232,7 +232,7 @@ export async function Publishing({
       </div>
       {section === "alumni" && <>
         {actor.role === "owner" && <LegacyAlumniImport/>}
-        <section className="alumniImportBox"><h2><T>Alumni hierarchy</T></h2><p><T>Profiles are listed in their public role order. Edit any member to change their former role, photo, batch or display position. Lower positions appear first within each role; publish the saved draft to update the website.</T></p></section>
+        <section className="alumniImportBox alumniHierarchyBox"><h2><T>Alumni hierarchy</T></h2><p><T>Profiles are listed in their public role order. Edit any member to change their former role, photo, batch or display position. Lower positions appear first within each role; publish the saved draft to update the website.</T></p></section>
       </>}
       {section === "committee" && (
         <div className="opButtons">

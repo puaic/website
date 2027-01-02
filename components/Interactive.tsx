@@ -21,12 +21,14 @@ export function Media({
   src,
   alt,
   focus = "50% 50%",
+  transform,
   priority = false,
   sizes,
 }: {
   src: string;
   alt: string;
   focus?: string;
+  transform?: string;
   priority?: boolean;
   sizes?: string;
 }) {
@@ -52,7 +54,7 @@ export function Media({
       loader={src.startsWith("/api/media/") ? cmsLoader : undefined}
       unoptimized={src.startsWith("https://res.cloudinary.com/")}
       alt={alt}
-      style={{ objectPosition: focus }}
+      style={{ objectPosition: focus, transform }}
       priority={priority}
       onError={() => set(src)}
     />

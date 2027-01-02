@@ -75,7 +75,7 @@ export function PageBody({
             ? "We are Presidency University’s AI Club, a student community where you can learn artificial intelligence, meet teammates, build projects and put your ideas into practice."
             : d.summary}
           photo={d?.image ? d : site.items.find(i => i.kind === "gallery" && i.data.image)?.data} /></>
-      ) : <Intro
+      ) : page==="alumni" ? <PageHeading title="Alumni" trail="Alumni"/> : <Intro
         title={d?.title || title}
         copy={d?.summary || copy}
         kind={page}

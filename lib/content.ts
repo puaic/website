@@ -12,7 +12,7 @@ export const pages = {
   ],
   alumni: [
     "Alumni",
-    "Honoring the former leaders and members who helped build our AI Club.",
+    "Former committee members of Presidency University AI Club.",
   ],
   projects: [
     "Projects",

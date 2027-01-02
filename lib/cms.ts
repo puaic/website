@@ -42,6 +42,9 @@ export type Content = {
   caption?: string;
   alt?: string;
   focus?: string;
+  photoZoom?: number;
+  photoPanX?: number;
+  photoPanY?: number;
   url?: string;
   action?: string;
   tags?: string;
