@@ -100,6 +100,9 @@ const schema = z
       .string()
       .regex(/^(?:100|[0-9]{1,2})% (?:100|[0-9]{1,2})%$/)
       .optional(),
+    photoZoom: z.number().int().min(100).max(220).optional(),
+    photoPanX: z.number().int().min(-60).max(60).optional(),
+    photoPanY: z.number().int().min(-60).max(60).optional(),
     url: link.optional(),
     action: line.optional(),
     tags: line.optional(),
@@ -180,6 +183,7 @@ export function validateContent(kind: Kind, input: unknown) {
       "Check " + result.error.issues[0].path.join(".") + " and try again.",
     );
   const d = result.data;
+  if ((d.photoZoom!==undefined || d.photoPanX!==undefined || d.photoPanY!==undefined) && !["alumni","people"].includes(kind)) throw new Problem("Photo framing is only available for people and alumni.");
   if (d.image?.startsWith("/alumni/") && kind !== "alumni") throw new Problem("Select an image for this content type.");
   if (kind === "alumni" && !alumniRoles.some(([key]) => key === d.category)) throw new Problem("Choose a former role.");
   if (kind !== "alumni" && d.alumniOrder !== undefined) throw new Problem("Alumni order is only for alumni.");

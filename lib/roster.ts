@@ -60,6 +60,7 @@ export function identity({ data: d, id }: Publication): Profile {
     isPublished: true,
     portrait: d.image,
     imagePosition: d.focus,
+    photoZoom: d.photoZoom, photoPanX:d.photoPanX, photoPanY:d.photoPanY,
     academicDesignation: d.designation,
     department: d.department,
     institution: d.institution,

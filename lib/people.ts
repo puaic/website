@@ -26,6 +26,9 @@ export type Person = {
   isPublished: boolean;
   portrait?: string;
   imagePosition?: string;
+  photoZoom?: number;
+  photoPanX?: number;
+  photoPanY?: number;
   academicDesignation?: string;
   department?: string;
   institution?: string;

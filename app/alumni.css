@@ -26,3 +26,13 @@
  .alumniDetails h3{font-size:13px}.alumniDetails p,.alumniDetails small{font-size:11px}
 }
 @media(min-width:981px) and (max-width:1200px){.atlas .mast nav{gap:clamp(9px,1.1vw,16px);white-space:nowrap}}
+
+.alumniPhoto .alumniCrown{position:absolute;z-index:2;top:7px;left:7px;transform:rotate(-16deg);color:#9b640c;background:#fff4ce;border:1px solid #e7c36e;border-radius:999px;display:grid;place-items:center;min-width:25px;height:23px;filter:drop-shadow(0 2px 3px #0002);pointer-events:none}
+.alumniPhoto .alumniCrown svg{width:15px;height:15px;stroke-width:2.3}
+
+.alumniGroup:has(#alumni-advisory){background:#e5f0fc;border-color:#bdd6f1}
+.alumniGroup:has(#alumni-leadership){background:#fff4d9;border-color:#ead5a4}
+.alumniGroup:has(#alumni-secretariat){background:#eee9fb;border-color:#d8cdf1}
+.alumniGroup:has(#alumni-treasury){background:#e0f2ed;border-color:#b6dbd0}
+.alumniGroup:has(#alumni-panel-member){background:#e7edf6;border-color:#c2d2e7}
+.alumniGroup:has(#alumni-member){background:#edf1f5;border-color:#d3dce6}

@@ -2,6 +2,15 @@ import { normalizeCopy } from "./bangla";
 
 // Admin chrome only. User-authored content, identifiers and form values stay unchanged.
 const pairs = `
+Profile details|প্রোফাইলের তথ্য
+Portrait & framing|ছবি ও ফ্রেম
+Photo framing|ছবির ফ্রেম নির্ধারণ
+Zoom|জুম
+Horizontal position|আড়াআড়ি অবস্থান
+Vertical position|উপর-নিচ অবস্থান
+Reset framing|ফ্রেম রিসেট
+Publish former committee?|সাবেক কমিটি প্রকাশ করবেন?
+Publish profiles|প্রোফাইল প্রকাশ করুন
 Alumni hierarchy|প্রাক্তন সদস্যদের ক্রম
 Display order|প্রদর্শনের ক্রম
 Within role|একই পদের মধ্যে
