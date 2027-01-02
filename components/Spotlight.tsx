@@ -403,7 +403,7 @@ export function Spotlight() {
           <div className="signalStatus">
             <i className={t.live ? "pulse" : ""} />
             <T>{t.live ? e.options?.seriesPeriod?"Series ongoing":"Happening Now" : e.category}</T>
-            <span><T>{e.status}</T></span>
+            <span className={t.open ? "openBadge" : undefined}><T>{e.status}</T></span>
           </div>
           <h2><T>{e.title}</T></h2>
           {!e.options?.seriesPeriod && <p><T>{e.description}</T></p>}
