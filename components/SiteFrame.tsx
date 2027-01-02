@@ -77,6 +77,7 @@ export function SiteFrame({
               <strong><T>Club</T></strong>
               <Link href="/about"><T>About</T></Link>
               <Link href="/people"><T>People</T></Link>
+              <Link href="/alumni"><T>Alumni</T></Link>
               <Link href="/membership"><T>Membership</T></Link>
               <Link href="/membership#benefits"><T>Membership Benefits</T></Link>
             </div>

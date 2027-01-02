@@ -5,6 +5,7 @@
 @import "./people.css";
 @import "./refine.css";
 @import "./spotlight.css";
+@import "./alumni.css";
 /* Only mounted during a real route transition. Never delays a click. */
 .routeProgress {
   position: fixed;

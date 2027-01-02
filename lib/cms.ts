@@ -3,6 +3,7 @@ export const modules = {
   settings: "Website settings",
   intro: "Page introductions",
   people: "People",
+  alumni: "Alumni",
   committee: "Committees",
   news: "News & notices",
   projects: "Projects",
@@ -48,6 +49,7 @@ export type Content = {
   department?: string;
   institution?: string;
   designation?: string;
+  alumniOrder?: number;
   bengali?: string;
   skills?: string;
   interests?: string;
@@ -85,6 +87,7 @@ export const publicPath = (kind: Kind, slug: string) => {
   if (kind === "people") return "/people/" + slug;
   if (kind === "intro") return "/" + slug;
   if (kind === "committee") return "/people";
+  if (kind === "alumni") return "/alumni";
   if (kind === "home" || kind === "settings") return "/";
   if (kind === "campaign") return "/membership";
   if (kind === "event") return "/events/" + slug;

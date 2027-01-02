@@ -102,6 +102,7 @@ export function WebsiteContent({ owner }: { owner: boolean }) {
             "Club introduction and page content",
             "content/intro/intro-about",
           ],
+          [Users, "Alumni", "Manage former members, roles, batches and photos", "content/alumni"],
           [
             FolderKanban,
             "Projects",

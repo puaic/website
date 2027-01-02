@@ -1,3 +1,4 @@
+import { alumniRoleLabel } from "@/lib/alumni";
 import { T } from "@/components/Language";
 import { GalleryGrid, WebsiteContent } from "./Management";
 import { provider } from "@/lib/server/media";
@@ -67,6 +68,8 @@ export async function ContentPreview({
           <EventDetail e={event} feature={doc.data} preview />
         ) : p ? (
           <ProfileView {...team} p={p} bengali={doc.data.bengali} />
+        ) : doc.kind === "alumni" ? (
+          <PageBody site={site} page="alumni" preview />
         ) : doc.kind === "committee" ? (
           <PageBody site={site} page="people" />
         ) : doc.kind === "intro" ? (
@@ -217,7 +220,7 @@ export async function Publishing({
               ? "Add photos"
               : section === "campaign"
                 ? "New campaign"
-                : section === "projects" ? "Add project" : section === "people" ? "Add person" : "Create draft"}</T>
+                : section === "projects" ? "Add project" : section === "people" ? "Add person" : section === "alumni" ? "Add alumni member" : "Create draft"}</T>
           </Link>
         )}
       </div>
@@ -277,6 +280,7 @@ export async function Publishing({
             <article className="adminRecordCard" key={i.id}>
               <small className="adminRecordKind"><T>{modules[i.kind as Kind]}</T></small>
               <h3>{i.data.title}</h3>
+              {i.kind === "alumni" && <p><T>{alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p>}
               <div>
                 <div className="opButtons">
                   <Link className="btn" href={"/admin/content/" + i.kind + "/" + i.id}>

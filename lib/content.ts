@@ -10,6 +10,10 @@ export const pages = {
     "People",
     "Meet the faculty advisers and student leaders guiding Presidency University AI Club in 2026–2027.",
   ],
+  alumni: [
+    "Alumni",
+    "Honoring the former leaders and members who helped build our AI Club.",
+  ],
   projects: [
     "Projects",
     "A closer look at the practical challenges students explore through code, data and experiments.",

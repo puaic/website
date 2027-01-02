@@ -156,7 +156,7 @@ export function Header() {
           <T>{open ? <X /> : <Menu />}</T>
         </button>
         <nav id="nav" aria-label={t("Primary")} className={open ? "open" : ""}>
-          {["Home", "About", "People", "Events", "Projects", "Gallery", "Contact"].map(item)}
+          {["Home", "About", "People", "Alumni", "Events", "Projects", "Gallery", "Contact"].map(item)}
           <div className="more">
             <button
               aria-expanded={expanded}
