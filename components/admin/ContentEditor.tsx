@@ -340,7 +340,7 @@ export function ContentEditor({
           {kind === "alumni" && <>
             <label><T>Former role</T><select value={d.category || "member"} onChange={e=>patch({category:e.target.value})}>{alumniRoles.map(([key,,label])=><option key={key} value={key}><T>{label}</T></option>)}</select></label>
             <label><T>Display order within role</T><input type="number" min={0} max={9999} value={d.alumniOrder ?? 100} onChange={e=>patch({alumniOrder:Number(e.target.value)})}/></label>
-            <p><T>Lower numbers appear first; role groups always follow the alumni hierarchy.</T></p>
+            <p><T>Lower numbers appear first; role groups always follow the alumni hierarchy.</T></p>{d.category==="president"&&<label><span><input type="checkbox" checked={!!d.featured} onChange={e=>patch({featured:e.target.checked})}/> <T>Special crown</T></span></label>}
           </>}
           {list.map((k) => {
             const date = k === "start" || k === "end",

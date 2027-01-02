@@ -3,7 +3,7 @@ test("Framing preview matches the public card and the styled import confirmation
  test.skip(!!process.env.PRODUCTION_CHECK,"local design preview");
  await page.goto("/admin/alumni-framing-preview");
  const preview=page.locator(".portraitControls");
- await expect(preview.locator(".alumniCrown")).toHaveCount(1);
+ await expect(preview.locator(".alumniCard > .alumniCrown")).toHaveCount(1);
  await expect(preview.getByLabel("Zoom")).toHaveValue("100");
  await preview.getByLabel("Zoom").press("End");
  await expect(preview.getByLabel("Zoom")).toHaveValue("220");
