@@ -17,8 +17,8 @@ export function Alumni({ items }: { items: Publication[] }) {
           </div>
           <div className="alumniDetails">
             <h3><T>{d.title}</T></h3>
-            <p><T>{alumniRoleLabel(d.category)}</T></p>
-            {d.designation && <small><T>{d.designation}</T></small>}
+            <p><T>{d.designation ? "Former "+d.designation : alumniRoleLabel(d.category)}</T></p>
+
             {d.highlight && <small><T>Batch</T> {d.highlight}</small>}
           </div>
         </article>)}

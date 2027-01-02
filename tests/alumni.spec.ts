@@ -29,3 +29,20 @@ test("Admin alumni form offers name, role, batch, ordering, photo and no preview
    if(width===390||width===1440) await page.screenshot({path:"test-results/alumni-editor-"+width+".png",fullPage:true});
  }
 });
+
+test("Verified former roster preview uses all 15 original photos and excludes current president",async({page})=>{
+ test.skip(!!process.env.PRODUCTION_CHECK,"local preview");
+ await page.goto("/admin/alumni-import-preview");
+ await expect(page.locator(".alumniCard")).toHaveCount(15);
+ await expect(page.locator(".alumniCard").filter({hasText:"Golam Monayem"})).toHaveCount(0);
+ await expect(page.getByText("Shihab Sarar",{exact:true})).toBeVisible();
+ await expect(page.getByText("Former General Secretary",{exact:true})).toBeVisible();
+ for(const img of await page.locator(".alumniPhoto img").all()){
+  await img.scrollIntoViewIfNeeded();
+  await expect.poll(()=>img.evaluate((el:HTMLImageElement)=>el.complete&&el.naturalWidth>0)).toBeTruthy();
+ }
+ await page.setViewportSize({width:390,height:900});await page.evaluate(()=>window.scrollTo(0,0));
+ await page.screenshot({path:"test-results/alumni-original-390.png",fullPage:true});
+ await page.setViewportSize({width:1440,height:900});
+ await page.screenshot({path:"test-results/alumni-original-1440.png",fullPage:true});
+});

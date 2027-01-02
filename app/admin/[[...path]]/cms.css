@@ -923,3 +923,32 @@ html[lang="bn"] .operations :is(h1,h2,h3,p,label,span,button,a,small,summary,sel
 .campaignActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.campaignActions a:not(.btn){color:#c9d9eb;font-size:13px}
 .membershipApplicationsPanel h2,.membershipMemberPanel h2{margin:0 0 12px}
 @media(max-width:650px){.operations .membershipRequestSummary,.operations .membershipApplicationsPanel,.operations .membershipMemberPanel,.membershipCampaignPanel{padding:12px;margin:12px 0 18px}.campaignRecord{flex-wrap:wrap;gap:8px;padding:12px}.campaignActions{width:100%}.campaignPanelHeading{margin-bottom:10px}.requestMetric::after{right:9px;top:9px}.requestMetric span{padding-right:8px}}
+
+/* Clear colored statistics and a white active campaign card within the navy panel. */
+.request-total{--request-bg:#dceaff;--request-border:#9bbbe9;--request-ink:#214b90}
+.request-new,.request-read{--request-bg:#fff1c0;--request-border:#e5c060;--request-ink:#805300}
+.request-approved{--request-bg:#d9f5e4;--request-border:#8bcba5;--request-ink:#116534}
+.request-waitlisted{--request-bg:#eee5ff;--request-border:#c5abea;--request-ink:#674299}
+.request-rejected{--request-bg:#ffe1e3;--request-border:#e5a2a8;--request-ink:#a32636}
+.request-archived{--request-bg:#e4e8ee;--request-border:#b8c2d0;--request-ink:#475569}
+.operations .requestMetric{background:var(--request-bg);border-color:var(--request-border);color:var(--request-ink)}
+.requestMetric span,.requestMetric strong,.requestMetric small{color:var(--request-ink)}
+.campaignRecord.campaignRunning{background:#fff;border-color:#b7d6f7;box-shadow:inset 4px 0 #4591d2}
+.campaignRunning .campaignRecordInfo h3{color:#142d50}.campaignRunning .campaignRecordInfo p,.campaignRunning .campaignRecordInfo small{color:#4a5d75}
+.campaignRunning .campaignStatus{color:#13704c}.campaignRunning .campaignStatus>span{background:#168a61;box-shadow:0 0 0 3px #168a6120}
+.campaignRunning .campaignActions a:not(.btn){color:#355d87}
+.alumniImportBox{border:1px solid #456486;border-radius:12px;background:#15243b;padding:14px;margin:0 0 16px;display:grid;gap:8px}.alumniImportBox h2,.alumniImportBox p{margin:0}.alumniImportBox button{justify-self:start}
+
+/* Row statuses use solid, high-contrast labels independent of the summary palette. */
+.operations .requestStatus{min-height:29px;padding:5px 10px;letter-spacing:0;font-weight:700}
+.operations .requestStatus.request-approved{background:#168145;border-color:#2eae65;color:#fff}
+.operations .requestStatus.request-rejected{background:#b82e3f;border-color:#f0737f;color:#fff}
+.operations .requestStatus.request-new{background:#f3bd3c;border-color:#f6ca63;color:#563400}
+.operations .requestStatus.request-read{background:#416caa;border-color:#719ddb;color:#fff}
+.operations .requestStatus.request-waitlisted{background:#7950b3;border-color:#b38ce7;color:#fff}
+.operations .requestStatus.request-archived{background:#687687;border-color:#98a3b2;color:white}
+
+.operations .membershipApplicationsPanel .requestRow{background:#24344b;border:1px solid #536982;box-shadow:0 2px 6px #080f1b35}
+.operations .membershipApplicationsPanel .requestRow:hover,.operations .membershipApplicationsPanel .requestRow[open]{background:#293e58;border-color:#82a1c0}
+.membershipApplicationsPanel .requestRowContent strong{color:#f8fbff}
+.membershipApplicationsPanel .requestRowContent small{color:#d0def0}

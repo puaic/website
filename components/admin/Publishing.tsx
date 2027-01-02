@@ -1,3 +1,4 @@
+import { LegacyAlumniImport } from "./LegacyAlumniImport";
 import { alumniRoleLabel } from "@/lib/alumni";
 import { MembershipCampaignPanel } from "./MembershipRequests";
 import { T } from "@/components/Language";
@@ -229,6 +230,7 @@ export async function Publishing({
           </Link>
         )}
       </div>
+      {section === "alumni" && actor.role === "owner" && <LegacyAlumniImport/>}
       {section === "committee" && (
         <div className="opButtons">
           <Link href="/admin/content/people"><T>{"Edit names & photos"}</T></Link>
@@ -286,7 +288,7 @@ export async function Publishing({
               <small className="adminRecordKind"><T>{modules[i.kind as Kind]}</T></small>
               {i.kind === "alumni" && i.data.image && <div className="adminAlumniThumbnail"><Picture src={i.data.image} alt={i.data.alt || i.data.title} focus={i.data.focus} sizes="90px"/></div>}
               <h3>{i.data.title}</h3>
-              {i.kind === "alumni" && <p><T>{alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p>}
+              {i.kind === "alumni" && <p><T>{i.data.designation?"Former "+i.data.designation:alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p>}
               <div>
                 <div className="opButtons">
                   <Link className="btn" href={"/admin/content/" + i.kind + "/" + i.id}>

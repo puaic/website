@@ -94,6 +94,15 @@ export default async function AdminPreview({
     const {ContentEditor}=await import("@/components/admin/ContentEditor");
     return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW · changes disabled</p><ContentEditor kind="alumni" people={[]} assets={[]} events={[]} history={[]} previewOnly /></div></div></main></LanguageProvider></>;
   }
+  if (requested === "alumni-import-preview") {
+    const {PageBody}=await import("@/components/PageBody");
+    const {SiteFrame}=await import("@/components/SiteFrame");
+    const {published}=await import("@/lib/server/cms");
+    const {legacyAlumni}=await import("@/lib/alumni-legacy");
+    const baseline=await published();
+    const site={...baseline,items:[...baseline.items,...legacyAlumni]};
+    return <>{flag}<div className="envFlag draftBar">LOCAL PREVIEW · verified legacy committee profiles</div><SiteFrame site={site}><PageBody page="alumni" site={site} preview /></SiteFrame></>;
+  }
   if (requested === "alumni-preview") {
     const {PageBody} = await import("@/components/PageBody");
     const {SiteFrame} = await import("@/components/SiteFrame");
