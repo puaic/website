@@ -422,6 +422,8 @@ export function Spotlight() {
             {e.eligibility && <span><T>Eligibility · </T><T>{e.eligibility}</T></span>}
           </div>
           <div className="signalActions">
+            {ctx.preview && (t.open || wait) && <button type="button" className="btn" disabled><T>{wait ? "Join waitlist" : "Register now"}</T><ArrowRight size={18}/></button>}
+            {ctx.preview && <span className="textLink"><T>View event details</T><ArrowUpRight size={16}/></span>}
             {!ctx.preview && (t.open || wait) && (
               <Link href={link + "/register"} className="btn">
                 <T>{wait ? "Join waitlist" : "Register now"}</T>

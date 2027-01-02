@@ -3,6 +3,7 @@ test("countdown hands and responsive groups remain legible",async({page})=>{
  test.skip(!!process.env.PRODUCTION_CHECK,"local visual fixtures");
  for(const path of ["/events/foundation-preview","/events/registration-spotlight-preview"]){
   await page.goto(path);
+  if(path.includes("registration-spotlight-preview"))await expect(page.getByRole("button",{name:"Register now"})).toBeDisabled();
   const clocks=page.locator(".spotClock");
   await expect(clocks.first()).toBeVisible();
   const hand=clocks.first().locator(".clockSeconds");
