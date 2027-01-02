@@ -21,10 +21,10 @@ export function Alumni({ items }: { items: Publication[] }) {
 
 export function AlumniProfileCard({data:d}:{data:Content}) {
   const masked=isMaskedPortrait(d);
-  return <article className="alumniCard">
+  return <article className="alumniCard">{d.category==="president" && d.featured && <span className="alumniCrown" aria-hidden="true"><Crown size={22}/></span>}
     <div className={"alumniPhoto"+(masked?" alumniPhotoMatched":"")}>
       {d.image ? <Media src={d.image.startsWith("v")?socialPortrait(d.image)!:d.image} alt={d.alt||d.title} focus={d.focus||"50% 35%"} transform={portraitTransform(d,masked)} sizes="(max-width: 520px) 42vw, 164px"/> : <span aria-hidden="true">{initials(d.title)}</span>}
-      {d.category==="president" && <span className="alumniCrown" aria-hidden="true"><Crown size={15}/></span>}
+
     </div>
     <div className="alumniDetails"><h3><T>{d.title}</T></h3><p><T>{d.designation?"Former "+d.designation:alumniRoleLabel(d.category)}</T></p>{d.highlight&&<small><T>Batch</T> {d.highlight}</small>}</div>
   </article>;
