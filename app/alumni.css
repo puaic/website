@@ -13,3 +13,18 @@
 .alumniEmpty{background:#fff;border:1px solid #dce4f2;border-radius:16px;padding:26px;text-align:center;margin-bottom:40px}
 @media(max-width:520px){.alumniDirectory{gap:18px}.alumniGroup{padding:16px 12px 18px;border-radius:12px}.alumniGroup h2{margin-bottom:14px}.alumniGrid{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.alumniGrid:has(> :only-child){grid-template-columns:minmax(0,150px)}.alumniDetails{padding:10px 5px 12px}.alumniDetails h3{font-size:14px}}
 @media(min-width:981px) and (max-width:1200px){.atlas .mast nav{gap:clamp(9px,1.1vw,16px);white-space:nowrap}}
+
+/* Compact, centered portrait rows; no oversized empty column when only one person is listed. */
+.alumniGrid{display:flex;flex-wrap:wrap;justify-content:center;gap:16px}
+.alumniCard{flex:0 1 146px;width:146px;max-width:100%}
+.alumniGroup{padding:18px 20px 22px}
+.alumniPhoto{aspect-ratio:1/1}
+@media(max-width:520px){
+  .alumniGroup{padding:13px 10px 15px}
+  .alumniGrid{display:flex;gap:8px}
+  .alumniCard{flex:0 1 calc((100% - 16px)/3);min-width:96px;max-width:112px;width:auto}
+  .alumniGrid:has(> :only-child){display:flex}
+  .alumniDetails{padding:8px 4px 9px;gap:3px}
+  .alumniDetails h3{font-size:13px}
+  .alumniDetails p,.alumniDetails small{font-size:11px}
+}

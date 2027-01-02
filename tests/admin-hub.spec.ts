@@ -4,7 +4,7 @@ test("Simple admin dashboard has direct task links and fits phone and desktop",a
  await page.goto("/admin/simple-preview");
  const dashboard=page.locator(".adminDashboard");
  await expect(dashboard.getByRole("heading",{name:"Dashboard"})).toBeVisible();
- await expect(page.locator(".adminPageNav a")).toHaveCount(8);
+ await expect(page.locator(".adminPageNav a")).toHaveCount(9);
  await expect(page.locator(".deskDesktop nav a")).toHaveCount(3);
  await expect(dashboard.locator(".adminMetric")).toHaveCount(4);
  await expect(dashboard.locator(".adminBarColumn")).toHaveCount(6);

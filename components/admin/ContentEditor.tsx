@@ -92,10 +92,12 @@ export function ContentEditor({
   events,
   initial,
   remove = false,
+  previewOnly = false,
   uploadAvailable = false,
 }: {
   uploadAvailable?: boolean;
   remove?: boolean;
+  previewOnly?: boolean;
   initial?: Content;
   events: ClubEvent[];
   kind: Kind;
@@ -135,6 +137,7 @@ export function ContentEditor({
     show("");
   };
   async function send(action: string, revision?: number) {
+    if (previewOnly) return;
     wait(true);
     report("");
     try {
@@ -341,6 +344,7 @@ export function ContentEditor({
             const date = k === "start" || k === "end",
               value = String(d[k] || "");
             if (k === "focus") {
+              if (kind === "alumni" && !d.image) return null;
               const focus = (value || "50% 35%")
                 .split(" ")
                 .map((v) => parseInt(v, 10));
@@ -869,7 +873,7 @@ export function ContentEditor({
           {!item?.deleted && (
             <button
               className="btn"
-              disabled={busy || !dirty}
+              disabled={previewOnly || busy || !dirty}
               onClick={() => send("save")}
             >
               <T>{"Save draft"}</T></button>

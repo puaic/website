@@ -23,7 +23,7 @@ import type { Actor } from "@/lib/server/security";
 import { roster } from "@/lib/roster";
 import { pages } from "@/lib/content";
 import { ContentEditor } from "./ContentEditor";
-import { Story } from "../Editorial";
+import { Story, Picture } from "../Editorial";
 import { PageBody } from "../PageBody";
 import { SiteFrame } from "../SiteFrame";
 import { HomeBody } from "../HomeBody";
@@ -279,6 +279,7 @@ export async function Publishing({
           .map((i) => (
             <article className="adminRecordCard" key={i.id}>
               <small className="adminRecordKind"><T>{modules[i.kind as Kind]}</T></small>
+              {i.kind === "alumni" && i.data.image && <div className="adminAlumniThumbnail"><Picture src={i.data.image} alt={i.data.alt || i.data.title} focus={i.data.focus} sizes="90px"/></div>}
               <h3>{i.data.title}</h3>
               {i.kind === "alumni" && <p><T>{alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p>}
               <div>

@@ -90,13 +90,17 @@ export default async function AdminPreview({
     const site={...baseline,items:[...baseline.items,{id:"demo-membership",kind:"campaign" as const,data:{title:"Membership Campaign - preview",slug:"demo-membership",...demoCampaignWindow(),summary:"Join the club to learn AI, build projects and collaborate with fellow students.",questions:"Why would you like to join PUAIC?\nWhich AI topics interest you?"}}]};
     return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW - submissions disabled</div><SiteFrame site={site}><PageBody site={site} page="membership" preview previewSuccess={requested === "membership-success-preview"} previewDuplicate={requested === "membership-duplicate-preview"}/></SiteFrame></>;
   }
+  if (requested === "alumni-editor-preview") {
+    const {ContentEditor}=await import("@/components/admin/ContentEditor");
+    return <>{flag}<LanguageProvider custom={adminBangla}><main className="operations"><div className="opTop"><Logo/><Sidebar role="owner"/><LanguageSwitch className="adminLanguage"/></div><div className="deskLayout"><div className="opBody"><AdminPageNav role="owner"/><p>LOCAL DESIGN PREVIEW · changes disabled</p><ContentEditor kind="alumni" people={[]} assets={[]} events={[]} history={[]} previewOnly /></div></div></main></LanguageProvider></>;
+  }
   if (requested === "alumni-preview") {
     const {PageBody} = await import("@/components/PageBody");
     const {SiteFrame} = await import("@/components/SiteFrame");
     const {published} = await import("@/lib/server/cms");
     const {alumniRoles} = await import("@/lib/alumni");
     const baseline=await published();
-    const samples=alumniRoles.flatMap(([key,,role],i)=>Array.from({length:i===3?3:i===8?5:1},(_,n)=>({id:"demo-"+key+"-"+n,kind:"alumni" as const,data:{title:"Sample "+(n+1),slug:"demo-"+key+"-"+n,category:key,highlight:i>2?"2023":undefined,designation:i===0?role:undefined,alumniOrder:n}})));
+    const samples=alumniRoles.flatMap(([key],i)=>Array.from({length:i===3?3:i===8?5:1},(_,n)=>({id:"demo-"+key+"-"+n,kind:"alumni" as const,data:{title:"Sample "+(n+1),slug:"demo-"+key+"-"+n,category:key,highlight:i>2?"2023":undefined,alumniOrder:n}})));
     const site={...baseline,items:[...baseline.items,...samples]};
     return <>{flag}<div className="envFlag draftBar">LOCAL DESIGN PREVIEW · sample profiles only</div><SiteFrame site={site}><PageBody page="alumni" site={site} preview/></SiteFrame></>;
   }
