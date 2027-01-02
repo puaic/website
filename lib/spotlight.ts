@@ -136,7 +136,7 @@ export function summary(e: ClubEvent, p: Preferences, now: number): Active {
     percent =
       left === undefined
         ? undefined
-        : Math.min(100, Math.floor(((e.booked || 0) * 100) / e.capacity!));
+        : Math.min(100, Math.floor(((e.capacity! - left) * 100) / e.capacity!));
   const exact = p.seats === "exact",
     visible = exact || p.seats === "percent";
   const options = e.options;
@@ -163,7 +163,7 @@ export function summary(e: ClubEvent, p: Preferences, now: number): Active {
     options: {
       team: options?.team,
       waitlist: options?.waitlist,
-      unlimited: options?.unlimited,
+      unlimited: options?.unlimited, seriesPeriod: options?.seriesPeriod,
     },
     status: availability(e, now),
     left: exact ? left : undefined,

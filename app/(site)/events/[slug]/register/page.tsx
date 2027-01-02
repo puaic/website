@@ -20,11 +20,12 @@ export default async function Register({
       <Go href={"/events/" + e.slug}><T>Event details</T></Go>
       <h1><T>{e.title}</T></h1>
       <p>
-        {date(e.start, e.year)} · <T>{e.venue || e.category}</T>
+        {e.options?.seriesPeriod||date(e.start, e.year)} · <T>{e.venue || e.category}</T>
       </p>
       <T>{e.form && (availability(e) === "Registration open" || waiting) ? (
         <Registration
           fields={e.form.fields}
+          series={e.options?.sessions?.length?{sessions:e.options.sessions,booked:e.sessionBooked,bundle:e.options.seriesBundleFee}:undefined}
           deadlineBanner={e.deadline ? <RegistrationDeadline title={e.title} end={e.deadline} event/> : undefined}
           target={
             e.slug === "demo-workshop"

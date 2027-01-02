@@ -3,6 +3,7 @@ import { latest } from "./event-history";
 import { randomBytes, randomUUID } from "node:crypto";
 import type { ResultSetHeader } from "mysql2";
 import { availability, type Field } from "../events";
+import { countSelections, optionId, optionTitle, sessionLeft, seriesFee, SESSION_FIELD, FEE_FIELD } from "../event-series";
 import {
   consent,
   type ManagedEvent,
@@ -62,6 +63,13 @@ const eventSelect = () =>
   process.env.CMS_ENABLED === "1"
     ? "SELECT events.*, o.settings FROM events LEFT JOIN event_options o ON o.event_slug=events.slug"
     : "SELECT * FROM events";
+async function withSessionCounts(e:ManagedEvent,c:SQL=db(),lock=false){
+  if(!e.options?.sessions?.length)return e;
+  const records=await rows<{response_json:string|string[]}>(c,
+    "SELECT a.response_json FROM registration_answers a JOIN registrations r ON r.reference_id=a.reference_id WHERE a.event_slug=? AND a.field_id=? AND r.status<>'rejected'"+(lock?" FOR UPDATE":""),
+    [e.slug,SESSION_FIELD]);
+  return {...e,sessionBooked:countSelections(records.map(r=>parse<string[]>(r.response_json)))};
+}
 export async function listEvents(publicOnly: boolean, activeOnly = false) {
   const list = await rows<EventRow>(
     db(),
@@ -72,9 +80,9 @@ export async function listEvents(publicOnly: boolean, activeOnly = false) {
         : eventSelect() + " WHERE stage <> 'draft' ORDER BY starts_at LIMIT 500"
       : eventSelect() + " ORDER BY updated_at DESC LIMIT 500",
   );
-  return list
+  return Promise.all(list
     .map((e) => mapEvent(e))
-    .filter((e) => !publicOnly || !e.options?.removed);
+    .filter((e) => !publicOnly || !e.options?.removed).map(e=>withSessionCounts(e)));
 }
 export async function loadEvent(
   slug: string,
@@ -100,10 +108,10 @@ export async function loadEvent(
     [slug, row.revision],
   );
   const form = fields.map((f) => parse<Field>(f.definition));
-  return mapEvent(
+  return withSessionCounts(mapEvent(
     row,
-    publicOnly ? form : form.filter((f) => f.id !== consent.id),
-  );
+    publicOnly ? form : form.filter((f) => f.id !== consent.id && f.id!==SESSION_FIELD && f.id!==FEE_FIELD),
+  ),c,lock);
 }
 export async function audit(
   c: SQL,
@@ -154,7 +162,7 @@ export async function saveEvent(actor: Actor, data: unknown) {
         old &&
         (old.booked || (e.stage === "published" && !e.options?.completed))
       ) {
-        const previous = await loadEvent(e.slug, false, c);
+        const previous = await loadEvent(e.slug, false, c, true);
         if (
           previous?.options?.completed &&
           e.stage === "published" &&
@@ -170,6 +178,16 @@ export async function saveEvent(actor: Actor, data: unknown) {
           );
         if (old.booked && !!previous?.options?.team !== !!e.options?.team)
           throw new Problem("Cannot switch seat units with existing bookings.");
+        if(old.booked){
+          const before=previous?.options?.sessions||[];
+          const after=e.options?.sessions||[];
+          if(Boolean(before.length)!==Boolean(after.length))throw new Problem("Cannot switch between single and series registration with existing bookings.");
+          for(const s of before){
+            const count=previous?.sessionBooked?.[s.id]||0;
+            if(count && !after.some(next=>next.id===s.id && next.capacity>=count))
+              throw new Problem("A reserved session cannot be removed or have fewer seats than its bookings.",409);
+          }
+        }
       }
       if (
         e.options?.poster &&
@@ -180,6 +198,9 @@ export async function saveEvent(actor: Actor, data: unknown) {
         ).length
       )
         throw new Problem("Unknown poster.");
+      for(const session of e.options?.sessions||[]){
+        if(session.image && !(await rows(c,"SELECT 1 FROM cms_media WHERE id=?",[session.image.slice(11)])).length)throw new Problem("Unknown session image.");
+      }
       const head = cms ? await latest(c, e.slug, true) : undefined;
       const pending =
         head?.pending && head.base_revision === old?.revision
@@ -287,6 +308,15 @@ export async function reserve(data: unknown) {
           409,
         );
       const a = checkedAnswers(e.form.fields, answers);
+      if(e.options?.sessions?.length){
+        const selected=a[SESSION_FIELD]||[];
+        if(!selected.length)throw new Problem("Choose at least one session.");
+        for(const choice of selected){
+          const session=e.options.sessions.find(s=>s.id===optionId(choice));
+          if(!session || sessionLeft(session,e.sessionBooked)===0)throw new Problem("One of your selected sessions is full. Reload and choose available sessions.",409);
+        }
+        a[FEE_FIELD]=[String(seriesFee(e.options.sessions,selected,e.options.seriesBundleFee))];
+      }
       const ref = randomBytes(12).toString("hex").toUpperCase();
       if (result.data.waitlist) {
         if (
@@ -482,7 +512,7 @@ export async function participants(
       index.get(a.reference_id)?.answers.push({
         label: f.label,
         id: f.id,
-        value: parse<string[]>(a.response_json).join(", "),
+        value: (f.id===SESSION_FIELD?parse<string[]>(a.response_json).map(optionTitle):parse<string[]>(a.response_json)).join(", "),
       });
     }
   }

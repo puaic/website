@@ -9,6 +9,7 @@ import {
   type Role,
 } from "../registration";
 import { Problem } from "./db";
+import { seriesCapacity, seriesFields, SESSION_FIELD, FEE_FIELD } from "../event-series";
 
 export function allow(email: unknown, list = process.env.ADMIN_EMAILS) {
   return (
@@ -42,7 +43,7 @@ const label = z.string().trim().min(1).max(140);
 const fieldSchema = z.object({
   id: z
     .string()
-    .regex(/^(name|email|phone|student|department|semester|q_[a-f0-9-]{36})$/),
+    .regex(/^(name|email|phone|student|department|semester|series_sessions|series_total|q_[a-f0-9-]{36})$/),
   label,
   kind: z.enum(kinds),
   required: z.boolean().optional(),
@@ -72,6 +73,19 @@ export const editorSchema = z.object({
         .or(z.literal(""))
         .optional(),
       alt: z.string().trim().max(240).optional(),
+      sessions: z.array(z.object({
+        id: z.uuid(), title: z.string().trim().min(1).max(95), summary: z.string().trim().min(1).max(500),
+        practice: z.string().trim().max(500).optional(), tools: z.string().trim().max(120).optional(),
+        theme: z.enum(["electronics","programming","learning","models","innovation","general"]),
+        minutes: z.number().int().min(15).max(720), capacity: z.number().int().min(1).max(2000),
+        fee: z.number().int().min(0).max(100000),
+        date: z.iso.date().or(z.literal("")).optional(),
+        image: z.string().regex(/^\/api\/media\/[a-f0-9-]{36}$/).or(z.literal("")).optional(),
+        alt: z.string().trim().max(240).optional(),
+      })).max(20).optional(),
+      seriesPeriod: z.string().trim().max(140).optional(),
+      seriesLearning: z.string().trim().max(1000).optional(),
+      seriesBundleFee: z.number().int().min(0).max(200000).optional(),
     })
     .optional(),
   draftVersion: z.number().int().nonnegative().optional(),
@@ -98,7 +112,24 @@ export function eventInput(data: unknown) {
       "Check the event details, capacity and all question labels.",
     );
   const e = result.data,
-    fields = e.form.fields;
+    fields = e.form.fields.filter(f=>f.id!==SESSION_FIELD&&f.id!==FEE_FIELD);
+  if(e.options?.sessions?.length){
+    const sessions=e.options.sessions;
+    const capacity=seriesCapacity(sessions);
+    if(new Set(sessions.map(s=>s.id)).size!==sessions.length || capacity>2000 || e.options.team || e.options.unlimited || e.options.waitlist)
+      throw new Problem("Session series need unique sessions and up to 2,000 total places; team, unlimited and waitlist modes are not supported.");
+    if(e.options.seriesBundleFee!==undefined && e.options.seriesBundleFee>sessions.reduce((sum,s)=>sum+s.fee,0))
+      throw new Problem("The bundle fee cannot exceed the session fees.");
+    if(sessions.some(s=>s.image&&!s.alt))throw new Problem("Add an image description for each uploaded session image.");
+    e.capacity=capacity;
+    const amounts=sessions.map(s=>s.fee);
+    e.options.fee=(amounts.every(n=>n===amounts[0])?"BDT "+amounts[0]+" per session":"From BDT "+Math.min(...amounts))+(e.options.seriesBundleFee!==undefined?" · BDT "+e.options.seriesBundleFee+" full series":"");
+    if(!fields.some(f=>f.id==="student"))fields.push({id:"student",label:"Student ID",kind:"text",required:true});
+    fields.find(f=>f.id==="student")!.required=true;
+  }else if(e.options){
+    delete e.options.seriesPeriod;delete e.options.seriesLearning;delete e.options.seriesBundleFee;delete e.options.sessions;
+  }
+  e.form.fields=fields;
   if (!(
     Date.parse(e.opens) < Date.parse(e.deadline) &&
     Date.parse(e.deadline) <= Date.parse(e.end) &&
@@ -137,6 +168,7 @@ export function eventInput(data: unknown) {
         );
     } else delete f.options;
   }
+  if(e.options?.sessions?.length){if(fields.length+2>24)throw new Problem("Remove two other questions to make room for session selection.");e.form.fields.push(...seriesFields(e.options).map(f=>fieldSchema.parse(f)));}
   return e;
 }
 export const submission = z.object({

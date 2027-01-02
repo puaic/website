@@ -21,7 +21,9 @@ import {
   localTime,
   type Participant,
 } from "@/lib/registration";
-import { date, type Field } from "@/lib/events";
+import { date, type Field, type EventSession } from "@/lib/events";
+import { SessionEditor } from "./SessionEditor";
+import { FEE_FIELD, SESSION_FIELD, seriesCapacity } from "@/lib/event-series";
 import { eventSlug } from "@/lib/event-slug";
 async function call(payload: object) {
   const response = await fetch("/api/admin", {
@@ -78,20 +80,23 @@ export function Editor({
   taken = [],
   posters,
   uploadAvailable = false,
+  previewOnly = false,
 }: {
   initial: ManagedEvent | null;
   taken?: string[];
   uploadAvailable?: boolean;
+  previewOnly?:boolean;
   posters?: { id: string; alt: string }[];
 }) {
   const router = useRouter();
   const [title, setTitle] = useState(e?.title ?? "");
   const [customSlug, setCustomSlug] = useState<string | null>(null);
   const slug = e?.slug ?? customSlug ?? eventSlug(title, new Set(taken));
-  const [fields, set] = useState<Field[]>(e?.form.fields || standard),
+  const [fields, set] = useState<Field[]>((e?.form.fields || standard).filter(f=>f.id!==SESSION_FIELD&&f.id!==FEE_FIELD)),
     [saving, wait] = useState(false),
     [error, notify] = useState("");
   const [uploading, setUploading] = useState(false);
+  const [sessions,setSessions]=useState<EventSession[]>(e?.options?.sessions||[]);
   const busy = saving || uploading;
   const [newPosters, setNewPosters] = useState<{ id: string; alt: string }[]>(
     [],
@@ -124,6 +129,7 @@ export function Editor({
       onSubmit={async (ev) => {
         ev.preventDefault();
         if (busy) return;
+        if(previewOnly){notify("Preview only — no event data was saved.");return;}
         wait(true);
         notify("");
         try {
@@ -139,6 +145,10 @@ export function Editor({
             draftVersion: e?.draftVersion || 0,
             options: posters
               ? {
+                  sessions:sessions.length?sessions:undefined,
+                  seriesPeriod:sessions.length?String(data.seriesPeriod||""):undefined,
+                  seriesLearning:sessions.length?String(data.seriesLearning||""):undefined,
+                  seriesBundleFee:sessions.length&&data.seriesBundleFee!==""?Number(data.seriesBundleFee):undefined,
                   removed: data.stage === "removed",
                   completed:
                     data.stage === "completed" ||
@@ -161,7 +171,7 @@ export function Editor({
                 new Date(data[k] + ":00+06:00").toISOString(),
               ]),
             ),
-            capacity: data.unlimited ? 2000 : Number(data.capacity),
+            capacity: sessions.length?seriesCapacity(sessions):data.unlimited ? 2000 : Number(data.capacity),
             form: { version: e?.form.version || 0, fields },
           };
           if (
@@ -254,6 +264,10 @@ export function Editor({
             />
           </label>
         </section>
+        {posters && <>
+          <SessionEditor sessions={sessions} onChange={setSessions} posters={allPosters} uploadAvailable={uploadAvailable} onBusy={setUploading} busy={busy} onUploaded={image=>setNewPosters(list=>[image,...list])}/>
+          {!!sessions.length&&<section className="opBox"><h2>Series settings</h2><label>Public programme period<input name="seriesPeriod" maxLength={140} placeholder="January–February 2027 · dates to be announced" defaultValue={e?.options?.seriesPeriod}/></label><label>Full-series fee (BDT, optional)<input name="seriesBundleFee" type="number" min={0} max={200000} defaultValue={e?.options?.seriesBundleFee}/></label><label>Learning and assessment information<textarea name="seriesLearning" rows={3} maxLength={1000} defaultValue={e?.options?.seriesLearning}/></label><p>Total places across sessions: {seriesCapacity(sessions)}. Individual limits are enforced on registration.</p></section>}
+        </>}
         <section className="opBox">
           <h2><T>{"Registration form"}</T></h2>
           <p>
@@ -262,7 +276,7 @@ export function Editor({
           </p>
           {fields.map((f, i) => {
             const fixed = standard.some((b) => b.id === f.id),
-              locked = ["name", "email"].includes(f.id);
+              locked = ["name", "email"].includes(f.id) || (sessions.length>0&&f.id==="student");
             return (
               <div key={f.id} className="opField">
                 <div className="opSub">
@@ -353,7 +367,7 @@ export function Editor({
                 <label className="opCheck">
                   <input
                     type="checkbox"
-                    checked={!!f.required}
+                    checked={!!f.required||(sessions.length>0&&f.id==="student")}
                     disabled={locked}
                     onChange={(ev) => patch(i, { required: ev.target.checked })}
                   />
@@ -440,17 +454,7 @@ export function Editor({
             />
           </label>
         ))}
-        <label>
-          Capacity · {e?.booked || 0} reserved
-          <input
-            type="number"
-            name="capacity"
-            required
-            defaultValue={e?.capacity ?? 50}
-            min={Math.min(2000, Math.max(1, e?.booked || 0))}
-            max={2000}
-          />
-        </label>
+        {sessions.length?<label key="series-capacity">Total session places<input name="capacity" type="number" readOnly value={seriesCapacity(sessions)}/></label>:<label key="event-capacity">Capacity · {e?.booked || 0} reserved<input type="number" name="capacity" required defaultValue={e?.capacity??50} min={Math.min(2000,Math.max(1,e?.booked||0))} max="2000"/></label>}
         <label>
           <T>{"Visibility"}</T><select
             name="stage"
@@ -532,7 +536,7 @@ export function Editor({
                 <input
                   type="checkbox"
                   name={k}
-                  defaultChecked={e?.options?.[k]}
+                  defaultChecked={e?.options?.[k]} disabled={!!sessions.length&&k!=="online"}
                 />
                 <T>{v}</T>
               </label>

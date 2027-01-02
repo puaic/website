@@ -7,6 +7,7 @@ import { Go } from "@/components/Sections";
 import { availability, date, phase, type ClubEvent } from "@/lib/events";
 import { socialPortrait } from "@/lib/cloudinary";
 import { Blocks } from "./Editorial";
+import { EventSeries } from "./EventSeries";
 import type { Content } from "@/lib/cms";
 export function EventDetail({
   e,
@@ -17,6 +18,7 @@ export function EventDetail({
   feature?: Content;
   preview?: boolean;
 }) {
+  if(e.options?.sessions?.length)return <EventSeries e={e} feature={feature} preview={preview}/>;
   const status = availability(e);
   const details = [
     ["Date", date(e.start, e.year)],
