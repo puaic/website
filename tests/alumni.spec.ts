@@ -50,3 +50,15 @@ test("Verified former roster preview uses all 15 original photos and excludes cu
  await page.setViewportSize({width:1440,height:900});
  await page.screenshot({path:"test-results/alumni-original-1440.png",fullPage:true});
 });
+test("Alumni photo sheen is gentle and respects reduced motion",async({page})=>{
+ test.skip(!!process.env.PRODUCTION_CHECK,"local preview");
+ await page.emulateMedia({reducedMotion:"no-preference"});
+ await page.goto("/admin/alumni-import-preview");
+ const photo=page.locator(".alumniPhoto:has(img)").first();
+ await expect(photo).toBeVisible();
+ expect(await photo.evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("portrait-sheen");
+ expect(await photo.evaluate(el=>getComputedStyle(el,"::after").animationDuration)).toBe("6s");
+ await page.emulateMedia({reducedMotion:"reduce"});
+ expect(await photo.evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("none");
+ const card=page.locator(".alumniCard").first(); await page.emulateMedia({reducedMotion:"no-preference"}); await card.hover(); const halves=await card.evaluate(el=>["::before","::after"].map(p=>{const css=getComputedStyle(el,p);return {name:css.animationName,fill:css.animationFillMode}})); expect(halves).toEqual([{name:"alumni-edge-first",fill:"forwards"},{name:"alumni-edge-second",fill:"forwards"}]); await expect.poll(()=>card.evaluate(el=>["::before","::after"].map(p=>getComputedStyle(el,p).clipPath))).toEqual(["inset(0px 0% 0% 0px)","inset(0% 0px 0px 0%)"]); expect(await card.evaluate(el=>getComputedStyle(el).cursor)).not.toBe("pointer"); await page.emulateMedia({reducedMotion:"reduce"}); expect(await card.evaluate(el=>getComputedStyle(el,"::after").animationName)).toBe("none"); await card.screenshot({path:"test-results/alumni-hover-outline.png"});
+});

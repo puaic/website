@@ -36,3 +36,20 @@
 .alumniGroup:has(#alumni-treasury){background:#e0f2ed;border-color:#b6dbd0}
 .alumniGroup:has(#alumni-panel-member){background:#e7edf6;border-color:#c2d2e7}
 .alumniGroup:has(#alumni-member){background:#edf1f5;border-color:#d3dce6}
+/* Low-contrast, occasional sheen on photographs only; never covers names or the crown. */
+@media(prefers-reduced-motion:no-preference){
+ .atlas .alumniPhoto:has(img)::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(112deg,transparent 26%,#ffffff06 38%,#ffffff2b 50%,#ffffff06 62%,transparent 74%);transform:translateX(-140%);animation:portrait-sheen 6s ease-in-out infinite}
+ .atlas .alumniCard:nth-child(3n + 2) .alumniPhoto:has(img)::after{animation-delay:-.35s}
+ .atlas .alumniCard:nth-child(3n) .alumniPhoto:has(img)::after{animation-delay:-.7s}
+}
+/* Two opposing rounded border halves draw together and remain still on hover. */
+@media(hover:hover) and (pointer:fine){
+ .atlas .alumniCard::before,.atlas .alumniCard::after{content:"";position:absolute;inset:-1px;border-radius:9px;border:1.5px solid transparent;z-index:1;pointer-events:none;opacity:0}
+ .atlas .alumniCard::before{border-top-color:#1645b5;border-left-color:#1645b5;clip-path:inset(0 100% 100% 0)}
+ .atlas .alumniCard::after{border-bottom-color:#1645b5;border-right-color:#1645b5;clip-path:inset(100% 0 0 100%)}
+ .atlas .alumniCard:hover::before{opacity:1;animation:alumni-edge-first .42s ease-out forwards}
+ .atlas .alumniCard:hover::after{opacity:1;animation:alumni-edge-second .42s ease-out forwards}
+}
+@keyframes alumni-edge-first{to{clip-path:inset(0)}}
+@keyframes alumni-edge-second{to{clip-path:inset(0)}}
+@media(prefers-reduced-motion:reduce){.atlas .alumniCard:hover::before,.atlas .alumniCard:hover::after{animation:none;clip-path:inset(0)}}
