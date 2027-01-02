@@ -1,6 +1,31 @@
 export type Locale = "en" | "bn";
 export const normalizeCopy = (value: string) => value.replace(/&amp;/g, "&").replace(/[’‘]/g, "'").replace(/\s+/g, " ").trim().toLowerCase();
 const pairs = `
+Alumni|প্রাক্তন সদস্য
+Former Advisors|সাবেক উপদেষ্টাগণ
+Former Advisor|সাবেক উপদেষ্টা
+Former Moderators|সাবেক মডারেটরগণ
+Former Moderator|সাবেক মডারেটর
+Former Co-Moderators|সাবেক কো-মডারেটরগণ
+Former Co-Moderator|সাবেক কো-মডারেটর
+Former Presidents|সাবেক সভাপতিগণ
+Former President|সাবেক সভাপতি
+Former Vice Presidents|সাবেক সহ-সভাপতিগণ
+Former Vice President|সাবেক সহ-সভাপতি
+Former Secretaries|সাবেক সম্পাদকগণ
+Former Secretary|সাবেক সম্পাদক
+Former Joint Secretaries|সাবেক যুগ্ম সম্পাদকগণ
+Former Joint Secretary|সাবেক যুগ্ম সম্পাদক
+Former Treasurers|সাবেক কোষাধ্যক্ষগণ
+Former Treasurer|সাবেক কোষাধ্যক্ষ
+Former Panel Members|সাবেক প্যানেল সদস্যগণ
+Former Panel Member|সাবেক প্যানেল সদস্য
+Former Members|সাবেক সদস্যগণ
+Former Member|সাবেক সদস্য
+Honoring the former leaders and members who helped build our AI Club.|আমাদের এআই ক্লাব গড়ে তুলতে অবদান রাখা সাবেক নেতা ও সদস্যদের সম্মান জানাই।
+Honoring our former members|আমাদের প্রাক্তন সদস্যদের সম্মান জানাই
+Former committee profiles will appear here as they are added.|সাবেক কমিটির সদস্যদের তথ্য যুক্ত হলে এখানে দেখা যাবে।
+Meet our alumni|আমাদের প্রাক্তন সদস্যদের পরিচিতি
 You have already submitted an application.|আপনি ইতিমধ্যে আবেদন জমা দিয়েছেন।
 This Student ID has an existing application for this campaign. There is no need to submit again.|এই ক্যাম্পেইনে আপনার Student ID দিয়ে আগেই আবেদন করা হয়েছে। পুনরায় জমা দেওয়ার প্রয়োজন নেই।
 If you entered your Student ID incorrectly, you can correct it below.|Student ID ভুল হলে নিচে সংশোধন করতে পারবেন।

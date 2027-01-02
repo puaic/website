@@ -4,6 +4,8 @@ import { groups, people } from "../people";
 import { pages } from "../content";
 import { modules, imagePattern, sections, type Kind } from "../cms";
 import { Problem } from "./db";
+import { alumniRoles } from "../alumni";
+import { legacyAlumni } from "../alumni-legacy";
 export const kindSchema = z.enum(Object.keys(modules) as [Kind, ...Kind[]]);
 export const keySchema = z.string().regex(/^[a-z0-9-]{1,64}$/);
 const slug = z
@@ -34,7 +36,7 @@ const image = z
   .max(240)
   .refine(
     (s) =>
-      !s ||
+      !s || legacyAlumni.some(i=>i.data.image===s) ||
       (imagePattern.test(s) &&
         (!s.startsWith("v") || people.some((p) => p.portrait === s))),
   );
@@ -105,6 +107,7 @@ const schema = z
     department: line.optional(),
     institution: line.optional(),
     designation: line.optional(),
+    alumniOrder: z.number().int().min(0).max(9999).optional(),
     bengali: line.optional(),
     skills: text.optional(),
     interests: text.optional(),
@@ -177,6 +180,9 @@ export function validateContent(kind: Kind, input: unknown) {
       "Check " + result.error.issues[0].path.join(".") + " and try again.",
     );
   const d = result.data;
+  if (d.image?.startsWith("/alumni/") && kind !== "alumni") throw new Problem("Select an image for this content type.");
+  if (kind === "alumni" && !alumniRoles.some(([key]) => key === d.category)) throw new Problem("Choose a former role.");
+  if (kind !== "alumni" && d.alumniOrder !== undefined) throw new Problem("Alumni order is only for alumni.");
   if (d.communityStats && kind !== "home") throw new Problem("Community statistics belong to the homepage editor.");
   if (d.clubStats && kind !== "home") throw new Problem("Club statistics belong to the homepage.");
   if (Buffer.byteLength(JSON.stringify(d)) > 48000)

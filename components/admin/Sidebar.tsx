@@ -21,6 +21,7 @@ const pages = [
   ["Home", "content/home/home", /^content\/home/, false],
   ["About", "content/intro/intro-about", /^content\/intro\/intro-about/, false],
   ["People", "content/committee", /^content\/(committee|people)/, true],
+  ["Alumni", "content/alumni", /^content\/alumni/, false],
   ["Events", "events", /^(events|content\/event\b)/, false],
   ["Projects", "content/projects", /^content\/projects/, false],
   ["Gallery", "content/gallery", /^content\/gallery/, false],

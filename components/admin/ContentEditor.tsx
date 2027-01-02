@@ -1,4 +1,5 @@
 "use client";
+import { alumniRoles } from "@/lib/alumni";
 import { T } from "@/components/Language";
 import { moveAppointment } from "@/lib/committee-order";
 import Link from "@/components/FeedbackLink";
@@ -44,6 +45,7 @@ const fields: Partial<Record<Kind, (keyof Content)[]>> = {
   gallery: ["category", "summary"],
   event: ["summary", "body", "achievements"],
   campaign: ["summary", "questions", "start", "end"],
+  alumni: ["highlight", "designation", "focus"],
   people: [
     "bengali",
     "department",
@@ -90,10 +92,12 @@ export function ContentEditor({
   events,
   initial,
   remove = false,
+  previewOnly = false,
   uploadAvailable = false,
 }: {
   uploadAvailable?: boolean;
   remove?: boolean;
+  previewOnly?: boolean;
   initial?: Content;
   events: ClubEvent[];
   kind: Kind;
@@ -108,7 +112,7 @@ export function ContentEditor({
       initial || {
         title: "",
         slug: "",
-        ...(kind === "people" ? { category: "student" } : {}),
+        ...(kind === "people" ? { category: "student" } : kind === "alumni" ? {category:"member", alumniOrder:100} : {}),
       },
   );
   const [refreshing, startRefresh] = useTransition();
@@ -133,6 +137,7 @@ export function ContentEditor({
     show("");
   };
   async function send(action: string, revision?: number) {
+    if (previewOnly) return;
     wait(true);
     report("");
     try {
@@ -246,7 +251,7 @@ export function ContentEditor({
     "end",
   ]) as (keyof Content)[];
   const heading =
-    kind === "people"
+    kind === "people" || kind === "alumni"
       ? "Full name"
       : kind === "committee"
         ? "Committee session"
@@ -330,10 +335,16 @@ export function ContentEditor({
               </select>
             </label>
           )}
+          {kind === "alumni" && <>
+            <label><T>Former role</T><select value={d.category || "member"} onChange={e=>patch({category:e.target.value})}>{alumniRoles.map(([key,,label])=><option key={key} value={key}><T>{label}</T></option>)}</select></label>
+            <label><T>Display order within role</T><input type="number" min={0} max={9999} value={d.alumniOrder ?? 100} onChange={e=>patch({alumniOrder:Number(e.target.value)})}/></label>
+            <p><T>Lower numbers appear first; role groups always follow the alumni hierarchy.</T></p>
+          </>}
           {list.map((k) => {
             const date = k === "start" || k === "end",
               value = String(d[k] || "");
             if (k === "focus") {
+              if (kind === "alumni" && !d.image) return null;
               const focus = (value || "50% 35%")
                 .split(" ")
                 .map((v) => parseInt(v, 10));
@@ -366,8 +377,9 @@ export function ContentEditor({
               <label key={k}>
                 <T>{kind === "people" && k === "subtitle"
                   ? "Academic program"
-                  : kind === "people" && k === "highlight"
+                  : (kind === "people" || kind === "alumni") && k === "highlight"
                     ? "Batch"
+                    : kind === "alumni" && k === "designation" ? "Additional role or detail (optional)"
                     : kind === "event" && k === "summary"
                       ? "Completion summary"
                       : kind === "event" && k === "body"
@@ -620,7 +632,7 @@ export function ContentEditor({
               </label>
             </>
           )}
-          {!fixed && kind !== "people" && kind !== "committee" && (
+          {!fixed && kind !== "people" && kind !== "committee" && kind !== "alumni" && (
             <label>
               <input
                 type="checkbox"
@@ -630,7 +642,7 @@ export function ContentEditor({
               <T>{kind === "pages" ? "Show in footer" : "Feature first"}</T>
             </label>
           )}
-          {!["settings", "people", "committee", "campaign"].includes(kind) && (
+          {!["settings", "people", "committee", "campaign", "alumni"].includes(kind) && (
             <>
               {album ? (
                 <>
@@ -861,7 +873,7 @@ export function ContentEditor({
           {!item?.deleted && (
             <button
               className="btn"
-              disabled={busy || !dirty}
+              disabled={previewOnly || busy || !dirty}
               onClick={() => send("save")}
             >
               <T>{"Save draft"}</T></button>

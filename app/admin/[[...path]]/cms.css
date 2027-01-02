@@ -897,3 +897,58 @@ html[lang="bn"] .operations :is(h1,h2,h3,p,label,span,button,a,small,summary,sel
 .operations .approvedExportButtons button{min-height:40px;min-width:68px;padding:8px 12px;background:#21483a;color:#d7f8e1;border:1px solid #50836a;border-radius:7px;font-size:13px;font-weight:700}
 .approvedRequestExport p{flex-basis:100%;margin:0;font-size:13px}
 @media(max-width:650px){.approvedRequestExport{padding:10px}.approvedExportButtons{width:100%}.operations .approvedExportButtons button{flex:1;min-height:44px}}
+
+.adminAlumniThumbnail{width:80px;height:94px;overflow:hidden;border-radius:8px}.adminAlumniThumbnail .visual{width:100%;height:100%;min-height:0;aspect-ratio:auto;margin:0}.adminAlumniThumbnail img{object-fit:cover}
+/* Refined membership workspace: restrained neutral metrics and an unmistakable recruitment panel. */
+.operations .membershipRequestSummary,.operations .membershipApplicationsPanel,.operations .membershipMemberPanel{margin:16px 0 22px;background:#111c30;border:1px solid #334762;border-radius:14px;padding:18px}
+.operations .requestMetric{background:#1d293c;color:#edf4ff;border:1px solid #35475f;border-left:1px solid #35475f;box-shadow:none;position:relative}
+.requestMetric span{color:#b9c8dc}.requestMetric strong{color:#f2f6fc}.requestMetric small{color:#a5b9d2}.requestMetric::after{content:"";position:absolute;right:12px;top:12px;width:8px;height:8px;border-radius:50%;background:var(--request-ink)}
+.operations .requestMetric[aria-current]{outline:2px solid #98c2f4;outline-offset:1px}
+.request-total{--request-bg:#28364a;--request-border:#48627e;--request-ink:#bacde7}
+.request-new,.request-read{--request-bg:#21364d;--request-border:#45607d;--request-ink:#adcdec}
+.request-approved{--request-bg:#243b3b;--request-border:#476563;--request-ink:#a6d7c8}
+.request-waitlisted{--request-bg:#363326;--request-border:#6f644c;--request-ink:#e0ca9e}
+.request-rejected{--request-bg:#382d3b;--request-border:#66566b;--request-ink:#dfb9cf}
+.request-archived{--request-bg:#303846;--request-border:#4c5a6b;--request-ink:#c5cbd8}
+.requestStatus{background:var(--request-bg);border-color:var(--request-border);color:var(--request-ink)}
+.approvedRequestExport{background:#1d293c;border-color:#41536b;color:#e1eaf8}.approvedRequestExport small{color:#aebfd4}.operations .approvedExportButtons button{background:#29415e;border-color:#526f91;color:#edf4ff}
+.membershipCampaignPanel{background:#172f51;border:1px solid #466e9a;border-radius:14px;padding:18px;margin:16px 0 22px;scroll-margin-top:105px}
+.campaignPanelHeading{display:flex;gap:12px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:14px}
+.campaignPanelHeading h2{margin:0;color:#e9f4ff;letter-spacing:0}.campaignPanelHeading p{margin:5px 0;color:#c0d6ef;font-size:13px}
+.campaignPanelHeading .campaignEyebrow{font-weight:750;color:#96caff;letter-spacing:.06em;text-transform:uppercase;font-size:11px}
+.campaignRows{display:grid;gap:9px}.campaignRecord{display:flex;align-items:center;justify-content:space-between;gap:14px;padding:13px;background:#203d5d;border:1px solid #4a6585;border-radius:10px;min-width:0}
+.campaignRecord.campaignRunning{background:#214a71;border-color:#75a7d6;box-shadow:inset 3px 0 #93d5ff}
+.campaignRecordInfo{min-width:0;display:grid;gap:5px;overflow-wrap:anywhere}.campaignRecordInfo h3{font-size:16px;margin:0;color:#f1f7ff}.campaignRecordInfo p,.campaignRecordInfo small{margin:0;font-size:12px;color:#c4d9ee}
+.campaignStatus{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:#b9c9dd}.campaignStatus>span{width:8px;height:8px;border-radius:50%;background:#a7b4c5}.campaignRunning .campaignStatus{color:#bde7ff}.campaignRunning .campaignStatus>span{background:#8ee4dc;box-shadow:0 0 0 3px #8ee4dc25}
+.campaignActions{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.campaignActions a:not(.btn){color:#c9d9eb;font-size:13px}
+.membershipApplicationsPanel h2,.membershipMemberPanel h2{margin:0 0 12px}
+@media(max-width:650px){.operations .membershipRequestSummary,.operations .membershipApplicationsPanel,.operations .membershipMemberPanel,.membershipCampaignPanel{padding:12px;margin:12px 0 18px}.campaignRecord{flex-wrap:wrap;gap:8px;padding:12px}.campaignActions{width:100%}.campaignPanelHeading{margin-bottom:10px}.requestMetric::after{right:9px;top:9px}.requestMetric span{padding-right:8px}}
+
+/* Clear colored statistics and a white active campaign card within the navy panel. */
+.request-total{--request-bg:#dceaff;--request-border:#9bbbe9;--request-ink:#214b90}
+.request-new,.request-read{--request-bg:#fff1c0;--request-border:#e5c060;--request-ink:#805300}
+.request-approved{--request-bg:#d9f5e4;--request-border:#8bcba5;--request-ink:#116534}
+.request-waitlisted{--request-bg:#eee5ff;--request-border:#c5abea;--request-ink:#674299}
+.request-rejected{--request-bg:#ffe1e3;--request-border:#e5a2a8;--request-ink:#a32636}
+.request-archived{--request-bg:#e4e8ee;--request-border:#b8c2d0;--request-ink:#475569}
+.operations .requestMetric{background:var(--request-bg);border-color:var(--request-border);color:var(--request-ink)}
+.requestMetric span,.requestMetric strong,.requestMetric small{color:var(--request-ink)}
+.campaignRecord.campaignRunning{background:#fff;border-color:#b7d6f7;box-shadow:inset 4px 0 #4591d2}
+.campaignRunning .campaignRecordInfo h3{color:#142d50}.campaignRunning .campaignRecordInfo p,.campaignRunning .campaignRecordInfo small{color:#4a5d75}
+.campaignRunning .campaignStatus{color:#13704c}.campaignRunning .campaignStatus>span{background:#168a61;box-shadow:0 0 0 3px #168a6120}
+.campaignRunning .campaignActions a:not(.btn){color:#355d87}
+.alumniImportBox{border:1px solid #456486;border-radius:12px;background:#15243b;padding:14px;margin:0 0 16px;display:grid;gap:8px}.alumniImportBox h2,.alumniImportBox p{margin:0}.alumniImportBox button{justify-self:start}
+
+/* Row statuses use solid, high-contrast labels independent of the summary palette. */
+.operations .requestStatus{min-height:29px;padding:5px 10px;letter-spacing:0;font-weight:700}
+.operations .requestStatus.request-approved{background:#168145;border-color:#2eae65;color:#fff}
+.operations .requestStatus.request-rejected{background:#b82e3f;border-color:#f0737f;color:#fff}
+.operations .requestStatus.request-new{background:#f3bd3c;border-color:#f6ca63;color:#563400}
+.operations .requestStatus.request-read{background:#416caa;border-color:#719ddb;color:#fff}
+.operations .requestStatus.request-waitlisted{background:#7950b3;border-color:#b38ce7;color:#fff}
+.operations .requestStatus.request-archived{background:#687687;border-color:#98a3b2;color:white}
+
+.operations .membershipApplicationsPanel .requestRow{background:#24344b;border:1px solid #536982;box-shadow:0 2px 6px #080f1b35}
+.operations .membershipApplicationsPanel .requestRow:hover,.operations .membershipApplicationsPanel .requestRow[open]{background:#293e58;border-color:#82a1c0}
+.membershipApplicationsPanel .requestRowContent strong{color:#f8fbff}
+.membershipApplicationsPanel .requestRowContent small{color:#d0def0}

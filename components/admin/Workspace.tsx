@@ -195,7 +195,7 @@ export async function Workspace({
         {cms && <Sidebar role={actor.role} />}
         <LanguageSwitch className="adminLanguage" />
         <Link className="viewSite" href="/events">
-          <T>{"Public calendar"}</T><ArrowUpRight size={16} />
+          <T>{"View Events"}</T><ArrowUpRight size={16} />
         </Link>
         <form action={renew.bind(null, path)}>
           <ActionButton><T>{"Reauthenticate"}</T></ActionButton>
@@ -217,17 +217,18 @@ export async function Workspace({
             path === "inbox/membership" && actor.role === "owner" ? (
               <>
                 <h1><T>{"Membership"}</T></h1>
+                <Publishing
+                  path="content/campaign"
+                  actor={actor}
+                  query={query}
+                />
                 {requestCounts && <MembershipRequestSummary counts={requestCounts} filter={requestFilter(query.requestStatus)} />}
                 <Tools
                   actor={actor}
                   path={path}
                   query={{ page: query.applications, requestStatus: query.requestStatus }}
                 />
-                <Publishing
-                  path="content/campaign"
-                  actor={actor}
-                  query={query}
-                />
+
               </>
             ) : (
               <Tools actor={actor} path={path} query={query} />

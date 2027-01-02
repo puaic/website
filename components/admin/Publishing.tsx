@@ -1,3 +1,6 @@
+import { LegacyAlumniImport } from "./LegacyAlumniImport";
+import { alumniRoleLabel } from "@/lib/alumni";
+import { MembershipCampaignPanel } from "./MembershipRequests";
 import { T } from "@/components/Language";
 import { GalleryGrid, WebsiteContent } from "./Management";
 import { provider } from "@/lib/server/media";
@@ -22,7 +25,7 @@ import type { Actor } from "@/lib/server/security";
 import { roster } from "@/lib/roster";
 import { pages } from "@/lib/content";
 import { ContentEditor } from "./ContentEditor";
-import { Story } from "../Editorial";
+import { Story, Picture } from "../Editorial";
 import { PageBody } from "../PageBody";
 import { SiteFrame } from "../SiteFrame";
 import { HomeBody } from "../HomeBody";
@@ -67,6 +70,8 @@ export async function ContentPreview({
           <EventDetail e={event} feature={doc.data} preview />
         ) : p ? (
           <ProfileView {...team} p={p} bengali={doc.data.bengali} />
+        ) : doc.kind === "alumni" ? (
+          <PageBody site={site} page="alumni" preview />
         ) : doc.kind === "committee" ? (
           <PageBody site={site} page="people" />
         ) : doc.kind === "intro" ? (
@@ -187,6 +192,10 @@ export async function Publishing({
     search,
     page,
   );
+  if (section === "campaign") {
+    const site=await published();
+    return <MembershipCampaignPanel items={result.items} active={site.items.filter(i=>i.kind==="campaign")} offline={site.offline} more={result.more} page={page}/>;
+  }
   const source =
     query.source === "events"
       ? "events"
@@ -217,10 +226,11 @@ export async function Publishing({
               ? "Add photos"
               : section === "campaign"
                 ? "New campaign"
-                : section === "projects" ? "Add project" : section === "people" ? "Add person" : "Create draft"}</T>
+                : section === "projects" ? "Add project" : section === "people" ? "Add person" : section === "alumni" ? "Add alumni member" : "Create draft"}</T>
           </Link>
         )}
       </div>
+      {section === "alumni" && actor.role === "owner" && <LegacyAlumniImport/>}
       {section === "committee" && (
         <div className="opButtons">
           <Link href="/admin/content/people"><T>{"Edit names & photos"}</T></Link>
@@ -276,7 +286,9 @@ export async function Publishing({
           .map((i) => (
             <article className="adminRecordCard" key={i.id}>
               <small className="adminRecordKind"><T>{modules[i.kind as Kind]}</T></small>
+              {i.kind === "alumni" && i.data.image && <div className="adminAlumniThumbnail"><Picture src={i.data.image} alt={i.data.alt || i.data.title} focus={i.data.focus} sizes="90px"/></div>}
               <h3>{i.data.title}</h3>
+              {i.kind === "alumni" && <p><T>{i.data.designation?"Former "+i.data.designation:alumniRoleLabel(i.data.category)}</T>{i.data.highlight ? " · Batch " + i.data.highlight : ""}</p>}
               <div>
                 <div className="opButtons">
                   <Link className="btn" href={"/admin/content/" + i.kind + "/" + i.id}>

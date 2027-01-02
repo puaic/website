@@ -2,6 +2,46 @@ import { normalizeCopy } from "./bangla";
 
 // Admin chrome only. User-authored content, identifiers and form values stay unchanged.
 const pairs = `
+Alumni|প্রাক্তন সদস্য
+Former Advisors|সাবেক উপদেষ্টাগণ
+Former Advisor|সাবেক উপদেষ্টা
+Former Moderators|সাবেক মডারেটরগণ
+Former Moderator|সাবেক মডারেটর
+Former Co-Moderators|সাবেক কো-মডারেটরগণ
+Former Co-Moderator|সাবেক কো-মডারেটর
+Former Presidents|সাবেক সভাপতিগণ
+Former President|সাবেক সভাপতি
+Former Vice Presidents|সাবেক সহ-সভাপতিগণ
+Former Vice President|সাবেক সহ-সভাপতি
+Former Secretaries|সাবেক সম্পাদকগণ
+Former Secretary|সাবেক সম্পাদক
+Former Joint Secretaries|সাবেক যুগ্ম সম্পাদকগণ
+Former Joint Secretary|সাবেক যুগ্ম সম্পাদক
+Former Treasurers|সাবেক কোষাধ্যক্ষগণ
+Former Treasurer|সাবেক কোষাধ্যক্ষ
+Former Panel Members|সাবেক প্যানেল সদস্যগণ
+Former Panel Member|সাবেক প্যানেল সদস্য
+Former Members|সাবেক সদস্যগণ
+Former Member|সাবেক সদস্য
+Honoring the former leaders and members who helped build our AI Club.|আমাদের এআই ক্লাব গড়ে তুলতে অবদান রাখা সাবেক নেতা ও সদস্যদের সম্মান জানাই।
+Honoring our former members|আমাদের প্রাক্তন সদস্যদের সম্মান জানাই
+Former committee profiles will appear here as they are added.|সাবেক কমিটির সদস্যদের তথ্য যুক্ত হলে এখানে দেখা যাবে।
+Meet our alumni|আমাদের প্রাক্তন সদস্যদের পরিচিতি
+Former role|সাবেক পদ
+Display order within role|একই পদের প্রদর্শন ক্রম
+Add alumni member|প্রাক্তন সদস্য যোগ করুন
+Additional role or detail (optional)|অতিরিক্ত পদ বা তথ্য (ঐচ্ছিক)
+Manage former members, roles, batches and photos|প্রাক্তন সদস্য, পদ, ব্যাচ ও ছবি পরিচালনা
+Lower numbers appear first; role groups always follow the alumni hierarchy.|ছোট সংখ্যা আগে দেখাবে; পদগুলোর ক্রম নির্ধারিত থাকবে।
+View Events|ইভেন্ট দেখুন
+Recruitment|সদস্য সংগ্রহ
+Active campaign|চলমান ক্যাম্পেইন
+Registration closes|আবেদন শেষ হবে
+Not currently open|বর্তমানে আবেদন বন্ধ
+Unpublished changes|অপ্রকাশিত পরিবর্তন
+Manage recruitment dates and application forms.|সদস্য সংগ্রহের সময় ও আবেদন ফর্ম পরিচালনা করুন।
+No campaigns yet.|এখনও ক্যাম্পেইন নেই।
+Live campaign status is unavailable.|লাইভ ক্যাম্পেইনের অবস্থা এখন পাওয়া যাচ্ছে না।
 Download approved applications|অনুমোদিত আবেদন ডাউনলোড
 Only approved requests · all campaigns|শুধু অনুমোদিত আবেদন · সব ক্যাম্পেইন
 Unable to download approved applications.|অনুমোদিত আবেদন ডাউনলোড করা যায়নি।

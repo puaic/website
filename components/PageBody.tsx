@@ -1,3 +1,4 @@
+import { Alumni } from "./Alumni";
 import { T } from "@/components/Language";
 import { PublishedGallery } from "./PublishedGallery";
 import { MessageForm } from "./MessageForm";
@@ -36,7 +37,8 @@ export function PageBody({
   const [title, copy] = pages[page],
     team = roster(site);
   const content = {
-    people: () => <Directory directory={team.directory} />,
+    people: () => <><Go href="/alumni"><T>Meet our alumni</T></Go><Directory directory={team.directory} /></>,
+    alumni: () => <Alumni items={site.items} />,
     about: () => <AboutPage site={site} />,
     history: History,
     projects: () => <Feed site={site} kind="projects" />,
