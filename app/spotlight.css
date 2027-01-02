@@ -496,13 +496,8 @@
 .spotClock .clockSeconds{stroke:#68e4cf}
 
 
-/* Open registration actions stay conspicuous without changing the navy cards. */
-.atlas .registrationsDual .signalActions .btn,
-.atlas .campaignSpotlight .signalActions .btn{background:#176747;color:#fff;border:1px solid #358b68}
-.atlas .registrationsDual .signalActions .btn:hover,
-.atlas .campaignSpotlight .signalActions .btn:hover{background:#12553b;color:#fff}
-.atlas .registrationsDual .signalStatus .openBadge{
+/* Only open statuses receive the green accent; retain the existing action colors. */
+.atlas .signalStatus .openBadge{
   border:0;padding:3px 8px;border-radius:5px;background:#15543e;color:#dcffed;
 }
-.atlas .campaignSpotlight .signalStatus{color:#a2efca}
 .atlas .campaignSpotlight .signalStatus i{background:#79e6aa}

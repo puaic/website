@@ -268,7 +268,7 @@ export function RegistrationSpotlights() {
         {campaigns.map(c => (
           <article className="signalPanel campaignPanel" key={c.slug}>
             <div className="signalCopy">
-              <div className="signalStatus"><i className="pulse" /><T>Applications open</T></div>
+              <div className="signalStatus"><i className="pulse" /><span className="openBadge"><T>Applications open</T></span></div>
               <h2><T>{c.title}</T></h2>
               <div className="signalFacts">
                 <span><CalendarDays /><T>Application deadline</T>: {date(c.end)}</span>
