@@ -9,3 +9,17 @@
 .art>img,.art>picture{width:100%;height:100%;object-fit:cover;position:absolute;inset:0}.artLabel{z-index:2;text-shadow:0 1px 3px #000}.reg a.cta{display:block;color:white}.heroCopy img{max-height:220px;width:100%;object-fit:cover;border-radius:8px}
 .row{mask:linear-gradient(#000 0 0) center / calc(100% - 20px) 100% no-repeat,radial-gradient(circle at 0 11px,transparent 5px,#000 5.75px) left / 11px 22px repeat-y,radial-gradient(circle at 100% 11px,transparent 5px,#000 5.75px) right / 11px 22px repeat-y;border-radius:4px}.content{border-left:1px dashed #b4c4dc;padding-right:26px}.row:first-of-type{margin-top:10px}@media(max-width:760px){.row{mask:linear-gradient(#000 0 0) center / calc(100% - 14px) 100% no-repeat,radial-gradient(circle at 0 9px,transparent 3.5px,#000 4.25px) left / 8px 18px repeat-y,radial-gradient(circle at 100% 9px,transparent 3.5px,#000 4.25px) right / 8px 18px repeat-y}.content{padding-right:15px}}
 .row{mask:linear-gradient(#000 0 0) center / calc(100% - 12px) calc(100% - 12px) no-repeat,radial-gradient(circle at 0 9px,transparent 3.5px,#000 4px) left center / 7px 18px repeat-y,radial-gradient(circle at 100% 9px,transparent 3.5px,#000 4px) right center / 7px 18px repeat-y,radial-gradient(circle at 9px 0,transparent 3.5px,#000 4px) center top / 18px 7px repeat-x,radial-gradient(circle at 9px 100%,transparent 3.5px,#000 4px) center bottom / 18px 7px repeat-x;border-radius:0}.content{border-left:1px dashed #cad7ea}
+
+
+/* A quiet blue countdown tray, with space between all four time units. */
+.reg :global(.spotClock){padding:12px 10px;border-radius:9px;background:#edf4ff;border:1px solid #c5d9f2;gap:8px;max-width:100%;min-width:0}
+.reg :global(.spotClock svg){width:clamp(36px,17%,62px);stroke:#4385c6}
+.reg :global(.spotClock small){color:#2d527e;font-size:11px;letter-spacing:.04em}
+.reg :global(.spotClock .digits b){color:#132f58;font-size:clamp(18px,12cqi,36px)}
+.reg :global(.spotClock .digits span){color:#526a8a;font-size:clamp(9px,4cqi,11px)}
+
+.reg :global(.clockHands),.reg :global(.clockCenter){stroke:#275f9e}
+.reg :global(.clockCenter){fill:#275f9e}
+.reg :global(.clockProgress){stroke:#168e86}
+
+.reg :global(.clockSeconds){stroke:#168e86}

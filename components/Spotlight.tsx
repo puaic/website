@@ -187,11 +187,15 @@ export function Dial({
           cy="50"
           r="37"
           pathLength="60"
+          className="clockProgress"
+          strokeLinecap="round"
           strokeWidth="3"
           strokeDasharray={(left % 60) + " 60"}
           transform="rotate(-90 50 50)"
         />
-        <path d="M31 51h11l5-16 7 30 5-14h10" strokeWidth="2" />
+        <path className="clockHands" d="M50 50V29" transform={`rotate(${(left % 3600) / 10} 50 50)`} strokeWidth="4" strokeLinecap="round" />
+        <path className="clockSeconds" d="M50 50V18" transform={`rotate(${(left % 60) * 6} 50 50)`} strokeWidth="2.5" strokeLinecap="round" />
+        <circle className="clockCenter" cx="50" cy="50" r="3" strokeWidth="1" />
       </svg>
       <div>
         <small><T>{label}</T></small>
@@ -275,7 +279,7 @@ export function RegistrationSpotlights() {
                 </Link>}
               </div>
             </div>
-            <Dial target={Date.parse(c.end)} now={base} label="Applications close in" />
+            {hasEvents ? <div className="instruments"><Dial target={Date.parse(c.end)} now={base} label="Applications close in" /></div> : <Dial target={Date.parse(c.end)} now={base} label="Applications close in" />}
           </article>
         ))}
       </section>
@@ -365,7 +369,7 @@ export function Spotlight() {
         }
       }}
     >
-      <div className="signalHead">
+      {count > 1 && <div className="signalHead">
         <span className="eyebrow">
           <Activity size={17} /><T> Event spotlight
         </T></span>
@@ -393,7 +397,7 @@ export function Spotlight() {
             All events </T><ArrowUpRight size={16} />
           </Link>
         </div>
-      </div>
+      </div>}
       <article className="signalPanel" key={e.slug}>
         <div className="signalCopy">
           <div className="signalStatus">
@@ -402,13 +406,13 @@ export function Spotlight() {
             <span><T>{e.status}</T></span>
           </div>
           <h2><T>{e.title}</T></h2>
-          <p><T>{e.description}</T></p>
+          {!e.options?.seriesPeriod && <p><T>{e.description}</T></p>}
           <div className="signalFacts">
             <span>
               <CalendarDays />
               {e.options?.seriesPeriod || (date(e.start)+" - "+date(e.end))}
             </span>
-            {e.venue && (
+            {e.venue && !e.options?.seriesPeriod && (
               <span>
                 <MapPin />
                 <T>{e.venue}</T>
@@ -430,7 +434,7 @@ export function Spotlight() {
               </Link>
             )}
           </div>
-          {!ctx.preview && (
+          {!ctx.preview && !e.options?.seriesPeriod && (
             <div className="signalLinks">
               {!e.options?.seriesPeriod&&<a href={calendar(e)} download={e.slug + ".ics"}>
                 <CalendarPlus size={16} /><T>
