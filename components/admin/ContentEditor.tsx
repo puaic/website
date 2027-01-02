@@ -915,7 +915,7 @@ export function ContentEditor({
         </div>
         {review && (
           <section className="deskReview">
-            <h3><T>{"Confirm"}</T>{review}</h3>
+            <h3><T>{"Confirm"}</T>{" "}{review}</h3>
             <p>
               {review === "activate"
                 ? "This will switch the active committee."
@@ -934,7 +934,7 @@ export function ContentEditor({
               ) : null;
             })}
             <button disabled={busy} onClick={() => send(review)}>
-              <T>{"Confirm"}</T>{review}
+              <T>{"Confirm"}</T>{" "}{review}
             </button>{" "}
             <button onClick={() => show("")}><T>{"Cancel"}</T></button>
           </section>

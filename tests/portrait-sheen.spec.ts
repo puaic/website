@@ -25,7 +25,7 @@ for (const mobile of [false, true]) {
         return { name: css.animationName, duration: css.animationDuration,
           repeat: css.animationIterationCount, pointer: css.pointerEvents };
       });
-      expect(state).toEqual({ name: "portrait-sheen", duration: "4s", repeat: "infinite", pointer: "none" });
+      expect(state).toEqual({ name: "portrait-sheen", duration: "5s", repeat: "infinite", pointer: "none" });
       const sweep = await portrait.evaluate(n => {
         const animation = n.getAnimations({ subtree: true }).find(a => a instanceof CSSAnimation && a.animationName === "portrait-sheen");
         if (!animation) return null;

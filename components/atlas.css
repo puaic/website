@@ -1463,7 +1463,7 @@ body:has(.atlasViewer[open]) {
   mask-image: none;
   background: linear-gradient(112deg, transparent 26%, #ffffff0a 38%, #ffffff48 50%, #ffffff0a 62%, transparent 74%);
   transform: translateX(-140%);
-  animation: portrait-sheen 4s ease-in-out infinite;
+  animation: portrait-sheen 5s ease-in-out infinite;
 }
 .atlas .person:nth-child(3n + 2) .monogram.portrait::after {
   animation-delay: -0.15s;
